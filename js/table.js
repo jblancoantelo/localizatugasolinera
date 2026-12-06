@@ -93,26 +93,47 @@ function switchDetailTab(tabId) {
 
 if (window._historyCache === undefined) window._historyCache = null;
 
+// Mensaje de la gráfica cuando no hay serie suficiente. Distingue "la API no
+// responde" (fallo real) de "no hay días publicados" (normal: el Ministerio
+// publica con retraso) para no confundir al usuario con "insuficientes datos".
+function historyChartMessage(provinceId, days) {
+  const st = getHistoryFetchStats(provinceId, days);
+  if (st && st.errors >= st.requested.length) return 'La API del Ministerio no responde. Se reintentará al refrescar.';
+  if (st && st.received === 0) return 'El Ministerio no ha publicado precios en los últimos ' + days + ' días.';
+  return 'Esta estación no tiene precios en los días disponibles para este combustible';
+}
+
+function historyChartMeta(el, stationCount, days) {
+  if (!el) return;
+  el.textContent = stationCount + ' de ' + days + ' días con datos';
+}
+
 async function loadChartForFuel(station, fuelName) {
   const loadingEl = document.getElementById('chartLoading');
   const chartEl = document.getElementById('priceChart');
   const errorEl = document.getElementById('chartError');
+  const metaEl = document.getElementById('chartMeta');
   const s = STATE;
   loadingEl.style.display = 'flex';
   errorEl.style.display = 'none';
+  if (metaEl) metaEl.textContent = '';
   try {
-    if (!window._historyCache || window._historyCache.province !== s.selectedProv || window._historyCache.days !== s.historyDays) {
-      const data = await fetchProvinceHistory(s.selectedProv, s.historyDays);
-      window._historyCache = { province: s.selectedProv, days: s.historyDays, data };
+    const days = clampHistoryDays(s.historyDays);
+    if (!window._historyCache || window._historyCache.province !== s.selectedProv || window._historyCache.days !== days) {
+      const data = await fetchProvinceHistory(s.selectedProv, days);
+      const stats = getHistoryFetchStats(s.provinceIdMap[s.selectedProv], days);
+      window._historyCache = { province: s.selectedProv, days, data, missing: stats ? stats.missing.length : 0, stats };
     }
     const stationData = window._historyCache.data;
-    const history = appendTodayPrice(getStationHistory(stationData, station.IDEESS, fuelName), station, fuelName);
+    const histOnly = getStationHistory(stationData, station.IDEESS, fuelName);
+    const history = appendTodayPrice(histOnly, station, fuelName);
     loadingEl.style.display = 'none';
     if (history.length < 2) {
-      errorEl.textContent = 'No hay suficientes datos históricos para esta estación';
+      errorEl.textContent = historyChartMessage(s.provinceIdMap[s.selectedProv], days);
       errorEl.style.display = 'flex';
       return;
     }
+    historyChartMeta(metaEl, histOnly.length, days);
     drawPriceChart(chartEl, history);
   } catch (e) {
     loadingEl.style.display = 'none';

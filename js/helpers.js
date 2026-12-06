@@ -18,6 +18,27 @@ function formatLogTime() {
   ].join('');
 }
 
+// Tamaño legible para la ficha de caché (0 B, 812 kB, 1,4 MB…). Se usa tanto
+// en la pestaña IndexedDB como en la de localStorage.
+function formatBytes(n) {
+  const bytes = Number(n);
+  if (!isFinite(bytes) || bytes <= 0) return '0 B';
+  const units = ['B', 'kB', 'MB', 'GB', 'TB'];
+  let v = bytes, i = 0;
+  while (v >= 1000 && i < units.length - 1) { v /= 1000; i++; }
+  const digits = i === 0 ? 0 : (v < 10 ? 1 : 0);
+  return v.toFixed(digits).replace('.', ',') + ' ' + units[i];
+}
+
+// dd/mm/aaaa hh:mm para la ficha de caché (más corto que toLocaleString()).
+function formatCacheDate(ms) {
+  const d = new Date(ms);
+  if (isNaN(d)) return '—';
+  const p = v => String(v).padStart(2, '0');
+  return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() +
+    ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+
 function norm(s) { return String(s??'').replace(/,/g,'.').trim(); }
 
 function parsePrice(v) { let x=parseFloat(norm(v)); return isNaN(x)?null:x; }

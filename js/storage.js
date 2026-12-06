@@ -25,91 +25,290 @@ function getCacheTtl() {
   return (typeof STATE !== 'undefined' && typeof STATE.cacheTtl === 'number') ? STATE.cacheTtl : 12;
 }
 
+// Rellena el combo de días del modal desde HISTORY_DAYS_OPTIONS. Los <option>
+// ya no están escritos en index.html: cambiar el máximo (180) en state.js
+// actualiza combos, IA, refresco y purga a la vez.
+function populateHistoryDaysSelect() {
+  const sel = document.getElementById('historyDays');
+  if (!sel) return;
+  const wanted = clampHistoryDays(STATE.historyDays);
+  sel.innerHTML = HISTORY_DAYS_OPTIONS
+    .map(d => '<option value="' + d + '"' + (d === wanted ? ' selected' : '') + '>' + d + ' días</option>')
+    .join('');
+  STATE.historyDays = wanted;
+}
 
 
-async function renderCacheInfo() {
-  const el = document.getElementById('cacheInfo');
+
+// Formatea una fecha de caché y su caducidad relativa (en 11 h, en 4 días,
+// caducado…). Se usa en la ficha de Config → Caché → Datos vivos.
+function cacheExpiryText(expiresMs, ttlHours) {
+  if (ttlHours === 0) return 'caducado (TTL 0)';
+  const diff = expiresMs - Date.now();
+  if (diff <= 0) return 'caducado';
+  const hours = diff / 3600000;
+  if (hours < 1) return 'en ' + Math.max(1, Math.round(diff / 60000)) + ' min';
+  if (hours < 48) return 'en ' + Math.round(hours) + ' h';
+  return 'en ' + Math.round(hours / 24) + ' días';
+}
+
+function cacheEscapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// Recalcula la etiqueta de caducidad de la barra inferior a partir de la caché
+// de la provincia seleccionada. Es lo único que tiene que seguir viviendo en
+// renderCacheInfo(); el resto de la ficha lo pinta renderProvinceCacheInfo().
+async function updateCacheExpiryLabel() {
   _cacheExpiryLabel = '';
-  if (!el) return;
   const prov = STATE.selectedProv;
-  if (!prov) {
-    try {
-      const keys = await dbGetAllKeys('cache');
-      const provKeys = keys.filter(k => typeof k === 'string' && k.startsWith('prov_'));
-      if (!provKeys.length) {
-        el.innerHTML = '<span style="color:#999">Sin provincias en caché</span>';
-        return;
-      }
-      const items = [];
-      for (const key of provKeys) {
-        const entry = await dbGet('cache', key);
-        if (entry && Array.isArray(entry.data)) {
-          const provName = key.slice(5);
-          const ttl = (entry.ttl || 12) * 60 * 60 * 1000;
-          const valid = Date.now() - entry.timestamp <= ttl;
-          items.push(`${provName} (${entry.data.length})${valid ? '' : ' ⏳'}`);
-        }
-      }
-      el.innerHTML = '<span>' + items.join(' · ') + '</span>';
-    } catch(e) {
-      el.innerHTML = '<span style="color:#999">No disponible</span>';
-    }
-    return;
-  }
+  if (!prov) return;
   try {
     const cached = await dbGet('cache', 'prov_' + prov);
-    if (!cached || !cached.timestamp || !Array.isArray(cached.data)) {
-      el.innerHTML = '<span style="color:#999">Provincias: Sin datos en IndexedDB</span>';
-      return;
+    if (!cached || !cached.timestamp) return;
+    const ttlHours = typeof cached.ttl === 'number' ? cached.ttl : 12;
+    const expires = cached.timestamp + ttlHours * 3600000;
+    _cacheExpiryLabel = ' · Expira ' + formatCacheDate(expires);
+  } catch (e) {}
+}
+
+async function renderCacheInfo() {
+  await updateCacheExpiryLabel();
+  await renderProvinceCacheInfo();
+}
+
+// Ficha completa de Config → Caché → IndexedDB: resumen, uso del sitio, datos
+// vivos (con caducidad) e histórico por provincia/fecha. Nunca lee los hist_
+// grandes: los detalles salen de los histmeta_ (ficha pequeña escrita junto al
+// histórico).
+async function renderProvinceCacheInfo() {
+  await updateCacheExpiryLabel();
+  const summaryEl = document.getElementById('cacheInfo');
+  const usageEl = document.getElementById('cacheUsage');
+  const liveEl = document.getElementById('cacheLiveSection');
+  const histEl = document.getElementById('cacheHistorySection');
+  if (!summaryEl && !usageEl && !liveEl && !histEl) return;
+
+  if (summaryEl) summaryEl.innerHTML = '<span class="cache-loading">Leyendo caché…</span>';
+  if (usageEl) usageEl.innerHTML = '';
+  if (liveEl) liveEl.innerHTML = '';
+  if (histEl) histEl.innerHTML = '';
+
+  let keys = [];
+  try { keys = await dbGetAllKeys('cache'); } catch (e) { keys = []; }
+  keys = keys.filter(k => typeof k === 'string');
+
+  const provKeys = keys.filter(k => k.startsWith('prov_'));
+  const metaKeys = keys.filter(k => k.startsWith('histmeta_'));
+  const histKeys = keys.filter(k => k.startsWith('hist_'));
+  const failKeys = keys.filter(k => k.startsWith('histfail_'));
+  const otherKeys = keys.filter(k => k === 'provinces_list' || k === 'main_cache');
+
+  // --- Datos vivos: se leen enteros (son 1-2 provincias, no pesa) ---
+  const live = [];
+  let liveBytes = 0;
+  const liveKeys = provKeys.concat(otherKeys);
+  const liveEntries = await dbGetMany('cache', liveKeys);
+  for (const key of liveKeys) {
+    const entry = liveEntries[key];
+    if (!entry) continue;
+    let bytes = 0;
+    try { bytes = JSON.stringify(entry).length; } catch (e) {}
+    liveBytes += bytes;
+    live.push({ key, entry, bytes });
+  }
+
+  // --- Histórico: agrupado por provincia, con los histmeta_ como detalle ---
+  // Una sola transacción para todas las fichas: abrir una conexión por clave
+  // hacía que Config → Caché tardase segundos con 180 días guardados.
+  const metaByKey = new Map(Object.entries(await dbGetMany('cache', metaKeys)));
+  const failByKey = await dbGetMany('cache', failKeys);
+  const provinces = new Map();
+  const addHistRow = (provinceId, dateStr, row) => {
+    const id = String(provinceId);
+    if (!provinces.has(id)) provinces.set(id, { id, rows: new Map() });
+    const p = provinces.get(id);
+    const prev = p.rows.get(dateStr) || {};
+    p.rows.set(dateStr, Object.assign(prev, row));
+  };
+  for (const key of histKeys) {
+    const m = /^hist_([^_]+)_(\d{2}-\d{2}-\d{4})$/.exec(key);
+    if (!m) continue;
+    const meta = metaByKey.get('histmeta_' + m[1] + '_' + m[2]) || null;
+    addHistRow(m[1], m[2], { key, meta, kind: 'hist', hasHist: true });
+  }
+  for (const key of metaKeys) {
+    const m = /^histmeta_([^_]+)_(\d{2}-\d{2}-\d{4})$/.exec(key);
+    if (!m) continue;
+    // No se toca `hasHist`: si ya vino de la entrada `hist_`, se conserva; si
+    // solo existe la ficha, queda sin definir y se pinta como «sin datos».
+    addHistRow(m[1], m[2], { key: 'hist_' + m[1] + '_' + m[2], meta: metaByKey.get(key) || null, kind: 'hist' });
+  }
+  for (const key of failKeys) {
+    const m = /^histfail_([^_]+)_(\d{2}-\d{2}-\d{4})$/.exec(key);
+    if (!m) continue;
+    addHistRow(m[1], m[2], {
+      key: 'hist_' + m[1] + '_' + m[2],
+      failKey: key,
+      fail: failByKey[key] || null,
+      kind: 'fail'
+    });
+  }
+
+  const idToName = {};
+  Object.keys(STATE.provinceIdMap || {}).forEach(name => { idToName[String(STATE.provinceIdMap[name])] = name; });
+  const provinceName = id => idToName[id] || ('Provincia ' + id);
+
+  let histCount = 0;
+  let histBytes = 0;
+  const provinceBlocks = [];
+  const sortedProvinces = Array.from(provinces.values()).sort((a, b) => provinceName(a.id).localeCompare(provinceName(b.id), 'es'));
+  for (const p of sortedProvinces) {
+    const dates = sortHistoryDates(Array.from(p.rows.keys())).reverse();
+    if (!dates.length) continue;
+    let provBytes = 0;
+    let oldest = null, newest = null;
+    const rowsHtml = [];
+    for (const dateStr of dates) {
+      const row = p.rows.get(dateStr);
+      histCount++;
+      if (!row.hasHist) {
+        // Marcador sin datos, ficha huérfana (su hist_ ya no existe) o ambas.
+        const retry = row.fail && row.fail.retryAt ? formatCacheDate(row.fail.retryAt) : null;
+        const detalle = row.failKey
+          ? 'sin datos · reintento ' + (retry || 'pendiente')
+          : 'sin datos · falta la entrada de precios';
+        rowsHtml.push('<div class="cache-row"><div class="cache-row-main"><span class="cache-badge amber">⏳</span><b>' + dateStr + '</b><button class="cache-del" data-cache-key="' + cacheEscapeHtml(row.key) + '" title="Borrar esta fecha y su marcador (fuerza reintento)">✕</button></div><div class="cache-row-meta">' + detalle + '</div></div>');
+        if (!newest) newest = dateStr;
+        oldest = dateStr;
+        continue;
+      }
+      const meta = row.meta || null;
+      const stations = meta && typeof meta.stations === 'number' ? meta.stations : null;
+      const bytes = meta && typeof meta.bytes === 'number' ? meta.bytes : null;
+      if (bytes) { provBytes += bytes; histBytes += bytes; }
+      const parts = [];
+      if (stations === null) parts.push('entrada anterior a esta versión');
+      else parts.push(stations + ' estaciones');
+      parts.push(bytes === null ? 'tamaño —' : formatBytes(bytes));
+      rowsHtml.push('<div class="cache-row"><div class="cache-row-main"><span class="cache-badge green">●</span><b>' + dateStr + '</b><button class="cache-del" data-cache-key="' + cacheEscapeHtml(row.key) + '" title="Borrar esta fecha">✕</button></div><div class="cache-row-meta">' + parts.join(' · ') + '</div></div>');
+      if (!newest) newest = dateStr;
+      oldest = dateStr;
     }
-    const count = cached.data.length;
-    const loaded = new Date(cached.timestamp);
-    const ttlHours = cached.ttl || 12;
-    const expires = new Date(cached.timestamp + ttlHours * 60 * 60 * 1000);
-    _cacheExpiryLabel = ' · Expira ' + expires.toLocaleString([], {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
-    el.innerHTML = '<span>' + count + ' gasolineras · Cargado: ' + loaded.toLocaleString() + _cacheExpiryLabel + '</span>';
-  } catch(e) {
-    el.innerHTML = '<span style="color:#999">No disponible</span>';
+    provinceBlocks.push(
+      '<div class="cache-prov">' +
+        '<div class="cache-prov-head"><b>' + cacheEscapeHtml(provinceName(p.id)) + ' (' + cacheEscapeHtml(p.id) + ')</b>' +
+          '<span>' + dates.length + ' fechas · ' + cacheEscapeHtml(oldest || '') + ' → ' + cacheEscapeHtml(newest || '') + ' · ' + formatBytes(provBytes) + '</span>' +
+          '<button class="cache-del-prov" data-cache-prov="' + cacheEscapeHtml(p.id) + '" title="Borrar el histórico de esta provincia">🗑️ provincia</button>' +
+        '</div>' +
+        '<div class="cache-scroll">' + rowsHtml.join('') + '</div>' +
+      '</div>'
+    );
+  }
+
+  const totalEntries = live.length + histCount;
+  const totalBytes = liveBytes + histBytes;
+  if (summaryEl) {
+    summaryEl.innerHTML = '<b>Caché:</b> ' + totalEntries + ' entradas · ' + formatBytes(totalBytes) +
+      ' <button class="cache-refresh" data-cache-reload title="Volver a leer la caché">↻</button>';
+  }
+
+  // --- Uso del sitio y barra vivos vs histórico ---
+  if (usageEl) {
+    if (navigator.storage && navigator.storage.estimate) {
+      navigator.storage.estimate().then(est => {
+        const usage = est.usage || 0, quota = est.quota || 0;
+        if (!usageEl.isConnected) return;
+        const pct = quota ? Math.min(100, (usage / quota) * 100) : 0;
+        const livePct = totalBytes ? (liveBytes / totalBytes) * 100 : 0;
+        usageEl.innerHTML =
+          '<div class="cache-usage-line">Uso del sitio: ' + formatBytes(usage) + (quota ? ' / ' + formatBytes(quota) : '') + '</div>' +
+          '<div class="cache-bar"><span class="live" style="width:' + livePct.toFixed(1) + '%"></span><span class="hist" style="width:' + (100 - livePct).toFixed(1) + '%"></span></div>' +
+          '<div class="cache-usage-legend"><span class="live">vivos ' + formatBytes(liveBytes) + '</span><span class="hist">histórico ' + formatBytes(histBytes) + '</span>' + (quota ? '<span>' + pct.toFixed(1) + '% del total</span>' : '') + '</div>';
+      }).catch(() => {});
+    }
+  }
+
+  // --- Datos vivos ---
+  if (liveEl) {
+    const rows = [];
+    for (const item of live) {
+      const key = item.key;
+      const entry = item.entry || {};
+      let badge = 'grey', badgeText = '●', desc = '', status = '';
+      if (key === 'provinces_list') {
+        const ttlDays = typeof entry.ttlDays === 'number' ? entry.ttlDays : PROVINCES_CACHE_TTL_DAYS;
+        const expires = (entry.timestamp || 0) + ttlDays * 86400000;
+        const valid = expires > Date.now();
+        badge = valid ? 'green' : 'amber';
+        const n = Array.isArray(entry.data) ? entry.data.length : 0;
+        desc = n + ' provincias · cargado ' + formatCacheDate(entry.timestamp) +
+          '<br>caduca ' + formatCacheDate(expires) + ' (' + cacheExpiryText(expires, ttlDays > 0 ? ttlDays * 24 : 0) + ')';
+      } else if (key === 'main_cache') {
+        badge = 'grey';
+        desc = 'legado · se borra al arrancar';
+      } else {
+        const ttlHours = typeof entry.ttl === 'number' ? entry.ttl : 12;
+        const expires = (entry.timestamp || 0) + ttlHours * 3600000;
+        const valid = expires > Date.now();
+        badge = valid ? 'green' : 'amber';
+        const n = Array.isArray(entry.data) ? entry.data.length : 0;
+        desc = n + ' estaciones · cargado ' + formatCacheDate(entry.timestamp) +
+          '<br>expira ' + formatCacheDate(expires) + ' (' + cacheExpiryText(expires, ttlHours) + ')';
+      }
+      rows.push('<div class="cache-row"><div class="cache-row-main"><span class="cache-badge ' + badge + '">' + badgeText + '</span><b title="' + cacheEscapeHtml(key) + '">' + cacheEscapeHtml(key) + '</b><button class="cache-del" data-cache-key="' + cacheEscapeHtml(key) + '" title="Borrar esta entrada">✕</button></div><div class="cache-row-meta">' + desc + ' · ' + formatBytes(item.bytes) + '</div></div>');
+    }
+    liveEl.innerHTML =
+      '<div class="cache-subhead">Datos vivos · ' + live.length + ' entradas · ' + formatBytes(liveBytes) + '</div>' +
+      '<div class="cache-scroll">' + (rows.length ? rows.join('') : '<div class="cache-empty">Sin datos vivos</div>') + '</div>';
+  }
+
+  // --- Histórico ---
+  if (histEl) {
+    histEl.innerHTML =
+      '<div class="cache-subhead">Histórico · ' + histCount + ' fechas · ' + formatBytes(histBytes) + '</div>' +
+      '<div class="cache-note">Se conservan los últimos ' + HISTORY_RETENTION_DAYS + ' días; lo anterior se borra solo. Un día publicado no se vuelve a descargar.</div>' +
+      (provinceBlocks.length ? provinceBlocks.join('') : '<div class="cache-empty">Sin histórico guardado</div>');
   }
 }
 
-async function renderProvinceCacheInfo() {
-  const el = document.getElementById('provCacheInfo');
-  if (!el) return;
-  try {
-    const keys = await dbGetAllKeys('cache');
-    if (!keys.length) {
-      el.innerHTML = '<span style="color:#999">General: Sin datos en IndexedDB</span>';
+// Delegación de la ficha de caché: borrados individuales, por provincia, por
+// tipo y recarga del resumen. Se registra una sola vez.
+function initCacheActions() {
+  if (document.body.dataset.cacheActions) return;
+  document.body.dataset.cacheActions = '1';
+  document.addEventListener('click', async (ev) => {
+    const target = ev.target.closest ? ev.target.closest('[data-cache-key],[data-cache-prov],[data-cache-reload],#clearLiveCacheBtn,#clearHistoryCacheBtn,#clearCacheBtn') : null;
+    if (!target) return;
+    if (target.dataset.cacheKey) {
+      await deleteCacheEntry(target.dataset.cacheKey);
       return;
     }
-    const sections = [];
-    const provKeys = keys.filter(k => typeof k === 'string' && k.startsWith('prov_'));
-    if (provKeys.length) {
-      const items = [];
-      for (const key of provKeys) {
-        const entry = await dbGet('cache', key);
-        if (entry && Array.isArray(entry.data)) {
-          const provName = key.slice(5);
-          const ttl = (entry.ttl || 12) * 60 * 60 * 1000;
-          const valid = Date.now() - entry.timestamp <= ttl;
-          items.push(provName + ' (' + entry.data.length + ')' + (valid ? '' : ' ⏳'));
-        }
-      }
-      sections.push('<b>Provincias (' + items.length + '):</b> ' + items.join(' · '));
+    if (target.dataset.cacheProv) {
+      await deleteProvinceHistory(target.dataset.cacheProv);
+      return;
     }
-    const histKeys = keys.filter(k => typeof k === 'string' && k.startsWith('hist_'));
-    if (histKeys.length) {
-      sections.push('<b>Histórico:</b> ' + histKeys.length + ' entradas');
+    if (target.dataset.cacheReload !== undefined) {
+      await renderCacheInfo();
+      return;
     }
-    const otherKeys = keys.filter(k => typeof k === 'string' && !k.startsWith('prov_') && !k.startsWith('hist_'));
-    if (otherKeys.length) {
-      sections.push('<b>Otras (' + otherKeys.length + '):</b> ' + otherKeys.join(', '));
+    if (target.id === 'clearLiveCacheBtn') {
+      if (!confirm('¿Borrar los datos vivos de todas las provincias? El histórico no se toca.')) return;
+      await clearLiveCache();
+      return;
     }
-    el.innerHTML = '<span>' + sections.join('<br>') + '</span>';
-  } catch(e) {
-    el.innerHTML = '<span style="color:#999">No disponible</span>';
-  }
+    if (target.id === 'clearHistoryCacheBtn') {
+      if (!confirm('¿Borrar todo el histórico de precios guardado? Esta acción no se puede deshacer.')) return;
+      await clearHistoryCache();
+      return;
+    }
+    if (target.id === 'clearCacheBtn') {
+      if (!confirm('¿Borrar TODA la caché, incluido el histórico? Esta acción no se puede deshacer.')) return;
+      await clearCache();
+    }
+  });
 }
+
 
 function loadProvinceFilters(prov) {
   try {
@@ -164,6 +363,7 @@ function saveState() {
       showFavoritesOnly: s.showFavoritesOnly,
       compareLiters: s.compareLiters,
       compareCount: s.compareCount,
+      historyDays: s.historyDays,
       userLat: s.userLat,
       userLng: s.userLng,
       checkInterval: s.checkInterval,
@@ -190,17 +390,54 @@ function renderLocalStorageCache() {
   const el = document.getElementById('lsCacheInfo');
   if (!el) return;
   try {
-    const items = [];
+    const groups = {
+      state: { label: 'Estado y filtros', keys: [] },
+      logs: { label: 'Registros', keys: [] },
+      aiChat: { label: 'Chats IA', keys: [] },
+      aiCfg: { label: 'Claves y ajustes IA', keys: [] },
+      other: { label: 'Otras claves', keys: [] }
+    };
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
       if (!key || !key.startsWith('gasolineras_')) continue;
-      const val = localStorage.getItem(key);
-      let desc = val;
-      try { const p = JSON.parse(val); desc = typeof p === 'object' ? JSON.stringify(p).slice(0, 120) + (JSON.stringify(p).length > 120 ? '…' : '') : val; } catch(e) {}
-      const btn = '<button class="ls-del-btn" data-ls-key="' + key + '" style="background:#e65100;color:#fff;border:none;border-radius:3px;padding:0 4px;cursor:pointer;font-size:0.6rem;margin-right:4px">✕</button>';
-      items.push('<div style="margin-bottom:0.2rem;font-size:0.7rem">' + btn + '<b>' + key + '</b>: ' + desc + '</div>');
+      let g = 'other';
+      if (key === 'gasolineras_api_log' || key === 'gasolineras_push_log') g = 'logs';
+      else if (key.startsWith('gasolineras_ai_chat_')) g = 'aiChat';
+      else if (key.startsWith('gasolineras_ai_')) g = 'aiCfg';
+      else if (key === 'gasolineras_state' || key.startsWith('gasolineras_prov_filters_')) g = 'state';
+      groups[g].keys.push(key);
     }
-    el.innerHTML = items.length ? items.join('') : '<span style="color:#999">Sin datos de la app en localStorage</span>';
+    const btn = key => '<button class="ls-del-btn" data-ls-key="' + cacheEscapeHtml(key) + '">✕</button>';
+    const sections = [];
+    let totalChars = 0;
+    for (const g of Object.values(groups)) {
+      if (!g.keys.length) continue;
+      const rows = [];
+      let groupChars = 0;
+      for (const key of g.keys) {
+        const val = localStorage.getItem(key) || '';
+        groupChars += key.length + val.length;
+        let desc;
+        if (key === AI_KEYS_KEY) {
+          // Nunca mostrar el JSON de claves: solo cuántas hay guardadas.
+          let n = 0;
+          try { n = Object.keys(JSON.parse(val)).length; } catch (e) {}
+          desc = '<span class="cache-secret">🔒 ' + n + ' claves guardadas</span>';
+        } else {
+          let text = val;
+          try {
+            const p = JSON.parse(val);
+            text = typeof p === 'object' ? JSON.stringify(p) : val;
+          } catch (e) {}
+          desc = cacheEscapeHtml(text.slice(0, 120) + (text.length > 120 ? '…' : ''));
+        }
+        rows.push('<div class="cache-row cache-row-ls"><div class="cache-row-main"><b>' + cacheEscapeHtml(key) + '</b>' + btn(key) + '</div><div class="cache-row-meta">' + desc + '</div></div>');
+      }
+      totalChars += groupChars;
+      sections.push('<div class="cache-prov"><div class="cache-prov-head"><b>' + g.label + '</b><span>' + g.keys.length + ' claves · ' + formatBytes(groupChars * 2) + '</span></div>' + rows.join('') + '</div>');
+    }
+    el.innerHTML = '<div class="cache-subhead">localStorage · ' + formatBytes(totalChars * 2) + '</div>' +
+      (sections.length ? sections.join('') : '<div class="cache-empty">Sin datos de la app en localStorage</div>');
   } catch(e) {
     el.innerHTML = '<span style="color:#999">No disponible</span>';
   }

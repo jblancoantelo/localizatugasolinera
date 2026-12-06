@@ -7,6 +7,32 @@ const API_LOG_RING = (typeof createRingLog === 'function') ? createRingLog(30) :
   return { push(v){ arr.push(v); if (arr.length>30) arr.shift(); return arr.slice(); }, clear(){ arr.length=0; }, all(){ return arr.slice(); } };
 })();
 
+// Estado de la API del Ministerio para el aviso rojo de la barra inferior.
+// Se enciende con red caída o 5xx (la API caída), no con un 404/lista vacía de
+// un día sin publicar. Cualquier respuesta por debajo de 500 (incluido un 404)
+// demuestra que el servidor está en pie, así que apaga el aviso.
+let _apiDown = null;
+
+function setApiDown(down) {
+  _apiDown = down;
+  renderApiStatus();
+}
+
+function renderApiStatus() {
+  const el = document.getElementById('apiStatus');
+  if (!el) return;
+  if (!_apiDown) {
+    el.textContent = '';
+    el.className = 'api-status';
+    el.removeAttribute('title');
+    return;
+  }
+  const motivo = _apiDown.status === 'network' ? 'sin conexión' : 'HTTP ' + _apiDown.status;
+  el.textContent = '⚠️ API del Ministerio no responde (' + motivo + ')';
+  el.className = 'api-status down';
+  el.title = 'Último fallo: ' + formatCacheDate(_apiDown.at) + ' · ' + motivo;
+}
+
 async function apiFetch(url) {
   const start = performance.now();
   try {
@@ -15,12 +41,15 @@ async function apiFetch(url) {
     API_LOG_RING.push({ url, ms: ms + 'ms', time: (() => { const d = new Date(); return d.getDate().toString().padStart(2,'0') + '/' + (d.getMonth()+1).toString().padStart(2,'0') + '/' + d.getFullYear().toString().slice(-2) + ' ' + d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0') + ':' + d.getSeconds().toString().padStart(2,'0'); })(), ok: res.ok });
     try { localStorage.setItem('gasolineras_api_log', JSON.stringify(API_LOG_RING.all())); } catch(e) {}
     renderApiLog();
+    if (res.status >= 500) setApiDown({ status: res.status, at: Date.now() });
+    else setApiDown(null);
     return res;
   } catch (e) {
     const ms = (performance.now() - start).toFixed(0);
     API_LOG_RING.push({ url, ms: ms + 'ms', time: (() => { const d = new Date(); return d.getDate().toString().padStart(2,'0') + '/' + (d.getMonth()+1).toString().padStart(2,'0') + '/' + d.getFullYear().toString().slice(-2) + ' ' + d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0') + ':' + d.getSeconds().toString().padStart(2,'0'); })(), ok: false, error: e.message });
     try { localStorage.setItem('gasolineras_api_log', JSON.stringify(API_LOG_RING.all())); } catch(e2) {}
     renderApiLog();
+    setApiDown({ status: 'network', at: Date.now() });
     throw e;
   }
 }
@@ -139,17 +168,21 @@ function tryAutoRestoreProvince() {
   }
 }
 
-async function fetchProvinceData(provinceName) {
+async function fetchProvinceData(provinceName, options) {
+  const opts = options || {};
+  const force = !!opts.force;          // ignora la caché y el TTL (botón 🔄)
+  const keepFilters = !!opts.keepFilters; // no recarga filtros ni pestaña guardados
+  const fitBounds = opts.fitBounds !== false;
   const provId = STATE.provinceIdMap[provinceName];
   if (!provId) {
     document.getElementById('infoText').textContent = 'Error: provincia no válida';
-    return;
+    return false;
   }
 
-  document.getElementById('infoText').textContent = 'Cargando datos de ' + provinceName + '...';
+  document.getElementById('infoText').textContent = (force ? 'Actualizando ' : 'Cargando datos de ') + provinceName + '...';
   setLoading(true);
 
-  let data = await getCachedProvinceData(provinceName);
+  let data = force ? null : await getCachedProvinceData(provinceName);
 
   if (!data) {
     try {
@@ -162,7 +195,7 @@ async function fetchProvinceData(provinceName) {
     } catch (e) {
       document.getElementById('infoText').textContent = 'Error al cargar ' + provinceName + ': ' + e.message;
       setLoading(false);
-      return;
+      return false;
     }
   }
 
@@ -174,71 +207,212 @@ async function fetchProvinceData(provinceName) {
   populateLocFilter();
   populateBrandFilter();
 
-  const saved = loadProvinceFilters(provinceName);
-  if (saved) {
-    STATE.selectedFuel = saved.selectedFuel || '';
-    STATE.selectedLoc = saved.selectedLoc || '';
-    STATE.selectedBrands = saved.selectedBrands || [];
-    STATE.maxDistance = saved.maxDistance || '';
-    STATE.showFavoritesOnly = saved.showFavoritesOnly || false;
-    STATE.page = saved.page || 1;
-    document.getElementById('search').value = saved.search || '';
-    document.getElementById('maxDistance').value = saved.maxDistance || '';
-    document.getElementById('fuelFilter').value = STATE.selectedFuel;
-    document.getElementById('locFilter').value = STATE.selectedLoc;
+  if (keepFilters) {
+    // Refresco manual: se respetan los filtros y la pestaña que hay ahora.
+    document.getElementById('fuelFilter').value = STATE.selectedFuel || '';
+    document.getElementById('locFilter').value = STATE.selectedLoc || '';
     applyBrandFilter();
   } else {
-    STATE.selectedFuel = '';
-    STATE.selectedLoc = '';
-    STATE.selectedBrands = [];
-    STATE.selectedId = null;
-    STATE.page = 1;
-    STATE.maxDistance = '';
-    STATE.showFavoritesOnly = false;
-    document.getElementById('search').value = '';
-    document.getElementById('maxDistance').value = '';
-    document.getElementById('fuelFilter').value = '';
-    document.getElementById('locFilter').value = '';
+    const saved = loadProvinceFilters(provinceName);
+    if (saved) {
+      STATE.selectedFuel = saved.selectedFuel || '';
+      STATE.selectedLoc = saved.selectedLoc || '';
+      STATE.selectedBrands = saved.selectedBrands || [];
+      STATE.maxDistance = saved.maxDistance || '';
+      STATE.showFavoritesOnly = saved.showFavoritesOnly || false;
+      STATE.page = saved.page || 1;
+      document.getElementById('search').value = saved.search || '';
+      document.getElementById('maxDistance').value = saved.maxDistance || '';
+      document.getElementById('fuelFilter').value = STATE.selectedFuel;
+      document.getElementById('locFilter').value = STATE.selectedLoc;
+      applyBrandFilter();
+    } else {
+      STATE.selectedFuel = '';
+      STATE.selectedLoc = '';
+      STATE.selectedBrands = [];
+      STATE.selectedId = null;
+      STATE.page = 1;
+      STATE.maxDistance = '';
+      STATE.showFavoritesOnly = false;
+      document.getElementById('search').value = '';
+      document.getElementById('maxDistance').value = '';
+      document.getElementById('fuelFilter').value = '';
+      document.getElementById('locFilter').value = '';
+    }
+
+    const savedGlobal = loadState();
+    if (savedGlobal) {
+      if (savedGlobal.activeTab) setActiveTab(savedGlobal.activeTab);
+      if (savedGlobal.sortCol) STATE.sortCol = savedGlobal.sortCol;
+      if (savedGlobal.sortDir) STATE.sortDir = savedGlobal.sortDir;
+      if (savedGlobal.mapCenter && savedGlobal.mapZoom) {
+        STATE.map.setView(savedGlobal.mapCenter, savedGlobal.mapZoom);
+      }
+    }
   }
   STATE.booting = false;
 
-  const savedGlobal = loadState();
-  if (savedGlobal) {
-    if (savedGlobal.activeTab) setActiveTab(savedGlobal.activeTab);
-    if (savedGlobal.sortCol) STATE.sortCol = savedGlobal.sortCol;
-    if (savedGlobal.sortDir) STATE.sortDir = savedGlobal.sortDir;
-    if (savedGlobal.mapCenter && savedGlobal.mapZoom) {
-      STATE.map.setView(savedGlobal.mapCenter, savedGlobal.mapZoom);
-    }
-  }
-
   showDataScreen();
   document.getElementById('infoText').textContent = data.length + ' gasolineras en ' + provinceName;
-  await renderCacheInfo();
-  render(true);
+  // Solo se recalcula la etiqueta de caducidad: la ficha completa de Config se
+  // pinta al abrir la pestaña (leer cientos de histmeta_ en cada carga no tiene
+  // sentido y ralentizaba el arranque).
+  await updateCacheExpiryLabel();
+  render(fitBounds);
   saveState();
   setLoading(false);
+
+  // Si la estación abierta desapareció, cierra el panel de detalle; si sigue,
+  // refresca sus precios (un 🔄 no debe dejar el panel con los datos viejos).
+  const detailPanel = document.getElementById('detailPanel');
+  if (STATE.selectedId && detailPanel.classList.contains('show')) {
+    const station = data.find(x => x.IDEESS === STATE.selectedId);
+    if (!station) {
+      STATE.selectedId = null;
+      detailPanel.classList.remove('show');
+    } else if (keepFilters) {
+      const items = allFuelsHtml(station);
+      if (items.length) document.getElementById('detailFuels').innerHTML = items.join('');
+    }
+  }
+  return true;
+}
+
+// Botón 🔄: datos vivos frescos de la provincia actual (sin esperar al TTL) y
+// relleno de los huecos del histórico dentro del rango en uso. No borra ni
+// sobrescribe ningún precio ya publicado.
+async function refreshCurrentData() {
+  const btn = document.getElementById('refreshBtn');
+  if (btn) { btn.disabled = true; btn.classList.add('spinning'); }
+  try {
+    if (!STATE.selectedProv) { await fetchProvinces(); return; }
+    const provName = STATE.selectedProv;
+    const provId = STATE.provinceIdMap[provName];
+    const ok = await fetchProvinceData(provName, { force: true, keepFilters: true, fitBounds: false });
+    if (!ok || !provId) return;
+
+    const days = clampHistoryDays(STATE.historyDays);
+    const info = document.getElementById('infoText');
+    if (info) info.textContent = 'Completando histórico (' + days + ' días)…';
+    const data = await refreshHistoryByProvinceId(provId, days);
+    const st = getHistoryFetchStats(provId, days);
+    const received = st ? st.received : Object.keys(data).length;
+    window._historyCache = {
+      province: provName, days, data,
+      missing: st ? st.missing.length : 0,
+      stats: st
+    };
+    window._aiHistoryCache = null;
+    await pruneHistoryCache();
+
+    // Repinta la gráfica si el detalle está abierto en la pestaña Histórico.
+    if (window._lastDetailTab === 'history' && STATE.selectedId) {
+      const panel = document.getElementById('detailPanel');
+      const station = STATE.data.find(x => x.IDEESS === STATE.selectedId);
+      if (panel && panel.classList.contains('show') && station) loadHistory(station);
+    }
+
+    if (info) info.textContent = STATE.data.length + ' gasolineras en ' + provName + _cacheExpiryLabel + ' · histórico ' + received + '/' + days;
+    if (btn) btn.title = 'Actualizar datos de ' + provName + ' · histórico ' + received + '/' + days + ' días';
+  } finally {
+    if (btn) { btn.disabled = false; btn.classList.remove('spinning'); }
+  }
+}
+
+// Helper común: borra claves del store `cache` en una sola transacción.
+async function deleteCacheKeys(keys) {
+  if (!keys.length) return;
+  try { await dbDeleteMany('cache', keys); } catch (e) {}
 }
 
 async function clearCache() {
   try {
     const keys = await dbGetAllKeys('cache');
-    for (const key of keys) {
-      if (typeof key === 'string' && (key.startsWith('prov_') || key === 'main_cache' || key === 'provinces_list' || key.startsWith('hist_'))) {
-        await dbDelete('cache', key);
-      }
-    }
+    const del = keys.filter(k => typeof k === 'string' && (
+      k.startsWith('prov_') || k === 'main_cache' || k === 'provinces_list' ||
+      k.startsWith('hist_') || k.startsWith('histmeta_') || k.startsWith('histfail_')
+    ));
+    await deleteCacheKeys(del);
   } catch (e) {}
   clearProvinceCacheMap();
   STATE.data = [];
   STATE.filtered = [];
   window._historyCache = null;
   window._aiHistoryCache = null;
+  HISTORY_FETCH_STATS.clear();
   showProvinceScreen();
   document.getElementById('infoText').textContent = 'Caché limpiada. Selecciona una provincia.';
-  document.getElementById('cacheInfo').innerHTML = '<span style="color:#999">Sin datos en caché</span>';
-  document.getElementById('provCacheInfo').innerHTML = '<span style="color:#999">Sin provincias en caché</span>';
   await fetchProvinces();
+  if (typeof renderCacheInfo === 'function') await renderCacheInfo();
+}
+
+// Borra solo los datos vivos (provincias y lista de provincias). El histórico
+// es inmutable y no se toca: para eso está clearHistoryCache().
+async function clearLiveCache() {
+  try {
+    const keys = await dbGetAllKeys('cache');
+    const del = keys.filter(k => typeof k === 'string' && (
+      k.startsWith('prov_') || k === 'main_cache' || k === 'provinces_list'
+    ));
+    await deleteCacheKeys(del);
+  } catch (e) {}
+  clearProvinceCacheMap();
+  if (typeof renderCacheInfo === 'function') await renderCacheInfo();
+}
+
+// Borra todo el histórico (fechas, fichas y marcadores de "sin datos").
+async function clearHistoryCache() {
+  try {
+    const keys = await dbGetAllKeys('cache');
+    const del = keys.filter(k => typeof k === 'string' && (
+      k.startsWith('hist_') || k.startsWith('histmeta_') || k.startsWith('histfail_')
+    ));
+    await deleteCacheKeys(del);
+  } catch (e) {}
+  window._historyCache = null;
+  window._aiHistoryCache = null;
+  HISTORY_FETCH_STATS.clear();
+  if (typeof renderCacheInfo === 'function') await renderCacheInfo();
+}
+
+// Borra una entrada concreta desde Config → Caché. Si es un día de histórico,
+// borra también su ficha (histmeta_) y su marcador para no dejar restos.
+async function deleteCacheEntry(key) {
+  if (!key) return;
+  const del = [key];
+  let m = /^hist_([^_]+)_(\d{2}-\d{2}-\d{4})$/.exec(key);
+  if (m) del.push('histmeta_' + m[1] + '_' + m[2], 'histfail_' + m[1] + '_' + m[2]);
+  m = /^histmeta_([^_]+)_(\d{2}-\d{2}-\d{4})$/.exec(key);
+  if (m) del.push('hist_' + m[1] + '_' + m[2]);
+  m = /^histfail_([^_]+)_(\d{2}-\d{2}-\d{4})$/.exec(key);
+  if (m) del.push('hist_' + m[1] + '_' + m[2], 'histmeta_' + m[1] + '_' + m[2]);
+  await deleteCacheKeys(del);
+  if (key.startsWith('prov_')) clearProvinceCacheMap();
+  if (key.startsWith('hist')) {
+    window._historyCache = null;
+    window._aiHistoryCache = null;
+    HISTORY_FETCH_STATS.clear();
+  }
+  if (typeof renderCacheInfo === 'function') await renderCacheInfo();
+}
+
+// Borra todo el histórico de una provincia (fechas, fichas y marcadores).
+async function deleteProvinceHistory(provinceId) {
+  const id = String(provinceId || '');
+  if (!id) return;
+  try {
+    const keys = await dbGetAllKeys('cache');
+    const del = keys.filter(k => typeof k === 'string' && (
+      k.startsWith('hist_' + id + '_') ||
+      k.startsWith('histmeta_' + id + '_') ||
+      k.startsWith('histfail_' + id + '_')
+    ));
+    await deleteCacheKeys(del);
+  } catch (e) {}
+  window._historyCache = null;
+  window._aiHistoryCache = null;
+  HISTORY_FETCH_STATS.clear();
+  if (typeof renderCacheInfo === 'function') await renderCacheInfo();
 }
 
 function locateUser() {

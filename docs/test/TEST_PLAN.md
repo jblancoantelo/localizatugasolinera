@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 223 tests: 216 contra HTTP + 7 contra `file://`
+- Ejecuta 238 tests: 231 contra HTTP + 7 contra `file://`
 - Empieza por la sección 17 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -140,7 +140,7 @@ node docs/test/full_test.mjs
 
 ## Resultados actuales
 
-**223 tests — 223 ✅ 0 ❌**
+**238 tests — 238 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -169,7 +169,8 @@ node docs/test/full_test.mjs
 | Ring logs (sección 16) | 7 ✅ | — |
 | Build (sección 17) | 4 ✅ | — |
 | Comparador de litros (sección 18) | 7 ✅ | — |
-| **Total** | **216 ✅** | **7 ✅** |
+| Histórico inmutable, purga y ficha de caché (sección 19) | 15 ✅ | — |
+| **Total** | **231 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 
@@ -336,6 +337,34 @@ de la red. 7 tests:
 - Usa el combustible del filtro activo (`getSelectedFuelName()`) y se cierra con ✕
 
 Al terminar se restauran favoritas, datos, combustible, litros y contador.
+
+## 19. Histórico inmutable, purga y ficha de caché (automatizado)
+
+15 tests sin depender de la red: las peticiones de histórico se mockean con
+`window.fetch` y las claves de prueba (`*_TEST_*`) se borran al terminar.
+
+**Histórico (`hist_`)**
+- Una fecha con precios **no se vuelve a pedir** (ni con 🔄) y su contenido no
+  se sobrescribe: lo publicado es inmutable
+- Un `200` con `ListaEESSPrecio: []` **no** se guarda como precio; se apunta
+  `histfail_` con su reintento
+- Un `503` tampoco escribe histórico y se marca con `reason: 'http'`
+- `HISTORY_FETCH_STATS` distingue `received` / `empty` / `errors`
+- 🔄 reintenta los huecos, escribe el `hist_` que faltaba y borra su `histfail_`
+- `pruneHistoryCache()` borra lo **estrictamente anterior** a
+  `hoy − HISTORY_RETENTION_DAYS` (con su `histmeta_`) y conserva justo el límite
+
+**Ficha de Config → Caché**
+- `formatBytes()` (0 B · 1,5 kB · 1,4 MB, coma decimal)
+- Resumen con nº de entradas y tamaño
+- Datos vivos con estaciones y **caducidad** (`prov_*` y `provinces_list`)
+- Histórico por fecha con estaciones/tamaño y «sin datos» para `histfail_`
+- Borrar una fecha elimina `hist_` **y** `histmeta_`
+- Las claves de IA se muestran como «🔒 N claves guardadas», nunca el JSON
+
+**API**
+- Un `503` en `apiFetch()` enciende `#apiStatus` («no responde»)
+- La siguiente respuesta correcta lo apaga
 
 ## 13. Validación de claves IA (verificación manual asistida)
 

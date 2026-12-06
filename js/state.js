@@ -32,10 +32,18 @@ const FUEL_KEYS = {
 const FUEL_NAMES = Object.entries(FUEL_KEYS);
 
 // Rangos de días que ofrecen los combos de histórico (modal de detalle y popup
-// del mapa). Fuente única de verdad: el test comprueba que el HTML coincide y
-// el chat de IA usa exactamente los mismos valores.
+// del mapa). Fuente única de verdad: los dos combos se GENERAN desde esta lista
+// (index.html y popupHtml() ya no llevan <option> escritos a mano), el chat de
+// IA acota con HISTORY_DAYS_MIN/MAX y la purga de caché usa el mismo máximo.
+// Para ampliar el rango basta con cambiar el último valor de esta lista.
 const HISTORY_DAYS_OPTIONS = [7, 14, 21, 30, 60, 90, 180];
+const HISTORY_DAYS_MIN = HISTORY_DAYS_OPTIONS[0];
+const HISTORY_DAYS_MAX = HISTORY_DAYS_OPTIONS[HISTORY_DAYS_OPTIONS.length - 1];
 const HISTORY_DAYS_DEFAULT = 14;
+// Retención del histórico en IndexedDB: todo `hist_` anterior a
+// hoy - HISTORY_RETENTION_DAYS se purga automáticamente. Va pegado al máximo
+// consultable para no guardar nunca fechas que ya no se pueden pedir.
+const HISTORY_RETENTION_DAYS = HISTORY_DAYS_MAX;
 
 const FUEL_GROUPS = {
   'Gasolina': ['Gasolina 95 E5', 'Gasolina 98 E5', 'Gasolina 95 E10', 'Gasolina 98 E10'],

@@ -67,6 +67,7 @@
         </select>
         <span class="filter-sep"></span>
         <button class="btn" id="searchToggleBtn" title="Buscar">🔍</button>
+        <button class="btn" id="refreshBtn" title="Actualizar datos de la provincia">🔄</button>
       </div>
       <div class="filter-group">
         <button class="btn" id="resetFiltersBtn" title="Limpiar filtros">✕</button>
@@ -266,9 +267,16 @@
           </div>
           <div class="config-cache-panel" data-cachepanel="indexeddb">
             <div id="cacheInfo" class="cache-line"></div>
-            <div id="provCacheInfo" class="cache-line muted"></div>
-            <label><input type="number" id="cacheTtl" min="0" value="12"> horas de caché</label>
-            <button id="clearCacheBtn" class="btn-del">🗑️ Limpiar caché</button>
+            <div id="cacheUsage" class="cache-usage"></div>
+            <div id="cacheLiveSection" class="cache-section"></div>
+            <div id="cacheHistorySection" class="cache-section"></div>
+            <label class="cache-ttl-label"><input type="number" id="cacheTtl" min="0" value="12"> horas de caché (datos vivos)</label>
+            <div class="cache-actions">
+              <button id="clearLiveCacheBtn" class="btn-del">🗑️ Borrar datos vivos</button>
+              <button id="clearHistoryCacheBtn" class="btn-del">🗑️ Borrar histórico</button>
+              <button id="clearCacheBtn" class="btn-del cache-danger" title="Borra también todo el histórico">🗑️ Borrar todo</button>
+            </div>
+            <div id="provCacheInfo" class="cache-line muted" style="display:none"></div>
           </div>
           <div class="config-cache-panel" data-cachepanel="localstorage" style="display:none">
             <div id="lsCacheInfo" class="cache-line"></div>
@@ -400,20 +408,13 @@
       <div class="detail-tab-content" id="detailTabHistory" style="display:none">
         <div class="history-header">
           <select id="historyFuel"></select>
-          <select id="historyDays">
-            <option value="7">7 días</option>
-            <option value="14" selected>14 días</option>
-            <option value="21">21 días</option>
-            <option value="30">30 días</option>
-            <option value="60">60 días</option>
-            <option value="90">90 días</option>
-            <option value="180">180 días</option>
-          </select>
+          <select id="historyDays"></select>
         </div>
         <div class="chart-wrap" id="chartWrap">
           <canvas id="priceChart"></canvas>
           <div class="chart-loading" id="chartLoading">Cargando histórico...</div>
           <div class="chart-error" id="chartError" style="display:none"></div>
+          <div class="chart-meta" id="chartMeta"></div>
         </div>
       </div>
     </div>
@@ -422,6 +423,7 @@
   <div id="brandFilterDropdown"></div>
   <div class="info-bar">
     <span id="infoText">💡 Selecciona una provincia para comenzar</span>
+    <span id="apiStatus" class="api-status"></span>
     <div class="pagination" id="pageNav">
       <button id="prevPage">◀</button>
       <span id="pageInfo">0 / 0</span>

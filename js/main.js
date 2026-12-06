@@ -4,6 +4,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   initMap();
   showProvinceScreen();
+  populateHistoryDaysSelect();
 
   STATE.map.on('contextmenu', e => {
     L.DomEvent.preventDefault(e);
@@ -30,6 +31,8 @@ document.addEventListener('DOMContentLoaded', () => {
   renderPushLog();
 
   fetchProvinces();
+  // Purga del histórico fuera del rango consultable (hoy - HISTORY_DAYS_MAX).
+  pruneHistoryCache().then(n => { if (n) console.info('Purga de histórico:', n, 'fechas'); }).catch(() => {});
 
   document.getElementById('searchToggleBtn').addEventListener('click', () => {
     const row = document.getElementById('searchRow');
@@ -38,6 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('searchToggleBtn').classList.toggle('btn-active', isHidden);
     if (isHidden) document.getElementById('search').focus();
   });
+  document.getElementById('refreshBtn')?.addEventListener('click', () => refreshCurrentData());
   document.getElementById('search').addEventListener('input', () => { STATE.page = 1; render(false); });
   document.getElementById('fuelFilter').addEventListener('change', e => { STATE.selectedFuel = e.target.value; STATE.page = 1; render(false); });
   document.getElementById('provFilter').addEventListener('change', e => {
@@ -67,10 +71,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const totalPages = STATE.pageSize === 0 ? 1 : Math.ceil(STATE.filtered.length / STATE.pageSize);
     if (STATE.page < totalPages) { STATE.page++; doSort(); }
   });
-  document.getElementById('clearCacheBtn').addEventListener('click', clearCache);
   document.getElementById('clearApiLogBtn')?.addEventListener('click', clearApiLog);
   document.getElementById('clearPushLogBtn')?.addEventListener('click', clearPushLog);
   initCacheTabs();
+  initCacheActions();
   initLogTabs();
   initCompare();
   document.getElementById('favToggleBtn').addEventListener('click', () => {
@@ -169,8 +173,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.getElementById('historyDays')?.addEventListener('change', e => {
-    STATE.historyDays = parseInt(e.target.value) || 14;
+    STATE.historyDays = clampHistoryDays(parseInt(e.target.value, 10));
     window._historyCache = null;
+    saveState();
     const s = STATE;
     if (s.selectedId) {
       const d = s.data.find(x => x.IDEESS === s.selectedId);
@@ -211,6 +216,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (saved.sortCol) STATE.sortCol = saved.sortCol;
     if (saved.sortDir) STATE.sortDir = saved.sortDir;
     if (saved.selectedProv) STATE.selectedProv = saved.selectedProv;
+    if (saved.historyDays) {
+      STATE.historyDays = clampHistoryDays(saved.historyDays);
+      populateHistoryDaysSelect();
+    }
     if (saved.showFavoritesOnly !== undefined) STATE.showFavoritesOnly = !!saved.showFavoritesOnly;
     if (typeof saved.compareLiters === 'number' && saved.compareLiters > 0) STATE.compareLiters = saved.compareLiters;
     if (typeof saved.compareCount === 'number' && saved.compareCount > 0) STATE.compareCount = saved.compareCount;

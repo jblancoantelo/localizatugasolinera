@@ -23,6 +23,37 @@ function log(cat, test, ok, detail = '') {
 
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
+// Fixture de emergencia para cuando la API del Ministerio está caída (503) o
+// bloquea CORS desde localhost. El wrapper intenta SIEMPRE la petición real y
+// solo si falla devuelve datos de prueba, así que con la API sana los tests
+// siguen usando datos reales. Se avisa por consola cuando entra en juego.
+const OFFLINE_FIXTURE = `(() => {
+  const real = window.fetch.bind(window);
+  const stations = [
+    { IDEESS: '1001', 'Rótulo': 'Repsol', Localidad: 'Madrid', 'Dirección': 'Calle Mayor 1', Provincia: 'Madrid', Municipio: 'Madrid', 'Latitud': '40,4168', 'Longitud (WGS84)': '-3,7038', 'Precio Gasolina 95 E5': '1,455', 'Precio Gasoleo A': '1,390', 'Horario': 'L-D: 24H' },
+    { IDEESS: '1002', 'Rótulo': 'Cepsa', Localidad: 'Getafe', 'Dirección': 'Avenida de la Paz 2', Provincia: 'Madrid', Municipio: 'Getafe', 'Latitud': '40,3080', 'Longitud (WGS84)': '-3,7320', 'Precio Gasolina 95 E5': '1,650', 'Precio Gasoleo A': '1,510', 'Horario': 'L-D: 24H' },
+    { IDEESS: '1003', 'Rótulo': 'Galp', Localidad: 'Alcalá de Henares', 'Dirección': 'Calle Mayor 3', Provincia: 'Madrid', Municipio: 'Alcalá de Henares', 'Latitud': '40,4810', 'Longitud (WGS84)': '-3,3640', 'Precio Gasolina 95 E5': '1,530', 'Precio Gasoleo A': '1,470', 'Horario': 'L-D: 24H' }
+  ];
+  const provinces = [{ IDPovincia: '28', Provincia: 'Madrid' }];
+  const json = obj => new Response(JSON.stringify(obj), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  window.__apiFixtureUsed = false;
+  window.fetch = async (input, opts) => {
+    const url = typeof input === 'string' ? input : (input && input.url) || '';
+    try {
+      const res = await real(input, opts);
+      if (res.status >= 500) throw new Error('HTTP ' + res.status);
+      return res;
+    } catch (e) {
+      if (!url.includes('sedeaplicaciones.minetur.gob.es')) throw e;
+      window.__apiFixtureUsed = true;
+      if (url.includes('/Listados/Provincias')) return json(provinces);
+      if (url.includes('/EstacionesTerrestresHist/')) return json({ ListaEESSPrecio: stations });
+      if (url.includes('/EstacionesTerrestres/')) return json({ ListaEESSPrecio: stations });
+      throw e;
+    }
+  };
+})();`;
+
 function startServer(port) {
   const types = {
     '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript',
@@ -48,12 +79,16 @@ async function testHTTP(browser, server) {
 
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage();
+  await page.addInitScript({ content: OFFLINE_FIXTURE });
   page.on('console', msg => {
     if (msg.type() === 'error') console.log(`    [console.error] ${msg.text()}`);
   });
 
   await page.goto(`http://localhost:${server.address().port}`, { waitUntil: 'networkidle', timeout: 30000 });
   await sleep(2000);
+  if (await page.evaluate(() => window.__apiFixtureUsed === true)) {
+    console.log('    [aviso] API del Ministerio caída: usando datos de prueba locales');
+  }
 
   log('Carga', 'HTTP sin errores', true);
   log('Toolbar', 'Visible', await page.locator('.toolbar').isVisible());
@@ -653,6 +688,8 @@ async function testHTTP(browser, server) {
   await testRingLogs(page);
 
   await testAiChat(page);
+
+  await testHistoryCache(page);
 
   await testCompare(page);
 
@@ -2169,6 +2206,166 @@ async function testAiChat(page) {
     AI_PROVIDERS.llm7.key = null;
     const proxyInput = document.getElementById('iaProxyNvidia');
     if (proxyInput) proxyInput.value = '';
+  });
+}
+
+
+// ============================================================================
+// 19. Histórico inmutable, huecos, purga y ficha de caché
+// ============================================================================
+async function testHistoryCache(page) {
+  console.log('\n## 🗂️ Histórico inmutable y ficha de caché');
+
+  const fmt = await page.evaluate(() => ({
+    cero: formatBytes(0),
+    kilo: formatBytes(1500),
+    mega: formatBytes(1400000)
+  }));
+  log('Caché', 'formatBytes() usa coma decimal (0 B · 1,5 kB · 1,4 MB)',
+    fmt.cero === '0 B' && fmt.kilo === '1,5 kB' && fmt.mega === '1,4 MB',
+    JSON.stringify(fmt));
+
+  const imm = await page.evaluate(async () => {
+    const days = 7;
+    const dates = historyDateList(days).map(formatDateDDMMYYYY);
+    const keepDate = dates[1], emptyDate = dates[2], errorDate = dates[3];
+    // Limpieza de claves de prueba
+    const all = await dbGetAllKeys('cache');
+    for (const k of all) {
+      if (typeof k === 'string' && k.includes('_TEST_')) await dbDelete('cache', k);
+    }
+    await dbPut('cache', 'hist_TEST_' + keepDate, { data: [{ IDEESS: 'keep' }], timestamp: 1, bytes: 30 });
+    await dbPut('cache', 'histmeta_TEST_' + keepDate, { stations: 1, bytes: 30, timestamp: 1 });
+
+    const real = window.fetch;
+    const calls = [];
+    window.fetch = async (input) => {
+      const u = typeof input === 'string' ? input : (input && input.url) || '';
+      const m = /FiltroProvincia\/(\d{2}-\d{2}-\d{4})\/TEST/.exec(u);
+      if (m) calls.push(m[1]);
+      if (m && m[1] === emptyDate) {
+        return new Response(JSON.stringify({ ListaEESSPrecio: [] }), { headers: { 'Content-Type': 'application/json' } });
+      }
+      if (m && m[1] === errorDate) return new Response('caída', { status: 503 });
+      return new Response(JSON.stringify({ ListaEESSPrecio: [{ IDEESS: 'new' }] }), { headers: { 'Content-Type': 'application/json' } });
+    };
+    let first;
+    try {
+      first = await fetchHistoryByProvinceId('TEST', days);
+    } finally {
+      window.fetch = real;
+    }
+    const kept = await dbGet('cache', 'hist_TEST_' + keepDate);
+    const emptyHist = await dbGet('cache', 'hist_TEST_' + emptyDate);
+    const emptyFail = await dbGet('cache', 'histfail_TEST_' + emptyDate);
+    const errorFail = await dbGet('cache', 'histfail_TEST_' + errorDate);
+    const stats1 = getHistoryFetchStats('TEST', days);
+
+    // 🔄: reintenta los huecos, nunca la fecha que ya tenía precios
+    const calls2 = [];
+    window.fetch = async (input) => {
+      const u = typeof input === 'string' ? input : (input && input.url) || '';
+      const m = /FiltroProvincia\/(\d{2}-\d{2}-\d{4})\/TEST/.exec(u);
+      if (m) calls2.push(m[1]);
+      return new Response(JSON.stringify({ ListaEESSPrecio: [{ IDEESS: 'refreshed' }] }), { headers: { 'Content-Type': 'application/json' } });
+    };
+    let second;
+    try {
+      second = await refreshHistoryByProvinceId('TEST', days);
+    } finally {
+      window.fetch = real;
+    }
+    const kept2 = await dbGet('cache', 'hist_TEST_' + keepDate);
+    const emptyHist2 = await dbGet('cache', 'hist_TEST_' + emptyDate);
+    const emptyFail2 = await dbGet('cache', 'histfail_TEST_' + emptyDate);
+
+    // Purga: se borra lo anterior a hoy - HISTORY_RETENTION_DAYS, no el límite
+    const oldDate = (() => { const d = new Date(); d.setDate(d.getDate() - (HISTORY_RETENTION_DAYS + 1)); d.setHours(0, 0, 0, 0); return formatDateDDMMYYYY(d); })();
+    const edgeDate = (() => { const d = new Date(); d.setDate(d.getDate() - HISTORY_RETENTION_DAYS); d.setHours(0, 0, 0, 0); return formatDateDDMMYYYY(d); })();
+    await dbPut('cache', 'hist_TEST_' + oldDate, { data: [{ IDEESS: 'old' }], timestamp: 1 });
+    await dbPut('cache', 'histmeta_TEST_' + oldDate, { stations: 1, bytes: 10, timestamp: 1 });
+    await dbPut('cache', 'hist_TEST_' + edgeDate, { data: [{ IDEESS: 'edge' }], timestamp: 1 });
+    await dbPut('cache', 'histmeta_TEST_' + edgeDate, { stations: 1, bytes: 10, timestamp: 1 });
+    await pruneHistoryCache();
+    const oldStill = await dbGet('cache', 'hist_TEST_' + oldDate);
+    const oldMetaStill = await dbGet('cache', 'histmeta_TEST_' + oldDate);
+    const edgeStill = await dbGet('cache', 'hist_TEST_' + edgeDate);
+
+    return {
+      dates, keepDate, emptyDate, errorDate, calls, calls2,
+      keptIdeess: kept && kept.data && kept.data[0] && kept.data[0].IDEESS,
+      kept2Ideess: kept2 && kept2.data && kept2.data[0] && kept2.data[0].IDEESS,
+      emptyCached: !!emptyHist, emptyFail: !!emptyFail, errorFail,
+      stats1,
+      emptyRetried: !!(emptyHist2 && emptyHist2.data && emptyHist2.data[0] && emptyHist2.data[0].IDEESS === 'refreshed'),
+      emptyFailCleared: !emptyFail2,
+      oldGone: !oldStill, oldMetaGone: !oldMetaStill, edgeKept: !!edgeStill,
+      firstKeys: Object.keys(first || {}), secondKeys: Object.keys(second || {})
+    };
+  });
+
+  log('Histórico', 'Una fecha con precios no se vuelve a pedir (ni con 🔄)', !imm.calls.includes(imm.keepDate) && !imm.calls2.includes(imm.keepDate), 'pedidas: ' + imm.calls.length + ' y ' + imm.calls2.length);
+  log('Histórico', 'La caché con precios no se sobrescribe (inmutable)', imm.keptIdeess === 'keep' && imm.kept2Ideess === 'keep', 'guarda: ' + imm.keptIdeess);
+  log('Histórico', 'Una respuesta 200 vacía no se guarda como precio y se marca para reintento', !imm.emptyCached && imm.emptyFail, 'hist vacío=' + imm.emptyCached);
+  log('Histórico', 'Un 503 se marca como fallo, sin escribir histórico', !!imm.errorFail, imm.errorFail ? 'reintento ' + (imm.errorFail.reason || '') : 'sin marca');
+  log('Histórico', 'Las estadísticas distinguen recibidas, vacías y errores', imm.stats1 && imm.stats1.received === 5 && imm.stats1.empty === 1 && imm.stats1.errors === 1,
+    imm.stats1 ? 'received=' + imm.stats1.received + ' empty=' + imm.stats1.empty + ' errors=' + imm.stats1.errors : 'sin stats');
+  log('Histórico', '🔄 rellena los huecos y borra su marcador', imm.emptyRetried && imm.emptyFailCleared, 'rellenada=' + imm.emptyRetried);
+  log('Histórico', 'La purga borra lo anterior a hoy − ' + 180 + ' días y conserva el límite', imm.oldGone && imm.oldMetaGone && imm.edgeKept,
+    'antigua borrada=' + imm.oldGone + ' meta=' + imm.oldMetaGone + ' límite conservado=' + imm.edgeKept);
+
+  // --- Ficha de Config → Caché y borrado por fecha ---
+  const ui = await page.evaluate(async () => {
+    const all = await dbGetAllKeys('cache');
+    for (const k of all) if (typeof k === 'string' && k.includes('_TEST_')) await dbDelete('cache', k);
+    const date = formatDateDDMMYYYY(historyDateList(7)[0]);
+    await dbPut('cache', 'prov_TEST', { data: [{ IDEESS: 'a' }, { IDEESS: 'b' }], timestamp: Date.now(), ttl: 12 });
+    await dbPut('cache', 'hist_TEST_' + date, { data: [{ IDEESS: 'a' }], timestamp: Date.now(), bytes: 1200 });
+    await dbPut('cache', 'histmeta_TEST_' + date, { stations: 1, bytes: 1200, timestamp: Date.now() });
+    await dbPut('cache', 'histfail_TEST_' + formatDateDDMMYYYY(historyDateList(7)[1]), { timestamp: Date.now(), retryAt: Date.now() + 3600000, reason: 'nodata' });
+    await renderCacheInfo();
+    const summary = document.getElementById('cacheInfo').textContent;
+    const live = document.getElementById('cacheLiveSection').textContent;
+    const hist = document.getElementById('cacheHistorySection').textContent;
+    await deleteCacheEntry('hist_TEST_' + date);
+    const histStill = await dbGet('cache', 'hist_TEST_' + date);
+    const metaStill = await dbGet('cache', 'histmeta_TEST_' + date);
+    // Claves de IA enmascaradas
+    const secret = 'sk-or-v1-SECRETO-QUE-NO-DEBE-VERSE';
+    localStorage.setItem(AI_KEYS_KEY, JSON.stringify({ openrouter: secret }));
+    renderLocalStorageCache();
+    const ls = document.getElementById('lsCacheInfo').textContent;
+    localStorage.removeItem(AI_KEYS_KEY);
+    renderLocalStorageCache();
+    return { summary, live, hist, histGone: !histStill, metaGone: !metaStill, ls, secret };
+  });
+  log('Caché', 'El resumen muestra entradas y tamaño', /entradas/.test(ui.summary) && /(B|kB|MB)/.test(ui.summary), ui.summary.trim());
+  log('Caché', 'Datos vivos muestran nº de estaciones y caducidad', /prov_TEST/.test(ui.live) && /2 estaciones/.test(ui.live) && /expira/.test(ui.live), ui.live.replace(/\s+/g, ' ').trim().slice(0, 90));
+  log('Caché', 'Histórico lista la fecha con estaciones y tamaño; el marcador sale como «sin datos»', /1 estaciones/.test(ui.hist) && /sin datos/.test(ui.hist), ui.hist.replace(/\s+/g, ' ').trim().slice(0, 90));
+  log('Caché', 'Borrar una fecha elimina hist_ y histmeta_', ui.histGone && ui.metaGone, 'hist=' + ui.histGone + ' meta=' + ui.metaGone);
+  log('Caché', 'Las claves de IA se enmascaran en localStorage', /claves guardadas/.test(ui.ls) && !ui.ls.includes(ui.secret), /claves guardadas/.test(ui.ls) ? 'enmascaradas' : 'visibles');
+
+  // --- Aviso rojo de API caída junto a la expiración ---
+  const alert = await page.evaluate(async () => {
+    const real = window.fetch;
+    const el = document.getElementById('apiStatus');
+    window.fetch = async () => new Response('caída', { status: 503 });
+    try { await apiFetch('https://ejemplo.test/x'); } catch (e) {}
+    const down = { text: el.textContent, cls: el.className };
+    window.fetch = async () => new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } });
+    try { await apiFetch('https://ejemplo.test/x'); } catch (e) {}
+    const up = { text: el.textContent, cls: el.className };
+    window.fetch = real;
+    return { down, up };
+  });
+  log('API', 'Un 503 enciende el aviso rojo junto a la barra inferior', /no responde/.test(alert.down.text) && /down/.test(alert.down.cls), alert.down.text);
+  log('API', 'La siguiente respuesta correcta apaga el aviso', alert.up.text === '' && !/down/.test(alert.up.cls), 'limpio=' + (alert.up.text === ''));
+
+  await page.evaluate(async () => {
+    const all = await dbGetAllKeys('cache');
+    for (const k of all) if (typeof k === 'string' && k.includes('_TEST_')) await dbDelete('cache', k);
+    window._historyCache = null;
+    window._aiHistoryCache = null;
   });
 }
 

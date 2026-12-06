@@ -1,5 +1,63 @@
 # Mejoras realizadas — Precios Gasolina España
 
+## 2026-12-06 — Histórico fiable y caché transparente
+
+### Por qué hacía falta
+Cuando el Ministerio devuelve `503` o una lista vacía, la app se quedaba con la
+sensación de que "no hay datos" para siempre. Pasaba por tres motivos:
+
+- Una respuesta `200` con `ListaEESSPrecio: []` se guardaba en IndexedDB como si
+  fuera un precio y, al ser un array vacío, seguía siendo *truthy*: nunca se
+  volvía a pedir.
+- Los `404/503` se ignoraban con un `if (r.ok)` sin `else`, así que una API caída
+  se mostraba igual que "aún no hay publicación", con el mensaje engañoso de
+  «insuficientes datos históricos».
+- Una descarga parcial se guardaba en memoria como si estuviera completa.
+
+Además, la caché no se podía inspeccionar: solo decía «N entradas» y no se podía
+borrar un día concreto sin borrarlo todo.
+
+### Qué se hizo
+- **Lo publicado es intocable**: un `hist_` con estaciones no se vuelve a pedir,
+  no se sobrescribe y no caduca. Solo se completan las fechas que faltan.
+- **Los huecos se marcan**: `histfail_<idProv>_<fecha>` con reintento (10 min si
+  fue red/5xx, 1 h si es reciente, 24 h si es antiguo). El 🔄 los ignora y
+  reintenta en el momento.
+- **Un vacío no es un precio**: no se escribe `hist_` con listas vacías; las
+  heredadas se descartan y se sustituyen por la respuesta buena.
+- **Purga automática**: se borra lo anterior a `hoy − 180 días`, el mismo máximo
+  que ofrecen los combos y el chat IA (`HISTORY_RETENTION_DAYS`). Se ejecuta al
+  arrancar y al terminar el 🔄.
+- **Botón 🔄** junto a 🔍: datos vivos frescos sin esperar al TTL, relleno de
+  huecos y purga, **sin perder** filtros, pestaña ni zoom.
+- **Aviso rojo** en la barra inferior si la API responde 5xx o no hay red. Se
+  apaga con la siguiente respuesta correcta y no se enciende por un `404` de un
+  día sin publicar.
+- **«N de M días con datos»** bajo la gráfica del modal y del popup.
+- **Ficha de caché**: resumen de entradas/tamaño, uso del sitio con barra
+  vivos vs histórico, datos vivos con su caducidad (incluida `provinces_list`),
+  histórico por provincia y fecha con ✕ individual, retención visible y claves
+  de IA enmascaradas en localStorage.
+- **`formatBytes()`** y `formatCacheDate()` en `helpers.js`; los `histmeta_`
+  evitan leer los `hist_` grandes para pintar la ficha.
+
+### Decisiones
+- `HISTORY_DAYS_MAX` es el último valor de `HISTORY_DAYS_OPTIONS`: cambiar 180
+  en `state.js` actualiza combos, IA, refresco y retención. Los dos combos se
+  generan en JS (ya no hay `<option>` escritos a mano).
+- `dbPut()`/`dbDelete()` resuelven al **commit** de la transacción: resolver en
+  `onsuccess` hacía que un `dbGet` inmediato leyera el valor anterior y la fila
+  borrada reapareciera en Config.
+- Las entradas antiguas sin `histmeta_` muestran el tamaño como «—»; se pueden
+  borrar desde la ficha y las nuevas ya nacen con su detalle.
+
+### Tests
+- 15 tests nuevos (sección 19): inmutabilidad, fechas no repetidas, `200` vacío,
+  `503`, estadísticas, 🔄, purga en el límite, ficha de caché, borrado por fecha,
+  claves enmascaradas y aviso rojo.
+- La suite incorpora un fixture local que solo se usa si la API real falla
+  (503/CORS) y avisa por consola; con la API sana se siguen usando datos reales.
+
 ## 2026-11-14 — Comparar el coste real de repostar en tus favoritas
 
 ### Por qué hacía falta

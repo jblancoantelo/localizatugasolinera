@@ -267,6 +267,44 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 .config-card .config-cache-tab.active { background: #fff; color: #1a73e8; font-weight: 600; border-bottom: 2px solid #1a73e8; }
 .config-card .config-cache-tab:not(.active):hover { background: #eee; }
 
+/* === Ficha de caché (resumen, datos vivos e histórico) === */
+.cache-loading { color: #999; }
+.cache-usage { margin: 0.3rem 0 0.5rem; }
+.cache-usage-line { font-size: 0.68rem; color: #777; }
+.cache-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: #eee; margin: 0.2rem 0; }
+.cache-bar .live { background: #1a73e8; }
+.cache-bar .hist { background: #7cb342; }
+.cache-usage-legend { display: flex; gap: 0.6rem; font-size: 0.62rem; color: #888; flex-wrap: wrap; }
+.cache-usage-legend .live::before,
+.cache-usage-legend .hist::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 3px; vertical-align: middle; }
+.cache-usage-legend .live::before { background: #1a73e8; }
+.cache-usage-legend .hist::before { background: #7cb342; }
+.cache-subhead { font-size: 0.68rem; font-weight: 600; color: #555; margin: 0.6rem 0 0.25rem; text-transform: uppercase; letter-spacing: 0.03em; }
+.cache-note { font-size: 0.64rem; color: #999; margin: 0.1rem 0 0.4rem; }
+.cache-section { margin-top: 0.2rem; }
+.cache-scroll { max-height: 200px; overflow-y: auto; border: 1px solid #eee; border-radius: 6px; }
+.cache-row { padding: 0.3rem 0.45rem; border-bottom: 1px solid #f0f0f0; }
+.cache-row:last-child { border-bottom: none; }
+.cache-row-main { display: flex; align-items: center; gap: 0.3rem; font-size: 0.7rem; }
+.cache-row-main b { font-family: Consolas, monospace; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cache-row-meta { font-size: 0.64rem; color: #888; line-height: 1.35; margin-top: 1px; }
+.cache-del { margin-left: auto; background: #fbe9e7; color: #c62828; border: none; border-radius: 3px; cursor: pointer; font-size: 0.65rem; padding: 0 0.3rem; }
+.cache-badge { font-size: 0.55rem; }
+.cache-badge.green { color: #2e7d32; }
+.cache-badge.amber { color: #ef6c00; }
+.cache-badge.grey { color: #aaa; }
+.cache-prov { margin-bottom: 0.5rem; }
+.cache-prov-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: 0.66rem; color: #666; margin: 0.2rem 0; }
+.cache-prov-head b { color: #333; font-size: 0.7rem; }
+.cache-del-prov { margin-left: auto; background: #fff3e0; color: #e65100; border: 1px solid #ffe0b2; border-radius: 4px; padding: 0.05rem 0.35rem; font-size: 0.62rem; cursor: pointer; }
+.cache-refresh { background: transparent; border: 1px solid #ccc; border-radius: 4px; cursor: pointer; font-size: 0.7rem; padding: 0 0.3rem; margin-left: 0.3rem; }
+.cache-actions { display: flex; gap: 0.3rem; flex-wrap: wrap; margin-top: 0.4rem; }
+.config-card button.cache-danger { background: #c62828; }
+.cache-empty { font-size: 0.68rem; color: #999; padding: 0.5rem; }
+.cache-secret { color: #8e24aa; }
+.cache-ttl-label { font-size: 0.7rem; display: flex; align-items: center; gap: 0.3rem; margin-top: 0.4rem; }
+.cache-row-ls .cache-row-main b { font-family: Consolas, monospace; }
+
 .config-card .config-log-tabs { display: flex; gap: 0; margin: 0.2rem 0 0.3rem; }
 .config-card .config-log-tab {
   flex: 1; text-align: center; padding: 0.25rem 0.2rem;
@@ -296,6 +334,10 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
   padding: 0.1rem 0.35rem; cursor: pointer; font-size: 0.65rem;
 }
 .info-bar .pagination button:disabled { opacity: 0.3; cursor: default; }
+.api-status { color: #c62828; font-weight: 600; font-size: 0.68rem; line-height: 1.2; overflow-wrap: anywhere; }
+.api-status:empty { display: none; }
+#refreshBtn.spinning { animation: refresh-spin 0.8s linear infinite; }
+@keyframes refresh-spin { to { transform: rotate(360deg); } }
 
 /* === Price legend === */
 .price-legend { display: inline-flex; gap: 0.35rem; font-size: 0.7rem; color: #777; align-items: center; }
@@ -368,6 +410,7 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   font-size: 0.75rem; color: #c62828; background: rgba(255,255,255,0.85);
 }
+.detail-panel .chart-meta { font-size: 0.62rem; color: #999; text-align: right; margin-top: 2px; }
 
 /* === Map popup tabs === */
 .popup-container { min-width: 260px; }
@@ -381,6 +424,7 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 .popup-price-chart { display: block; width: 100%; height: 160px; }
 .popup-history-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: #999; background: rgba(255,255,255,0.85); }
 .popup-history-error { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 0.73rem; color: #c62828; background: rgba(255,255,255,0.85); }
+.popup-history-meta { font-size: 0.6rem; color: #999; text-align: right; margin-top: 2px; }
 .popup-history-fuel { flex: 0 0 100px; min-width: 0; }
 .popup-history-fuel, .popup-history-days {
   padding: 0.15rem 0.25rem; border: 1px solid #d0d0d0; border-radius: 4px;

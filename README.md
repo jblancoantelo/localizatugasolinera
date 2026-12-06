@@ -111,7 +111,9 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 
 ### ⚙️ Panel de Configuración
 - **Descuentos por marca**: descuento en céntimos/litro para ajustar precios
-- **Caché de datos**: tabs IndexedDB / localStorage con información detallada
+- **Caché de datos**: tabs IndexedDB / localStorage con resumen de entradas y tamaño, datos vivos con su caducidad, histórico por provincia/fecha con borrado individual y retención de 180 días
+- **Histórico inmutable**: los días ya publicados no se vuelven a descargar; los que faltan se marcan y se reintentan (**🔄** junto a 🔍 para forzar la actualización)
+- **Aviso de API caída**: indicador rojo junto a la expiración de la barra inferior si el Ministerio responde 5xx o no hay red
 - **Paginación**: número de filas por página en la vista tabla (0 = todas)
 - **Registro de actividad**: tabs API / Push
 - **Notificaciones push**: activación, intervalo, días, modo de detección
@@ -125,7 +127,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 ```powershell
 npm install                # playwright + web-push
 
-npm test                   # 223 tests (216 HTTP + 7 file://) - suite completa
+npm test                   # 238 tests (231 HTTP + 7 file://) - suite completa
 node check-syntax.mjs      # sintaxis de todo el JS (incluye el <script> inline del HTML)
 npm run bump               # regenera ASSETS de sw.js + incrementa APP_VERSION y BUILD_TIME
 npm run sync-assets        # solo regenera la lista ASSETS de sw.js
@@ -145,7 +147,7 @@ npm run check-assets       # verifica ASSETS sin escribir (sale con 1 si no cuad
 | `js/state.js` | `STATE` global, combustibles, descuentos, `HISTORY_DAYS_OPTIONS` |
 | `js/helpers.js` | Precios, distancia, descuentos, `comparePrices()`, `formatLogTime()` |
 | `js/db.js` | IndexedDB compartido cliente + SW (stores `cache`, `favorites`, `config`) |
-| `js/history.js` | **Histórico compartido**: fechas `dd-mm-aaaa`, descarga con caché y serie por estación (lo usan la página, el chat IA y el SW) |
+| `js/history.js` | **Histórico compartido**: fechas `dd-mm-aaaa`, caché inmutable (`hist_`), huecos (`histfail_`), ficha (`histmeta_`), purga y serie por estación (página, chat IA y SW) |
 | `js/chart-core.js` | **Primitivas de gráfica compartidas**: canvas, escala, ejes, mín/máx y tooltip |
 | `js/chart-engine.js` | Gráfica del panel de detalle (usa `chart-core.js`) |
 | `js/map.js` | Mapa Leaflet, marcadores, popups y su gráfica |
@@ -176,7 +178,7 @@ npm run check-assets       # verifica ASSETS sin escribir (sale con 1 si no cuad
 | Notificaciones | Web Push API + Periodic Background Sync |
 | Service Worker | Cache-first + Network-first híbrido, precaché generado por script |
 | Chat IA | Pestaña **General** (misma pregunta a todos los proveedores visibles, en paralelo) + 7 proveedores (Groq, Mistral, OpenRouter, LLM7.io, NVIDIA vía Worker, Google Gemini, Chrome Built-in AI) |
-| Tests | Playwright (223 tests, servidor HTTP inline) |
+| Tests | Playwright (238 tests, servidor HTTP inline) |
 | Desarrollo | [OpenCode](https://opencode.ai) con modelos DeepSeek (libres) |
 
 ---
