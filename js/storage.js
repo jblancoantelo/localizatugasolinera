@@ -107,9 +107,10 @@ async function renderProvinceCacheInfo() {
   // --- Datos vivos: se leen enteros (son 1-2 provincias, no pesa) ---
   const live = [];
   let liveBytes = 0;
-  for (const key of provKeys.concat(otherKeys)) {
-    let entry = null;
-    try { entry = await dbGet('cache', key); } catch (e) { continue; }
+  const liveKeys = provKeys.concat(otherKeys);
+  const liveEntries = await dbGetMany('cache', liveKeys);
+  for (const key of liveKeys) {
+    const entry = liveEntries[key];
     if (!entry) continue;
     let bytes = 0;
     try { bytes = JSON.stringify(entry).length; } catch (e) {}
@@ -118,10 +119,10 @@ async function renderProvinceCacheInfo() {
   }
 
   // --- Histórico: agrupado por provincia, con los histmeta_ como detalle ---
-  const metaByKey = new Map();
-  for (const key of metaKeys) {
-    try { metaByKey.set(key, await dbGet('cache', key)); } catch (e) {}
-  }
+  // Una sola transacción para todas las fichas: abrir una conexión por clave
+  // hacía que Config → Caché tardase segundos con 180 días guardados.
+  const metaByKey = new Map(Object.entries(await dbGetMany('cache', metaKeys)));
+  const failByKey = await dbGetMany('cache', failKeys);
   const provinces = new Map();
   const addHistRow = (provinceId, dateStr, row) => {
     const id = String(provinceId);
@@ -134,19 +135,24 @@ async function renderProvinceCacheInfo() {
     const m = /^hist_([^_]+)_(\d{2}-\d{2}-\d{4})$/.exec(key);
     if (!m) continue;
     const meta = metaByKey.get('histmeta_' + m[1] + '_' + m[2]) || null;
-    addHistRow(m[1], m[2], { key, meta, kind: 'hist' });
+    addHistRow(m[1], m[2], { key, meta, kind: 'hist', hasHist: true });
   }
   for (const key of metaKeys) {
     const m = /^histmeta_([^_]+)_(\d{2}-\d{2}-\d{4})$/.exec(key);
     if (!m) continue;
-    addHistRow(m[1], m[2], { key: 'hist_' + m[1] + '_' + m[2], meta: metaByKey.get(key) || null, kind: 'hist', orphan: true });
+    // No se toca `hasHist`: si ya vino de la entrada `hist_`, se conserva; si
+    // solo existe la ficha, queda sin definir y se pinta como «sin datos».
+    addHistRow(m[1], m[2], { key: 'hist_' + m[1] + '_' + m[2], meta: metaByKey.get(key) || null, kind: 'hist' });
   }
   for (const key of failKeys) {
     const m = /^histfail_([^_]+)_(\d{2}-\d{2}-\d{4})$/.exec(key);
     if (!m) continue;
-    let fail = null;
-    try { fail = await dbGet('cache', key); } catch (e) {}
-    addHistRow(m[1], m[2], { failKey: key, fail, kind: 'fail' });
+    addHistRow(m[1], m[2], {
+      key: 'hist_' + m[1] + '_' + m[2],
+      failKey: key,
+      fail: failByKey[key] || null,
+      kind: 'fail'
+    });
   }
 
   const idToName = {};
@@ -166,9 +172,13 @@ async function renderProvinceCacheInfo() {
     for (const dateStr of dates) {
       const row = p.rows.get(dateStr);
       histCount++;
-      if (row.kind === 'fail' && !row.meta) {
-        const retry = row.fail && row.fail.retryAt ? formatCacheDate(row.fail.retryAt) : 'pendiente';
-        rowsHtml.push('<div class="cache-row"><div class="cache-row-main"><span class="cache-badge amber">⏳</span><b>' + dateStr + '</b><button class="cache-del" data-cache-key="' + cacheEscapeHtml(row.failKey) + '" title="Borrar el marcador (fuerza reintento)">✕</button></div><div class="cache-row-meta">sin datos · reintento ' + retry + '</div></div>');
+      if (!row.hasHist) {
+        // Marcador sin datos, ficha huérfana (su hist_ ya no existe) o ambas.
+        const retry = row.fail && row.fail.retryAt ? formatCacheDate(row.fail.retryAt) : null;
+        const detalle = row.failKey
+          ? 'sin datos · reintento ' + (retry || 'pendiente')
+          : 'sin datos · falta la entrada de precios';
+        rowsHtml.push('<div class="cache-row"><div class="cache-row-main"><span class="cache-badge amber">⏳</span><b>' + dateStr + '</b><button class="cache-del" data-cache-key="' + cacheEscapeHtml(row.key) + '" title="Borrar esta fecha y su marcador (fuerza reintento)">✕</button></div><div class="cache-row-meta">' + detalle + '</div></div>');
         if (!newest) newest = dateStr;
         oldest = dateStr;
         continue;

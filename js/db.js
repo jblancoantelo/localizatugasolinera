@@ -78,6 +78,44 @@ function dbDelete(storeName, key) {
 
 
 
+// Lee varias claves en UNA sola transacción. La ficha de caché lo necesita
+// para pintar decenas de `histmeta_` sin abrir una conexión por clave.
+function dbGetMany(storeName, keys) {
+  return new Promise(async (resolve) => {
+    try {
+      const list = Array.isArray(keys) ? keys : [];
+      if (!list.length) { resolve({}); return; }
+      const db = await openDB();
+      const tx = db.transaction(storeName, 'readonly');
+      const store = tx.objectStore(storeName);
+      const out = {};
+      let pending = list.length;
+      const done = () => { if (--pending === 0) { db.close(); resolve(out); } };
+      for (const key of list) {
+        const req = store.get(key);
+        req.onsuccess = () => { if (req.result !== undefined) out[key] = req.result; done(); };
+        req.onerror = done;
+      }
+    } catch(e) { resolve({}); }
+  });
+}
+
+// Borra varias claves en UNA sola transacción (limpiezas y purga masiva).
+function dbDeleteMany(storeName, keys) {
+  return new Promise(async (resolve) => {
+    try {
+      const list = Array.isArray(keys) ? keys : [];
+      if (!list.length) { resolve(); return; }
+      const db = await openDB();
+      const tx = db.transaction(storeName, 'readwrite');
+      const store = tx.objectStore(storeName);
+      for (const key of list) store.delete(key);
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = tx.onabort = () => { db.close(); resolve(); };
+    } catch(e) { resolve(); }
+  });
+}
+
 function dbGetAllKeys(storeName) {
   return new Promise(async (resolve) => {
     try {

@@ -116,7 +116,6 @@ async function fetchHistoryByProvinceId(provinceId, days, options) {
   const dates = historyDateList(total);
   const requested = dates.map(formatDateDDMMYYYY);
   const results = {};
-  const settled = new Set();
   const stats = {
     provinceId: String(provinceId), days: total, requested,
     received: 0, deferred: [], errors: 0, empty: 0, missing: []
@@ -152,7 +151,6 @@ async function fetchHistoryByProvinceId(provinceId, days, options) {
       if (!force) {
         const fail = await dbGet('cache', failKey);
         if (fail && fail.retryAt && fail.retryAt > Date.now()) {
-          settled.add(dateStr);
           stats.deferred.push(dateStr);
           return;
         }
@@ -164,7 +162,6 @@ async function fetchHistoryByProvinceId(provinceId, days, options) {
         const r = await historyRequest(API_BASE + 'EstacionesTerrestresHist/FiltroProvincia/' + dateStr + '/' + provinceId);
         if (!r || !r.ok) {
           stats.errors++;
-          settled.add(dateStr);
           await markHistoryMissing(provinceId, dateStr, (r && r.status >= 500) ? 'http' : 'nodata');
           return;
         }
@@ -172,7 +169,6 @@ async function fetchHistoryByProvinceId(provinceId, days, options) {
         const list = (json && Array.isArray(json.ListaEESSPrecio)) ? json.ListaEESSPrecio : [];
         if (!list.length) {
           stats.empty++;
-          settled.add(dateStr);
           await markHistoryMissing(provinceId, dateStr, 'nodata');
           return;
         }
@@ -185,13 +181,15 @@ async function fetchHistoryByProvinceId(provinceId, days, options) {
         await dbDelete('cache', failKey);
       } catch (e) {
         stats.errors++;
-        settled.add(dateStr);
         await markHistoryMissing(provinceId, dateStr, 'network');
         console.warn('Histórico: error en', dateStr, provinceId, e.message);
       }
     }));
   }
-  stats.missing = requested.filter(d => !results[d] && !settled.has(d));
+  // Huecos que quedan por resolver después de esta pasada: días sin datos que
+  // NO estaban aplazados por un `histfail_`. Los aplazados ya tienen su
+  // reintento programado; estos son los que acaban de fallar ahora.
+  stats.missing = requested.filter(d => !results[d] && !stats.deferred.includes(d));
   HISTORY_FETCH_STATS.set(historyStatsKey(provinceId, total), stats);
   return results;
 }
@@ -205,22 +203,24 @@ function refreshHistoryByProvinceId(provinceId, days) {
 
 // Borra el histórico que ya no se puede consultar (anterior a
 // hoy - HISTORY_RETENTION_DAYS), los marcadores caducados y los histmeta_
-// huérfanos. No toca ningún dato vivo ni los favoritos.
+// huérfanos (ficha sin su `hist_`). No toca ningún dato vivo ni los favoritos.
 async function pruneHistoryCache() {
   const cutoff = new Date();
   cutoff.setDate(cutoff.getDate() - HISTORY_RETENTION_DAYS);
   cutoff.setHours(0, 0, 0, 0);
   let deleted = 0;
   try {
-    const keys = await dbGetAllKeys('cache');
+    const keys = (await dbGetAllKeys('cache')).filter(k => typeof k === 'string');
+    const keySet = new Set(keys);
+    const toDelete = new Set();
+    const fails = [];
     for (const key of keys) {
-      if (typeof key !== 'string') continue;
       let m = /^hist_([^_]+)_(\d{2}-\d{2}-\d{4})$/.exec(key);
       if (m) {
         const date = parseHistoryDate(m[2]);
         if (date && date < cutoff) {
-          await dbDelete('cache', key);
-          await dbDelete('cache', 'histmeta_' + m[1] + '_' + m[2]);
+          toDelete.add(key);
+          toDelete.add('histmeta_' + m[1] + '_' + m[2]);
           deleted++;
         }
         continue;
@@ -228,17 +228,24 @@ async function pruneHistoryCache() {
       m = /^histmeta_([^_]+)_(\d{2}-\d{2}-\d{4})$/.exec(key);
       if (m) {
         const date = parseHistoryDate(m[2]);
-        if (date && date < cutoff) await dbDelete('cache', key);
+        const orphan = !keySet.has('hist_' + m[1] + '_' + m[2]);
+        if ((date && date < cutoff) || orphan) toDelete.add(key);
         continue;
       }
       m = /^histfail_([^_]+)_(\d{2}-\d{2}-\d{4})$/.exec(key);
-      if (m) {
+      if (m) fails.push(key);
+    }
+    if (fails.length) {
+      const failEntries = await dbGetMany('cache', fails);
+      for (const key of fails) {
+        const m = /^histfail_([^_]+)_(\d{2}-\d{2}-\d{4})$/.exec(key);
         const date = parseHistoryDate(m[2]);
-        const fail = await dbGet('cache', key);
+        const fail = failEntries[key];
         const expired = fail && fail.retryAt && fail.retryAt < Date.now() - 24 * 60 * 60 * 1000;
-        if ((date && date < cutoff) || expired) await dbDelete('cache', key);
+        if ((date && date < cutoff) || expired) toDelete.add(key);
       }
     }
+    if (toDelete.size) await dbDeleteMany('cache', Array.from(toDelete));
   } catch (e) {}
   return deleted;
 }

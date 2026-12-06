@@ -9,7 +9,8 @@ const API_LOG_RING = (typeof createRingLog === 'function') ? createRingLog(30) :
 
 // Estado de la API del Ministerio para el aviso rojo de la barra inferior.
 // Se enciende con red caída o 5xx (la API caída), no con un 404/lista vacía de
-// un día sin publicar. Se apaga con la siguiente respuesta correcta.
+// un día sin publicar. Cualquier respuesta por debajo de 500 (incluido un 404)
+// demuestra que el servidor está en pie, así que apaga el aviso.
 let _apiDown = null;
 
 function setApiDown(down) {
@@ -40,8 +41,8 @@ async function apiFetch(url) {
     API_LOG_RING.push({ url, ms: ms + 'ms', time: (() => { const d = new Date(); return d.getDate().toString().padStart(2,'0') + '/' + (d.getMonth()+1).toString().padStart(2,'0') + '/' + d.getFullYear().toString().slice(-2) + ' ' + d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0') + ':' + d.getSeconds().toString().padStart(2,'0'); })(), ok: res.ok });
     try { localStorage.setItem('gasolineras_api_log', JSON.stringify(API_LOG_RING.all())); } catch(e) {}
     renderApiLog();
-    if (res.ok) setApiDown(null);
-    else if (res.status >= 500) setApiDown({ status: res.status, at: Date.now() });
+    if (res.status >= 500) setApiDown({ status: res.status, at: Date.now() });
+    else setApiDown(null);
     return res;
   } catch (e) {
     const ms = (performance.now() - start).toFixed(0);
@@ -253,15 +254,26 @@ async function fetchProvinceData(provinceName, options) {
 
   showDataScreen();
   document.getElementById('infoText').textContent = data.length + ' gasolineras en ' + provinceName;
-  await renderCacheInfo();
+  // Solo se recalcula la etiqueta de caducidad: la ficha completa de Config se
+  // pinta al abrir la pestaña (leer cientos de histmeta_ en cada carga no tiene
+  // sentido y ralentizaba el arranque).
+  await updateCacheExpiryLabel();
   render(fitBounds);
   saveState();
   setLoading(false);
 
-  // Si la estación abierta desapareció, cierra el panel de detalle.
-  if (STATE.selectedId && !data.find(x => x.IDEESS === STATE.selectedId)) {
-    STATE.selectedId = null;
-    document.getElementById('detailPanel').classList.remove('show');
+  // Si la estación abierta desapareció, cierra el panel de detalle; si sigue,
+  // refresca sus precios (un 🔄 no debe dejar el panel con los datos viejos).
+  const detailPanel = document.getElementById('detailPanel');
+  if (STATE.selectedId && detailPanel.classList.contains('show')) {
+    const station = data.find(x => x.IDEESS === STATE.selectedId);
+    if (!station) {
+      STATE.selectedId = null;
+      detailPanel.classList.remove('show');
+    } else if (keepFilters) {
+      const items = allFuelsHtml(station);
+      if (items.length) document.getElementById('detailFuels').innerHTML = items.join('');
+    }
   }
   return true;
 }
@@ -287,7 +299,8 @@ async function refreshCurrentData() {
     const received = st ? st.received : Object.keys(data).length;
     window._historyCache = {
       province: provName, days, data,
-      missing: st ? st.missing.length : 0
+      missing: st ? st.missing.length : 0,
+      stats: st
     };
     window._aiHistoryCache = null;
     await pruneHistoryCache();
@@ -306,23 +319,27 @@ async function refreshCurrentData() {
   }
 }
 
+// Helper común: borra claves del store `cache` en una sola transacción.
+async function deleteCacheKeys(keys) {
+  if (!keys.length) return;
+  try { await dbDeleteMany('cache', keys); } catch (e) {}
+}
+
 async function clearCache() {
   try {
     const keys = await dbGetAllKeys('cache');
-    for (const key of keys) {
-      if (typeof key === 'string' && (key.startsWith('prov_') || key === 'main_cache' || key === 'provinces_list' || key.startsWith('hist_'))) {
-        await dbDelete('cache', key);
-      }
-      if (typeof key === 'string' && (key.startsWith('histmeta_') || key.startsWith('histfail_'))) {
-        await dbDelete('cache', key);
-      }
-    }
+    const del = keys.filter(k => typeof k === 'string' && (
+      k.startsWith('prov_') || k === 'main_cache' || k === 'provinces_list' ||
+      k.startsWith('hist_') || k.startsWith('histmeta_') || k.startsWith('histfail_')
+    ));
+    await deleteCacheKeys(del);
   } catch (e) {}
   clearProvinceCacheMap();
   STATE.data = [];
   STATE.filtered = [];
   window._historyCache = null;
   window._aiHistoryCache = null;
+  HISTORY_FETCH_STATS.clear();
   showProvinceScreen();
   document.getElementById('infoText').textContent = 'Caché limpiada. Selecciona una provincia.';
   await fetchProvinces();
@@ -334,11 +351,10 @@ async function clearCache() {
 async function clearLiveCache() {
   try {
     const keys = await dbGetAllKeys('cache');
-    for (const key of keys) {
-      if (typeof key === 'string' && (key.startsWith('prov_') || key === 'main_cache' || key === 'provinces_list')) {
-        await dbDelete('cache', key);
-      }
-    }
+    const del = keys.filter(k => typeof k === 'string' && (
+      k.startsWith('prov_') || k === 'main_cache' || k === 'provinces_list'
+    ));
+    await deleteCacheKeys(del);
   } catch (e) {}
   clearProvinceCacheMap();
   if (typeof renderCacheInfo === 'function') await renderCacheInfo();
@@ -348,33 +364,34 @@ async function clearLiveCache() {
 async function clearHistoryCache() {
   try {
     const keys = await dbGetAllKeys('cache');
-    for (const key of keys) {
-      if (typeof key === 'string' && (key.startsWith('hist_') || key.startsWith('histmeta_') || key.startsWith('histfail_'))) {
-        await dbDelete('cache', key);
-      }
-    }
+    const del = keys.filter(k => typeof k === 'string' && (
+      k.startsWith('hist_') || k.startsWith('histmeta_') || k.startsWith('histfail_')
+    ));
+    await deleteCacheKeys(del);
   } catch (e) {}
   window._historyCache = null;
   window._aiHistoryCache = null;
+  HISTORY_FETCH_STATS.clear();
   if (typeof renderCacheInfo === 'function') await renderCacheInfo();
 }
 
 // Borra una entrada concreta desde Config → Caché. Si es un día de histórico,
-// borra también su ficha (histmeta_) para no dejar restos.
+// borra también su ficha (histmeta_) y su marcador para no dejar restos.
 async function deleteCacheEntry(key) {
   if (!key) return;
-  try { await dbDelete('cache', key); } catch (e) {}
+  const del = [key];
   let m = /^hist_([^_]+)_(\d{2}-\d{2}-\d{4})$/.exec(key);
-  if (m) {
-    try { await dbDelete('cache', 'histmeta_' + m[1] + '_' + m[2]); } catch (e) {}
-    try { await dbDelete('cache', 'histfail_' + m[1] + '_' + m[2]); } catch (e) {}
-  }
+  if (m) del.push('histmeta_' + m[1] + '_' + m[2], 'histfail_' + m[1] + '_' + m[2]);
   m = /^histmeta_([^_]+)_(\d{2}-\d{2}-\d{4})$/.exec(key);
-  if (m) { try { await dbDelete('cache', 'hist_' + m[1] + '_' + m[2]); } catch (e) {} }
+  if (m) del.push('hist_' + m[1] + '_' + m[2]);
+  m = /^histfail_([^_]+)_(\d{2}-\d{2}-\d{4})$/.exec(key);
+  if (m) del.push('hist_' + m[1] + '_' + m[2], 'histmeta_' + m[1] + '_' + m[2]);
+  await deleteCacheKeys(del);
   if (key.startsWith('prov_')) clearProvinceCacheMap();
   if (key.startsWith('hist')) {
     window._historyCache = null;
     window._aiHistoryCache = null;
+    HISTORY_FETCH_STATS.clear();
   }
   if (typeof renderCacheInfo === 'function') await renderCacheInfo();
 }
@@ -385,17 +402,16 @@ async function deleteProvinceHistory(provinceId) {
   if (!id) return;
   try {
     const keys = await dbGetAllKeys('cache');
-    for (const key of keys) {
-      if (typeof key !== 'string') continue;
-      if (key.startsWith('hist_' + id + '_') ||
-          key.startsWith('histmeta_' + id + '_') ||
-          key.startsWith('histfail_' + id + '_')) {
-        await dbDelete('cache', key);
-      }
-    }
+    const del = keys.filter(k => typeof k === 'string' && (
+      k.startsWith('hist_' + id + '_') ||
+      k.startsWith('histmeta_' + id + '_') ||
+      k.startsWith('histfail_' + id + '_')
+    ));
+    await deleteCacheKeys(del);
   } catch (e) {}
   window._historyCache = null;
   window._aiHistoryCache = null;
+  HISTORY_FETCH_STATS.clear();
   if (typeof renderCacheInfo === 'function') await renderCacheInfo();
 }
 

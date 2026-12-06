@@ -178,7 +178,7 @@ Hay **dos** gráficas (panel de detalle y popup del mapa) y las dos usan las mis
 - `dbGet`, `dbPut`, `dbDelete`, `dbGetAll`, `dbGetAllKeys` exigen **siempre `storeName` como primer argumento**: `dbGet('cache', 'prov_Madrid')`, nunca `dbGet('prov_Madrid')`.
 - Motivo: `db.transaction(storeName, …)` con una clave donde va el nombre del store lanza `NotFoundError`, y como las funciones resuelven en el `catch` el fallo era silencioso. Pasó con `clearCache()` y con `renderCacheInfo()`: "Limpiar caché" no borraba nada.
 - `dbPut`/`dbDelete` resuelven en **`tx.oncomplete`** (commit), no en `req.onsuccess`: resolver antes permitía que un `dbGet` inmediato leyera el valor antiguo (la fila borrada seguía saliendo en Config). `dbGet` sí puede resolver en `onsuccess`.
-- No existe `dbClear()` (se eliminó por estar sin usar).
+- `dbGetMany(store, keys)` y `dbDeleteMany(store, keys)` hacen la operación en **una sola transacción**: úsalos para lotes (ficha de caché, purga, limpiezas). Abrir una conexión por clave multiplicaba el coste. No existe `dbClear()` (se eliminó por estar sin usar).
 
 ### Config — tarjetas
 1. Descuentos por marca

@@ -334,7 +334,7 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
   padding: 0.1rem 0.35rem; cursor: pointer; font-size: 0.65rem;
 }
 .info-bar .pagination button:disabled { opacity: 0.3; cursor: default; }
-.api-status { color: #c62828; font-weight: 600; font-size: 0.68rem; white-space: nowrap; }
+.api-status { color: #c62828; font-weight: 600; font-size: 0.68rem; line-height: 1.2; overflow-wrap: anywhere; }
 .api-status:empty { display: none; }
 #refreshBtn.spinning { animation: refresh-spin 0.8s linear infinite; }
 @keyframes refresh-spin { to { transform: rotate(360deg); } }
