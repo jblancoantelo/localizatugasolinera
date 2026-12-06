@@ -120,19 +120,14 @@ function popupHtml(d) {
     <div style="display:flex;gap:4px;margin-bottom:6px">
       <select class="popup-history-fuel"></select>
       <select class="popup-history-days">
-        <option value="7" selected>7d</option>
-        <option value="14">14d</option>
-        <option value="21">21d</option>
-        <option value="30">30d</option>
-        <option value="60">60d</option>
-        <option value="90">90d</option>
-        <option value="180">180d</option>
+        ${HISTORY_DAYS_OPTIONS.map(d => `<option value="${d}"${d === HISTORY_DAYS_MIN ? ' selected' : ''}>${d}d</option>`).join('')}
       </select>
     </div>
     <div class="popup-chart-wrap">
       <canvas class="popup-price-chart"></canvas>
       <div class="popup-history-loading">Cargando histórico...</div>
       <div class="popup-history-error" style="display:none"></div>
+      <div class="popup-history-meta"></div>
     </div>
   </div>
   <div class="popup-tabs">
@@ -381,25 +376,30 @@ async function loadPopupChartForFuel(container, station, fuelName) {
   const canvas = wrap.querySelector('.popup-price-chart');
   const loadingEl = wrap.querySelector('.popup-history-loading');
   const errorEl = wrap.querySelector('.popup-history-error');
+  const metaEl = wrap.querySelector('.popup-history-meta');
   const s = STATE;
   const daysEl = container.querySelector('.popup-history-days');
-  const days = parseInt(daysEl ? daysEl.value : 7, 10) || 7;
+  const days = clampHistoryDays(daysEl ? daysEl.value : HISTORY_DAYS_MIN);
   loadingEl.style.display = 'flex';
   errorEl.style.display = 'none';
+  if (metaEl) metaEl.textContent = '';
   try {
     if (!window._historyCache || window._historyCache.province !== s.selectedProv || window._historyCache.days !== days) {
       const data = await fetchProvinceHistory(s.selectedProv, days);
-      window._historyCache = { province: s.selectedProv, days, data };
+      const stats = getHistoryFetchStats(s.provinceIdMap[s.selectedProv], days);
+      window._historyCache = { province: s.selectedProv, days, data, missing: stats ? stats.missing.length : 0, stats };
     }
     const stationData = window._historyCache.data;
-    const history = appendTodayPrice(getStationHistory(stationData, station.IDEESS, fuelName), station, fuelName);
+    const histOnly = getStationHistory(stationData, station.IDEESS, fuelName);
+    const history = appendTodayPrice(histOnly, station, fuelName);
     if (history.length < 2) {
       loadingEl.style.display = 'none';
-      errorEl.textContent = 'No hay suficientes datos históricos';
+      errorEl.textContent = historyChartMessage(s.provinceIdMap[s.selectedProv], days);
       errorEl.style.display = 'flex';
       return;
     }
     loadingEl.style.display = 'none';
+    historyChartMeta(metaEl, histOnly.length, days);
     const sliced = history.slice(-days);
     requestAnimationFrame(() => drawPopupPriceChart(canvas, sliced));
   } catch (e) {

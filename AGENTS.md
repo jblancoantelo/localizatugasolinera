@@ -177,11 +177,12 @@ Hay **dos** gráficas (panel de detalle y popup del mapa) y las dos usan las mis
 ### IndexedDB (`js/db.js`)
 - `dbGet`, `dbPut`, `dbDelete`, `dbGetAll`, `dbGetAllKeys` exigen **siempre `storeName` como primer argumento**: `dbGet('cache', 'prov_Madrid')`, nunca `dbGet('prov_Madrid')`.
 - Motivo: `db.transaction(storeName, …)` con una clave donde va el nombre del store lanza `NotFoundError`, y como las funciones resuelven en el `catch` el fallo era silencioso. Pasó con `clearCache()` y con `renderCacheInfo()`: "Limpiar caché" no borraba nada.
+- `dbPut`/`dbDelete` resuelven en **`tx.oncomplete`** (commit), no en `req.onsuccess`: resolver antes permitía que un `dbGet` inmediato leyera el valor antiguo (la fila borrada seguía saliendo en Config). `dbGet` sí puede resolver en `onsuccess`.
 - No existe `dbClear()` (se eliminó por estar sin usar).
 
 ### Config — tarjetas
 1. Descuentos por marca
-2. Caché de datos (con tabs IndexedDB / localStorage)
+2. Caché de datos (tabs IndexedDB / localStorage): resumen de entradas/tamaño, uso del sitio, datos vivos con caducidad, histórico por provincia/fecha con ✕ y borrados separados (vivos / histórico / todo)
 3. Paginación
 4. Registro de actividad (con tabs API / Push)
 5. Notificaciones push
@@ -384,12 +385,27 @@ Los emoji de los grupos van en `<span class="filter-ico">` y el texto en `<span 
 ### Histórico — combos
 - Vista tabla: combo combustible + combo días (14 por defecto), alineados a la izquierda.
 - Vista mapa popup: combo combustible (100px) + combo días (7 por defecto), estilizados como filtros.
+- **Los `<option>` se generan desde `HISTORY_DAYS_OPTIONS`** (`populateHistoryDaysSelect()` y `popupHtml()`): no escribir días a mano en `index.html` ni en `map.js`. `HISTORY_DAYS_MIN/MAX`, `HISTORY_DAYS_DEFAULT` y `HISTORY_RETENTION_DAYS` viven en `js/state.js`; cambiar el último valor actualiza combos, IA, 🔄, purga y retención.
+
+### Caché del histórico — claves y reglas
+| Clave (store `cache`) | Contenido | Vida |
+|---|---|---|
+| `hist_<idProv>_<dd-mm-aaaa>` | Snapshot del día `{ data, timestamp, bytes }` | **Inmutable**: no se reescribe ni se vuelve a pedir |
+| `histmeta_<idProv>_<dd-mm-aaaa>` | `{ stations, bytes, timestamp }` para pintar la ficha sin leer el `hist_` grande | Igual que su `hist_` |
+| `histfail_<idProv>_<dd-mm-aaaa>` | `{ timestamp, retryAt, reason }` | 10 min (red/5xx), 1 h reciente, 24 h antiguo |
+
+- Una respuesta `200` con lista vacía **no** es un precio: no se escribe `hist_`, se marca `histfail_`. Los `hist_` vacíos heredados se descartan.
+- No se piden fechas que ya tengan `hist_`; 🔄 solo reintenta huecos (`refreshHistoryByProvinceId`) y **nunca** toca una fecha con datos.
+- `pruneHistoryCache()` borra lo estrictamente anterior a `hoy − HISTORY_RETENTION_DAYS`, los `histfail_` caducados y los `histmeta_` huérfanos. Corre al arrancar y al terminar el 🔄.
+- `HISTORY_FETCH_STATS` (memoria) distingue `received`/`empty`/`errors`/`missing` y alimenta los mensajes de la gráfica y la nota «N de M días con datos».
+
 
 ### Tests
 - Ubicación: `docs/test/full_test.mjs`
 - Plan: `docs/test/TEST_PLAN.md`
-- 223 tests totales (216 HTTP + 7 file://)
-- Secciones: 1-12 UI, 13 claves IA (manual), 14 push, 15 chat IA, 16 ring logs, 17 build (`ASSETS`/`APP_VERSION`/`?v=` de los iconos), 18 comparador de litros
+- 238 tests totales (231 HTTP + 7 file://)
+- Secciones: 1-12 UI, 13 claves IA (manual), 14 push, 15 chat IA, 16 ring logs, 17 build (`ASSETS`/`APP_VERSION`/`?v=` de los iconos), 18 comparador de litros, 19 histórico inmutable/purga/ficha de caché
+- La suite usa un **fixture local de emergencia** si la API devuelve 503/CORS: un wrapper de `window.fetch` intenta siempre la petición real y solo cae al fixture cuando falla; avisa por consola. Con la API sana se usan datos reales
 - Test de persistencia F5: selecciona provincia, recarga página, verifica que se restauró
 - Servidor HTTP inline (no requiere procesos externos)
 - `docs/test/validate.mjs` está **marcado como legado y no se ejecuta**: usa los `data-tab` en camelCase (`tabMap`) de antes del kebab-case y daría falsos fallos. `docs/test/server.js` es solo el servidor para depuración manual, la suite levanta el suyo.
@@ -422,7 +438,7 @@ npm run check-cla -- --list   # lista las firmas del CLA
 - **Persistencia filtros**: `localStorage` clave `gasolineras_prov_filters_{provName}` — simple, síncrono, <1KB
 - **Favoritos**: IndexedDB `gasolineras-db` / `favorites` store — persistente entre sesiones
 - **Caché datos provincia**: IndexedDB + TTL configurable desde UI
-- **Histórico**: una sola implementación en `js/history.js` (página, chat IA y SW), fetch por cada fecha en `js/history.js` con clave `hist_{provId}_{dd-mm-aaaa}` y peticiones agrupadas de 3 en 3. Días configurables por vista (14 tabla, 7 popup mapa)
+- **Histórico**: una sola implementación en `js/history.js` (página, chat IA y SW), fetch por cada fecha con clave `hist_{provId}_{dd-mm-aaaa}` y peticiones agrupadas de 3 en 3. Días configurables por vista (14 tabla, 7 popup mapa). **La caché es inmutable**: solo se completan fechas ausentes; los huecos se marcan en `histfail_` y lo viejo se purga a los 180 días. Botón 🔄 (`refreshCurrentData()`) para forzar datos vivos + huecos sin perder filtros ni zoom
 - **Gráfica histórica**: Canvas 2D con dibujo manual (sin librería de charts), primitivas en `js/chart-core.js` para las dos gráficas. Tooltip al hover con precio + fecha en dos líneas
 - **Precaché del SW**: generado por script desde `index.html` + `manifest.json`, con los 4 iconos (192/512, PNG y SVG)
 - **Mapa único**: Una instancia Leaflet reutilizada entre tabs vía CSS `display: none` / `block`
@@ -512,9 +528,9 @@ node -e "const h=require('http'),fs=require('fs');h.createServer((q,r)=>{let p=q
 | `js/state.js` | STATE global + definiciones combustibles |
 | `js/helpers.js` | Funciones auxiliares (precios, distancia, descuentos, `comparePrices()`, `formatLogTime()`) |
 | `js/db.js` | IndexedDB compartido (cliente + SW): cache, favoritos, config |
-| `js/storage.js` | localStorage (estado/filtros) + `createRingLog()` + tabs caché + logs + initLogTabs |
-| `js/history.js` | Histórico compartido (página + chat IA + SW): `formatDateDDMMYYYY()`, `sortHistoryDates()`, `historyDateList()`, `fetchHistoryByProvinceId()`, `getStationHistory()` |
-| `js/api.js` | Fetch datos, `apiFetch()` con log (`API_LOG_RING`), `clearCache()`, `tryAutoRestoreProvince()` |
+| `js/storage.js` | localStorage (estado/filtros) + `createRingLog()` + tabs caché + logs + initLogTabs + ficha de caché (`renderProvinceCacheInfo`) y `populateHistoryDaysSelect()` |
+| `js/history.js` | Histórico compartido (página + chat IA + SW): fechas, caché inmutable `hist_`, huecos `histfail_`, ficha `histmeta_`, `pruneHistoryCache()`, `fetchHistoryByProvinceId()`, `getStationHistory()` |
+| `js/api.js` | Fetch datos, `apiFetch()` con log y aviso de API caída, `fetchProvinceData({force,keepFilters,fitBounds})`, `refreshCurrentData()` (🔄), borrados de caché, `tryAutoRestoreProvince()` |
 | `js/map.js` | Inicialización mapa Leaflet, marcadores, popups, chart popup con tooltip |
 | `js/controls.js` | `render()`, `setActiveTab()`, filtros, `toggleFavorite()` |
 | `js/table.js` | `doSort()`, `showDetail()`, `loadHistory()`, helpers combustibles |

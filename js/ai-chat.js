@@ -1455,7 +1455,7 @@ function resolveAiHistoryDays(userText) {
 // su propia caché para no repetir peticiones al ampliar el rango.
 async function getAiHistoryData(days) {
   const prov = STATE.selectedProv;
-  const usable = c => c && c.province === prov && c.days >= days;
+  const usable = c => c && c.province === prov && c.days >= days && !c.missing;
   if (usable(window._historyCache)) {
     return { data: window._historyCache.data, dias: window._historyCache.days, reutilizado: true };
   }
@@ -1463,7 +1463,8 @@ async function getAiHistoryData(days) {
     return { data: window._aiHistoryCache.data, dias: window._aiHistoryCache.days, reutilizado: true };
   }
   const data = await fetchProvinceHistory(prov, days);
-  window._aiHistoryCache = { province: prov, days, data };
+  const stats = getHistoryFetchStats(STATE.provinceIdMap[prov], days);
+  window._aiHistoryCache = { province: prov, days, data, missing: stats ? stats.missing.length : 0, stats };
   return { data, dias: days, reutilizado: false };
 }
 

@@ -48,7 +48,7 @@ Funciones IndexedDB compartidas entre cliente y Service Worker:
 ### `js/history.js` (COMPARTIDO)
 El histórico ya **no** está duplicado en el SW. `sw.js` lo importa con `importScripts`
 y usa las mismas funciones que la página y el chat de IA:
-- `fetchHistoryByProvinceId(provinceId, days)` — descarga por fecha (lotes de 3) y cachea en IndexedDB con clave `hist_<idProvincia>_<dd-mm-aaaa>`
+- `fetchHistoryByProvinceId(provinceId, days)` — descarga por fecha (lotes de 3) y cachea en IndexedDB con clave `hist_<idProvincia>_<dd-mm-aaaa>`. **La caché es inmutable** (una fecha con precios no se repite) y los días sin datos se marcan en `histfail_`; `histmeta_` guarda su ficha (estaciones/bytes) para Config. `pruneHistoryCache()` borra lo anterior a 180 días
 - `getStationHistory(historyByDate, stationId, fuelName)` — serie de precios de una estación
 - `historyRequest(url)` — delega en `apiFetch()` si existe (en el cliente, para que la descarga quede en el log de la API) y hace un `fetch` simple en el SW
 - `sortHistoryDates(keys)` — las fechas son `dd-mm-aaaa`, un `sort()` normal las desordena
@@ -135,7 +135,7 @@ Cada evento push se registra en `PUSH_LOG_RING` (cliente) o se envía al cliente
 |-------|-------|-----------|
 | `gasolineras_db` / `favorites` | IndexedDB | Favoritos con `{ id, provinceName, provinceId, brand }` |
 | `gasolineras_db` / `config` | IndexedDB | Configuración push (accesible por SW) |
-| `gasolineras_db` / `cache` | IndexedDB | Caché de datos de provincias (`prov_<nombre>`) e histórico (`hist_<idProvincia>_<dd-mm-aaaa>`) |
+| `gasolineras_db` / `cache` | IndexedDB | Caché de datos de provincias (`prov_<nombre>`), histórico (`hist_<idProvincia>_<dd-mm-aaaa>`), ficha (`histmeta_…`) y huecos (`histfail_…`) |
 | `gasolineras_push_subscription` | localStorage | PushSubscription JSON |
 | `gasolineras_state` | localStorage | Estado global de la app (UI) |
 | `gasolineras_push_log` | localStorage | Últimos 30 eventos push (del más antiguo al más reciente) |

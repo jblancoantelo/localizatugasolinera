@@ -163,7 +163,6 @@ function setActiveTab(tabId) {
   if (tabId === 'tab-config') {
     renderDiscountConfig();
     renderCacheInfo();
-    renderProvinceCacheInfo();
     renderAiKeysConfig();
     renderAiProviderVisibilityConfig();
     renderAiPromptsConfig();

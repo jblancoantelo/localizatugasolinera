@@ -411,6 +411,8 @@ Los precios reflejados son los vigentes a las 23:59 de esa fecha.
 
 > En la app el histórico se pide con `fetchHistoryByProvinceId()` (`js/history.js`), en lotes de 3 peticiones, y se cachea en IndexedDB con la clave `hist_<idProvincia>_<dd-mm-aaaa>`. Ordenar esas fechas exige `sortHistoryDates()`: un `sort()` normal las desordena ("29-08" > "01-09").
 
+> **La caché es inmutable**: una fecha con `ListaEESSPrecio` no vacía no se vuelve a pedir ni se sobrescribe. Una respuesta `200` con la lista vacía **no se guarda como precio**; se marca en `histfail_<idProvincia>_<dd-mm-aaaa>` con un `retryAt` (10 min si fue red/5xx, 1 h si es reciente, 24 h si es antigua). Un `503` tampoco borra nada: se conserva lo cacheado y la app enciende el aviso rojo de la barra inferior. `pruneHistoryCache()` elimina lo anterior a `hoy − 180 días` y los marcadores caducados.
+
 ### 3.1 Histórico completo por fecha
 
 ```bash

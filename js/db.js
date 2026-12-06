@@ -4,6 +4,10 @@
 const DB_NAME = 'gasolineras_db';
 const DB_VERSION = 2;
 const provinceCacheMap = new Map();
+// TTL de la lista de provincias. Fuente única: se usa para validar la caché y
+// para pintar su fecha de expiración en Config → Caché → Datos vivos.
+const PROVINCES_CACHE_TTL_DAYS = 7;
+const PROVINCES_CACHE_TTL_MS = PROVINCES_CACHE_TTL_DAYS * 24 * 60 * 60 * 1000;
 
 function openDB() {
   return new Promise((resolve, reject) => {
@@ -50,9 +54,11 @@ function dbPut(storeName, key, value) {
       const db = await openDB();
       const tx = db.transaction(storeName, 'readwrite');
       const store = tx.objectStore(storeName);
-      const req = key !== undefined ? store.put(value, key) : store.put(value);
-      req.onsuccess = () => { db.close(); resolve(); };
-      req.onerror = () => { db.close(); resolve(); };
+      if (key !== undefined) store.put(value, key); else store.put(value);
+      // Resolver al COMMIT (tx.oncomplete), no al onsuccess de la petición: si
+      // se resuelve antes, un dbGet inmediato puede leer el valor antiguo.
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = tx.onabort = () => { db.close(); resolve(); };
     } catch(e) { resolve(); }
   });
 }
@@ -63,9 +69,9 @@ function dbDelete(storeName, key) {
       const db = await openDB();
       const tx = db.transaction(storeName, 'readwrite');
       const store = tx.objectStore(storeName);
-      const req = store.delete(key);
-      req.onsuccess = () => { db.close(); resolve(); };
-      req.onerror = () => { db.close(); resolve(); };
+      store.delete(key);
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = tx.onabort = () => { db.close(); resolve(); };
     } catch(e) { resolve(); }
   });
 }
@@ -129,7 +135,7 @@ async function getCachedProvinces() {
   try {
     const cached = await dbGet('cache', 'provinces_list');
     if (!cached || !cached.timestamp || !Array.isArray(cached.data)) return null;
-    if (Date.now() - cached.timestamp > 7 * 24 * 60 * 60 * 1000) {
+    if (Date.now() - cached.timestamp > PROVINCES_CACHE_TTL_MS) {
       await dbDelete('cache', 'provinces_list');
       return null;
     }
@@ -139,7 +145,7 @@ async function getCachedProvinces() {
 
 async function setCachedProvinces(data) {
   try {
-    await dbPut('cache', 'provinces_list', { data, timestamp: Date.now() });
+    await dbPut('cache', 'provinces_list', { data, timestamp: Date.now(), ttlDays: PROVINCES_CACHE_TTL_DAYS });
   } catch(e) {}
 }
 

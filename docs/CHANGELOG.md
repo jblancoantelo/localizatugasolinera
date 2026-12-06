@@ -1,5 +1,38 @@
 # CHANGELOG
 
+## [2026-12-06] — Histórico inmutable, refresco manual y ficha de caché detallada
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/state.js` | `HISTORY_DAYS_MIN/MAX/DEFAULT` y **`HISTORY_RETENTION_DAYS = HISTORY_DAYS_MAX`** (180) como fuente única: combos, chat IA, purga y retención cambian a la vez si se toca el último valor de `HISTORY_DAYS_OPTIONS` |
+| `js/history.js` | La caché del histórico pasa a ser **inmutable**: una fecha con precios no se vuelve a pedir ni se sobrescribe jamás (ni con 🔄). Solo se escriben fechas dentro del rango. Las respuestas `200` vacías **no** se guardan como precios: se marcan en `histfail_<idProv>_<dd-mm-aaaa>` con reintento (10 min red/5xx, 1 h recientes, 24 h antiguas). Nuevos `histmeta_` (ficha pequeña con estaciones y bytes), `HISTORY_FETCH_STATS` (`received`/`empty`/`errors`/`missing`), `refreshHistoryByProvinceId()` con `force` y **`pruneHistoryCache()`** (borra lo anterior a hoy − 180 días, marcadores caducados y meta huérfanos) |
+| `js/db.js` | `PROVINCES_CACHE_TTL_DAYS = 7` compartido por validación y ficha de caché. `dbPut()`/`dbDelete()` resuelven en el **commit** de la transacción (`oncomplete`), no en `onsuccess`: un `dbGet` inmediato podía leer el valor anterior y la fila borrada seguía apareciendo en Config |
+| `js/api.js` | `fetchProvinceData(provincia, { force, keepFilters, fitBounds })` devuelve si fue bien y conserva filtros/pestaña/zoom al refrescar; nuevo `refreshCurrentData()` (🔄: datos vivos frescos + huecos del histórico + purga). `apiFetch()` enciende el aviso rojo con red caída o 5xx y lo apaga con la siguiente respuesta correcta. `clearLiveCache()`, `clearHistoryCache()`, `deleteCacheEntry()` y `deleteProvinceHistory()`; `clearCache()` sigue borrando todo |
+| `js/storage.js` | `renderProvinceCacheInfo()` rediseñada: resumen de entradas y tamaño, uso del sitio con barra vivos/histórico, datos vivos con **caducidad de cada entrada** (`prov_*` y `provinces_list`), histórico por provincia y fecha (más reciente primero) con ✕ individual, retención visible y «sin datos» para los `histfail_`. localStorage agrupado y **claves de IA enmascaradas**. `populateHistoryDaysSelect()` genera el combo de días |
+| `index.html`, `js/map.js` | Botón **🔄** junto a 🔍, `<span id="apiStatus">` junto a la expiración, `#chartMeta` bajo la gráfica y combos de días **generados** desde `HISTORY_DAYS_OPTIONS` (ya no hay `<option>` a mano) |
+| `js/table.js`, `js/map.js`, `js/ai-chat.js` | Nota «N de M días con datos» bajo la gráfica (modal y popup), mensajes que distinguen API caída / sin publicación / estación sin precios, y cachés en memoria con `missing` para no reutilizar una descarga incompleta |
+| `js/main.js`, `css/styles.css` | Arranque con purga, 🗑️ con confirmación, persistencia de `historyDays` y estilos de la ficha (`.cache-*`), aviso rojo y spinner del 🔄 |
+| `docs/test/full_test.mjs` | **15 tests nuevos** (sección 19): inmutabilidad, fecha no repetida, 200 vacío, 503, estadísticas, 🔄, purga en el límite, ficha de caché, borrado por fecha, enmascarado de claves y aviso rojo. `formatBytes()` con coma decimal. Fixture local de emergencia si la API devuelve 503/CORS: el wrapper intenta siempre la petición real y avisa por consola cuando usa datos de prueba |
+| `README.md`, `docs/API.md`, `docs/PUSH_NOTIFICATIONS.md`, `docs/test/TEST_PLAN.md`, `docs/mejoras-petrol.md`, `AGENTS.md` | Documentación y contadores a **238 tests** (231 HTTP + 7 file://) |
+
+### Por qué hacía falta
+
+La API devuelve `503` o listas vacías con cierta frecuencia. La app guardaba esa
+lista vacía como si fuera un precio (`if (cached && cached.data)` da `true` para
+`[]`), no la volvía a pedir nunca y luego avisaba de «insuficientes datos». Un
+fallo de red tampoco se distinguía de «el Ministerio aún no ha publicado»: los
+`404/503` se ignoraban en silencio. Ahora lo publicado es intocable, lo que
+falta se marca y se reintenta, lo viejo se purga solo a los 180 días y el usuario
+puede ver y borrar la caché fecha a fecha.
+
+### Verificación
+
+- `node check-syntax.mjs`: 21/21 ficheros OK
+- Suite completa: **238 tests** (231 HTTP + 7 file://) en verde
+- `APP_VERSION`: 47 → **48**
+
+---
+
 ## [2026-11-15] — Ajustes de UI del comparador: alineación, teclado e iconos
 
 | Cambio | Detalle |
