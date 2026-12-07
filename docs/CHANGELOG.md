@@ -1,5 +1,42 @@
 # CHANGELOG
 
+Historial de cambios de **Localiza tu Gasolinera**, de la release más reciente a
+la más antigua. Cada entrada indica los ficheros afectados, el motivo del cambio y
+la verificación (tests y `APP_VERSION` cuando aplica).
+
+## [2026-12-06] — Changelog completo y revisión de datos personales
+
+| Cambio | Detalle |
+|--------|---------|
+| `docs/CHANGELOG.md` | Se añaden las etapas que faltaban del historial (**2026-06-20** a **2026-07-23**): versión inicial, Propuesta D, histórico de precios, tooltips, push v1/v2, Config de caché y logs, pestaña IA con 6 proveedores, contexto del chat, cancelar/editar y claves cifradas. El documento cubre ahora todas las releases relevantes |
+| `docs/CHANGELOG.md` | Se **elimina la clave privada VAPID** que estaba escrita en la entrada de push: la app no tiene backend y no la usa. Solo queda documentada la clave pública, que no es un secreto. También se sustituye la ruta local de ejemplo (`file:///e:/Temp/...`) por una instrucción genérica |
+| `docs/legal/CLA-firmas.json` | El correo del titular pasa de la dirección personal a `jblancoantelo@users.noreply.github.com`: la firma del CLA sigue siendo válida (nombre, login y fecha se mantienen) y deja de publicarse un correo privado |
+| Cabeceras SPDX, `LICENSE`, `NOTICE`, `CONTRIBUTING.md`, `docs/legal/CLA.md`, `package.json` | **Se mantienen** el nombre y el copyright de Juan Blanco Antelo: son la atribución legal exigida por la AGPLv3 y el propio CLA, no datos accidentales. No se deben borrar sin actualizar a la vez `LICENSE`, `NOTICE` y la documentación legal |
+
+### 🔎 Revisión de datos personales
+
+- **No hay** DNI/NIF, teléfono, dirección postal ni fecha de nacimiento en el
+  código ni en la documentación: los formularios de `docs/legal/marca.md` y
+  `docs/legal/CLA.md` solo tienen líneas en blanco para rellenar.
+- El correo personal solo aparecía en `CLA-firmas.json` y en el historial de Git
+  (autor de los commits). El primero ya está sustituido; el segundo no se puede
+  cambiar sin reescribir el historial del repositorio.
+- El usuario público de GitHub (`jblancoantelo`) aparece en las URLs del README,
+  `package.json` y la app: es una identidad pública, no un dato privado.
+- `_dbg-assist.cjs` y `prototipos_opencode_deepseekv4.1flashfree/` son ficheros
+  **sin seguimiento** (no entran en el repositorio); el primero contiene una ruta
+  local de desarrollo y no debería commitearse.
+
+### 🧪 Verificación
+
+- `node check-syntax.mjs`: 21/21 ficheros OK
+- Suite completa: **238 tests** (231 HTTP + 7 file://) en verde
+- `node scripts/check-cla.mjs jblancoantelo`: firma válida (1 firma)
+- Cambio solo de documentación y del registro de firmas: `APP_VERSION` no cambia
+  porque ningún asset del precaché se ve afectado.
+
+---
+
 ## [2026-12-06] — Histórico inmutable, refresco manual y ficha de caché detallada
 
 | Cambio | Detalle |
@@ -553,6 +590,45 @@ Motivo: la validación anterior era una lista global de prefijos (`['AIza','AQ.'
 
 ---
 
+## [2026-07-23] — Chat IA con contexto real de la app, cancelar y editar mensajes
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/ai-chat.js` | **Contexto automático** (`getAiContext()`): provincia activa, nº de estaciones cargadas, Top 30 con `[IDEESS]`, precio, localidad y dirección, favoritos y origen de los datos (caché o API). Se inyecta como *system message* antes del primer mensaje del usuario |
+| `js/ai-chat.js` | **Cancelar** con `AbortController`: el mensaje de carga ofrece un botón que aborta el `fetch` y desaparece al completar o fallar la petición |
+| `js/ai-chat.js` | **Editar** (✎) en cada mensaje del usuario: recupera el texto en el input, elimina ese mensaje y todos los posteriores del DOM y del historial para corregir y reenviar |
+| `js/ai-chat.js` | **Claves cifradas**: `handleLoadDefaultKeys()` descifra las claves por defecto con la contraseña de Config y las reparte entre los proveedores; los campos de cada panel guardan su clave en `localStorage` al instante |
+| `js/ai-chat.js` | `gemini-studio` y `gemini-api` se unifican en un único proveedor **Google** (`google`); `chrome-nano` queda como proveedor nativo aparte |
+| `index.html`, `css/styles.css` | Paneles de proveedor con selector de modelo, estado, caja de mensajes y botón de envío; estilos `.ia-*` |
+| `sw.js` | `APP_VERSION` 10 → **11** |
+
+### 🧪 Verificación
+
+- `node check-syntax.mjs`: 14/14 ficheros OK
+- Suite completa en verde (sin sección de IA todavía: la sección 15 llega con LLM7)
+
+---
+
+## [2026-07-22] — Pestaña IA con 6 proveedores, BUILD_TIME y ajustes de caché
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/ai-chat.js` | **Nuevo**. Chat de IA dentro de la app con pestañas por proveedor: Chrome Built-in AI (`chrome-nano`), Google Gemini Studio, Groq, Mistral, Gemini API y OpenRouter. Cada proveedor define endpoint, lista de modelos, `defaultModel` y su propio `send()` |
+| `index.html`, `css/styles.css` | Nueva pestaña **IA** en `.bottom-tabs`, paneles `.ia-provider-tab`/`.ia-provider-panel`, selector de modelo, caja de mensajes y estilos |
+| `js/controls.js`, `js/main.js` | Cambio de pestaña de proveedor y arranque del chat |
+| `scripts/bump-version.mjs` | **Nuevo**: incrementa `APP_VERSION` (+1) en `sw.js` al preparar una release |
+| `sw.js` | **`BUILD_TIME`** con formato `aaaammdd-hhmmss`: el handler `get-version` devuelve versión y fecha de compilación, y Config las muestra |
+| `js/main.js`, `js/api.js`, `js/push-notifications.js` | Los logs de API y Push se persisten en `localStorage` (`gasolineras_api_log`, `gasolineras_push_log`) y se restauran al recargar la app |
+| `js/main.js` | El TTL de caché (`#cacheTtl`) se puede cambiar desde Config y se aplica a las siguientes descargas de provincia |
+| `css/styles.css` | Corrige la leyenda de precios en móvil |
+
+### 🧪 Verificación
+
+- Suite completa en verde (49 tests en esa etapa)
+- `APP_VERSION` 7 → **9** entre la pestaña IA y `BUILD_TIME`
+
+---
+
 ## [2026-07-22] — Search toggle con lupa + responsive compacto
 
 | Cambio | Detalle |
@@ -563,6 +639,42 @@ Motivo: la validación anterior era una lista global de prefijos (`['AIza','AQ.'
 | `docs/test/full_test.mjs` | Tests actualizados: click en 🔍 antes de verificar input visible |
 | `docs/test/validate.mjs` | Ídem |
 | `AGENTS.md` | Nueva sección "Search toggle (🔍)", actualizado orden toolbar, test count 63, reset filtros |
+
+---
+
+## [2026-07-19] — Push: notificación detallada, ventana de 14 días y chequeo al arrancar
+
+| Cambio | Detalle |
+|--------|---------|
+| `sw.js` | `checkPrices()` descarga **como mínimo 14 días** de histórico aunque el umbral configurado sea menor: sin esa ventana no había con qué comparar |
+| `sw.js`, `js/db.js` | `priceFallDays` por defecto pasa a **14** (antes 3) y `getPushConfig()` deja de tener el 3 escrito a mano |
+| `sw.js`, `index.html` | Se garantiza `days >= 2` en el Service Worker y el input de Config valida `< 2` al escribir |
+| `sw.js` | La notificación incluye **estación, combustible, dirección y variación** (precio anterior → actual), no solo «ha bajado» |
+| `js/main.js`, `sw.js` | `registerPeriodicSync()` y un **chequeo inicial al arrancar** si ya hay suscripción, sin esperar al primer `periodicsync` |
+| `js/main.js` | La traza de arranque muestra los chequeos activos y sus valores reales en vez de textos fijos |
+| `js/main.js`, `sw.js` | **«Comprobar actualizaciones»** detecta cambios aunque `sw.js` no haya cambiado: compara `APP_VERSION` como fuente de verdad |
+
+### 🧪 Verificación
+
+- Suite completa en verde, incluida la sección 14 de push
+
+---
+
+## [2026-07-18] — Config: caché visible, GPS eliminado y umbral consecutivo/promedio
+
+| Cambio | Detalle |
+|--------|---------|
+| `index.html`, `js/main.js` | Nueva tarjeta **«Actualización de la app»** en Config con detección del Service Worker y versión actual |
+| `js/storage.js`, `css/styles.css` | Config → Caché muestra los datos guardados y el formato de los logs mejora (fecha `dd/mm/yy hh:mm:ss`) |
+| `js/controls.js`, `js/main.js`, `css/styles.css`, `index.html` | **Se eliminan las coordenadas GPS** de la UI y del estado: la app ya no pide ni guarda la posición del usuario |
+| `js/helpers.js`, `sw.js` | El cálculo de bajada admite dos métodos: **consecutivo** (cada día) o **promedio** de la ventana configurada |
+| `js/helpers.js` | `norm()` acepta precios numéricos además de texto, como llegan en el chequeo del Service Worker |
+| `js/main.js`, `js/db.js` | `pushNotificationsEnabled` se sincroniza con IndexedDB y `checkDrop()` respeta la configuración |
+| `js/main.js`, `sw.js` | El log inicial de push indica el estado (bajada/subida) y el motivo de cada estación |
+
+### 🧪 Verificación
+
+- Suite completa en verde
 
 ---
 
@@ -740,7 +852,7 @@ priceFallDays: 3          // días
 node docs/test/full_test.mjs
 
 # Validación manual
-# 1. Abrir http://file:///e:/Temp/VS/petrol/index.html
+# 1. Abrir index.html en el navegador (o servirlo con un servidor local)
 # 2. Verificar carga sin errores
 # 3. Click 🔔 en toolbar
 # 4. Verificar subscription en localStorage (DevTools)
@@ -764,14 +876,79 @@ Ver:
 
 ### 🔐 VAPID Keys
 
-Generadas con `web-push`:
-```env
-VAPID_PUBLIC_KEY=BDpoYD9azs5I8SHt23Gx8BMJ6d2q1ghIluak4flDh7a2lfKIS_3tn9QFh8gaQQeG4kTYYnEl5e3S1btbH1hbNQs
-VAPID_PRIVATE_KEY=aEJXkt8jYoQG8Nl9u7w--yR34ekMEh8MeHWmsfQKjm8
-```
+- **Clave pública**: es la única que necesita el navegador para suscribirse y está
+  hardcodeada en `js/push-notifications.js` (no es un secreto).
+- **Clave privada**: se generó con `web-push` para un posible backend, pero **la app
+  no tiene backend y no la usa**. No se guarda en el repositorio: si algún día hace
+  falta, se genera de nuevo y se almacena como secreto del entorno, nunca en el
+  código ni en la documentación.
 
-- Public key: Hardcoded en push-notifications.js
-- Private key: Para backend (si aplica)
+---
+
+## [2026-07-10] — Histórico en los tooltips, log de API y filtros reordenados
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/chart-engine.js` | **Nuevo**. Gráfica del histórico de precios en el panel de detalle (Canvas 2D, sin librerías) |
+| `js/map.js` | El popup del mapa incorpora la gráfica del histórico y el tooltip muestra la evolución de la estación |
+| `js/table.js`, `js/controls.js`, `index.html`, `css/styles.css` | El panel de detalle carga el histórico al abrir la ficha; la toolbar reorganiza sus grupos de filtros |
+| `js/api.js`, `js/storage.js` | **Log de llamadas a la API** visible en Config, con hora, duración y estado |
+| `docs/API.md`, `docs/test/*` | La documentación y la suite se mueven a `docs/`; se retiran los prototipos de layout de `propuestas/` |
+| `js/state.js` | El combustible seleccionado entra en el estado compartido |
+
+### 🧪 Verificación
+
+- Suite completa en verde (la sección de histórico se amplía en las siguientes releases)
+
+---
+
+## [2026-07-07] — Histórico de precios por fecha y fechas `dd-mm-aaaa` correctas
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/api.js` | **Nuevo** `fetchProvinceHistory()`: obtiene el listado de una provincia para una fecha concreta y lo cachea en IndexedDB |
+| `js/api.js` | `formatDateDDMMYYYY()` y `sortHistoryDates()`: el Ministerio publica `dd-mm-aaaa` y un `sort()` de texto desordenaba la serie |
+| `js/api.js` | Se **excluye el día actual** del histórico (la API publica con retraso) y los errores se capturan con aviso en vez de romper la gráfica |
+| `js/chart-engine.js`, `js/table.js`, `js/map.js` | La gráfica del panel y la del popup usan la serie ordenada y muestran el tooltip con fecha y precio |
+| `test/full_test.mjs`, `test/TEST_PLAN.md` | Tests del histórico y del formato de fechas |
+
+### 🧪 Verificación
+
+- Suite completa en verde
+
+---
+
+## [2026-07-05] — Propuesta D: toolbar, pestañas inferiores, persistencia y primera suite de tests
+
+| Cambio | Detalle |
+|--------|---------|
+| `index.html`, `css/styles.css`, `js/controls.js` | Se adopta la **Propuesta D**: toolbar de filtros arriba y `.bottom-tabs` (Mapa / Tabla / Ambos / Config) abajo. Se corrige el mismatch de clases CSS de las pestañas |
+| `js/storage.js`, `js/api.js` | **Persistencia de filtros por provincia** en `localStorage` (`gasolineras_prov_filters_<provincia>`) |
+| `js/main.js` | `loadState()` restaura `selectedProv` **antes** de `setActiveTab()`: el microtask de `saveState()` borraba la provincia tras F5 |
+| `js/main.js`, `js/state.js` | Se persisten `selectedFuel`, `selectedLoc`, la posición GPS y `maxDistance` entre sesiones |
+| `js/controls.js`, `js/map.js`, `js/table.js` | **Favoritos**: estrella en el tooltip del mapa, `data-id` en la tabla y estilos globales |
+| `index.html`, `css/styles.css` | Se quita la cabecera del toolbar y el código/CSS de `resultCount` |
+| `test/full_test.mjs`, `test/TEST_PLAN.md`, `test/server.js`, `test/validate.mjs` | **Primera suite completa**: servidor HTTP inline, Playwright headless y tests de UI, persistencia, tabs y favoritos |
+| `AGENTS.md` | **Nuevo**. Convenios del proyecto, workflow y reglas de persistencia |
+
+### 🧪 Verificación
+
+- Suite completa en verde (base de la que salen las 238 actuales)
+- Test específico de persistencia F5: provincia seleccionada → recarga → sigue seleccionada
+
+---
+
+## [2026-06-20] — Versión inicial
+
+| Cambio | Detalle |
+|--------|---------|
+| `index.html`, `css/styles.css` | App estática en HTML + CSS + JavaScript vanilla, sin framework ni backend |
+| `js/api.js`, `js/state.js`, `js/helpers.js` | Consulta de la API del Ministerio (precios por provincia), parseo de precios y utilidades de distancia y descuentos |
+| `js/map.js` | Mapa Leaflet con marcadores y popups de las gasolineras |
+| `js/table.js`, `js/controls.js` | Vistas **Tabla**, **Mapa** y **Ambos**, filtros por provincia, localidad, combustible y marca |
+| `js/storage.js` | Caché en IndexedDB y preferencias en `localStorage` |
+| `manifest.json`, `sw.js`, `offline.html` | PWA instalable, Service Worker con precaché y página offline |
+| `propuestas/` | Siete prototipos de layout (A–G) para elegir la interfaz |
 
 ---
 
