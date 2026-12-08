@@ -459,6 +459,37 @@ async function testHTTP(browser, server) {
   });
   log('Popup', 'Volver a Información funciona', activeTab3 === 'info');
 
+  // La gráfica no debe pintarse mientras el popup/mapa están ocultos (dibujaría
+  // con el tamaño de respaldo y se vería cortada al volver): se guarda la serie
+  // y se repinta en cuanto vuelve a ser visible.
+  const hiddenRedraw = await page.evaluate(() => {
+    const hc = document.querySelector('.leaflet-popup-content .popup-tab-content[data-ptab-content="history"]');
+    if (!hc) return null;
+    const canvas = hc.querySelector('.popup-price-chart');
+    if (!canvas) return null;
+    const prevDisplay = hc.style.display;
+    const data = [
+      { date: '01-01-2026', price: 1.500 },
+      { date: '02-01-2026', price: 1.420 },
+      { date: '03-01-2026', price: 1.465 }
+    ];
+    hc.style.display = 'none';
+    const beforeHidden = canvas.width;
+    drawPopupPriceChart(canvas, data);
+    const whileHidden = canvas.width;
+    hc.style.display = 'block';
+    redrawPopupCharts(hc);
+    const dpr = window.devicePixelRatio || 1;
+    const expected = canvas.getBoundingClientRect().width * dpr;
+    const afterShow = canvas.width;
+    hc.style.display = prevDisplay;
+    return { beforeHidden, whileHidden, expected, afterShow, hasData: !!canvas._chartData };
+  });
+  log('Popup', 'Gráfica oculta no se pinta y se repinta al volver',
+    !!hiddenRedraw && hiddenRedraw.whileHidden === hiddenRedraw.beforeHidden &&
+      hiddenRedraw.hasData && Math.abs(hiddenRedraw.afterShow - hiddenRedraw.expected) <= 1,
+    hiddenRedraw ? `oculta ${hiddenRedraw.whileHidden}px → visible ${hiddenRedraw.afterShow}px (esperado ${Math.round(hiddenRedraw.expected)}px)` : 'sin canvas');
+
   // Close popup via Escape
   await page.keyboard.press('Escape');
   await sleep(300);

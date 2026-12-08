@@ -161,6 +161,7 @@ Hay **dos** gráficas (panel de detalle y popup del mapa) y las dos usan las mis
 - **Tooltip** (`drawTooltip`): recuadro oscuro con precio (bold) arriba y fecha debajo.
 - **chart-engine.js**: `drawPriceChart()` (panel de detalle). Mouse events (`mousemove`/`mouseleave`) buscan el punto más cercano (12px radio) y llaman a `drawTooltip()`.
 - **map.js**: `drawPopupPriceChart()` + `onPopupChartHover()` / `onPopupChartLeave()`, que reutilizan el tooltip.
+- **La gráfica del popup solo se dibuja con layout visible**: `drawPopupPriceChart()` guarda la serie en `canvas._chartData` y, si el canvas no tiene tamaño (`getBoundingClientRect()` a 0 porque el popup está cerrado, el mapa oculto en otra pestaña o el tab de Histórico inactivo), **no dibuja**: el tamaño de respaldo de `chartSetupCanvas()` dejaba la gráfica cortada al volver. `redrawPopupCharts(root)` la repinta con el tamaño real y se llama al volver a `tab-map`/`tab-both` (tras `invalidateSize()`), en `popupopen`, al pulsar el tab Histórico ya cargado y al redimensionar la ventana.
 
 `canvas._chartPoints` guarda los puntos en coordenadas de pantalla y `canvas._chartData` la serie; el hover los necesita para detectar el punto cercano.
 
@@ -414,7 +415,7 @@ Los emoji de los grupos van en `<span class="filter-ico">` y el texto en `<span 
 ### Tests
 - Ubicación: `docs/test/full_test.mjs`
 - Plan: `docs/test/TEST_PLAN.md`
-- 240 tests totales (233 HTTP + 7 file://)
+- 241 tests totales (234 HTTP + 7 file://)
 - Secciones: 1-12 UI, 13 claves IA (manual), 14 push, 15 chat IA, 16 ring logs, 17 build (`ASSETS`/`APP_VERSION`/`?v=` de los iconos), 18 comparador de litros, 19 histórico inmutable/purga/ficha de caché
 - La suite usa un **fixture local de emergencia** si la API devuelve 503/CORS: un wrapper de `window.fetch` intenta siempre la petición real y solo cae al fixture cuando falla; avisa por consola. Con la API sana se usan datos reales
 - Test de persistencia F5: selecciona provincia, recarga página, verifica que se restauró

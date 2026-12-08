@@ -1,5 +1,19 @@
 # Mejoras realizadas — Precios Gasolina España
 
+## 2026-12-08 — La gráfica del popup del mapa no se queda cortada
+
+### Por qué hacía falta
+- El histórico del popup se pide de forma asíncrona. Si terminaba de cargar con
+  el popup cerrado, el mapa oculto (otra pestaña) o el tab de Histórico inactivo,
+  el canvas medía 0 y se dibujaba con el tamaño de respaldo: al volver al mapa la
+  gráfica aparecía cortada o descuadrada.
+
+### Qué se hizo
+- La serie se guarda siempre en el canvas y solo se dibuja cuando tiene layout.
+- `redrawPopupCharts()` repinta con el tamaño real al volver a la vista de mapa
+  (tras `invalidateSize()`), al reabrir el popup, al pulsar el tab Histórico ya
+  cargado y al redimensionar la ventana.
+
 ## 2026-12-08 — Configuración plegable e histórico agrupado por provincia
 
 ### Por qué hacía falta

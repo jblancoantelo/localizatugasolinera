@@ -169,7 +169,14 @@ function setActiveTab(tabId) {
   }
 
   if (tabId === 'tab-map' || tabId === 'tab-both') {
-    if (s.map) setTimeout(() => s.map.invalidateSize(), 100);
+    if (s.map) {
+      setTimeout(() => {
+        s.map.invalidateSize();
+        // La gráfica del popup se pudo pintar con el mapa oculto (tamaño 0):
+        // al volver hay que repintarla con el tamaño real o se ve cortada.
+        if (typeof redrawPopupCharts === 'function') redrawPopupCharts();
+      }, 100);
+    }
   }
 
   saveState();

@@ -165,6 +165,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (tabId === 'history') {
           const hc = container.querySelector('.popup-tab-content[data-ptab-content="history"]');
           if (hc && !hc.dataset.loaded) loadPopupHistory(hc, hc.dataset.id);
+          // Ya cargado: puede tener una gráfica pendiente de repintar (se cargó
+          // con el popup cerrado o el tab oculto), hay que pintarla ahora.
+          else if (hc) redrawPopupCharts(hc);
         }
       }
       return;

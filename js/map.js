@@ -140,6 +140,16 @@ function popupHtml(d) {
 function initMap() {
   STATE.map = L.map('map').setView([40.4168, -3.7038], 6);
   setTileLayer(STATE.selectedTile);
+  // Al reabrir un popup, Leaflet reutiliza el mismo nodo: si la gráfica se pintó
+  // con el popup cerrado/hundido hay que repintarla con el tamaño real.
+  STATE.map.on('popupopen', e => {
+    const el = e.popup.getElement();
+    if (el) requestAnimationFrame(() => redrawPopupCharts(el));
+  });
+  window.addEventListener('resize', () => {
+    if (!STATE.map) return;
+    requestAnimationFrame(() => redrawPopupCharts());
+  });
 }
 
 function setTileLayer(name, urlIdx) {
@@ -224,7 +234,31 @@ function updateMarkers(fitBounds, onMarkerClick) {
   if (fitBounds && bounds.length) s.map.fitBounds(bounds, { padding: [20,20], maxZoom: 14 });
 }
 
+// Una gráfica solo se puede pintar bien si su canvas tiene layout. Si el popup
+// está cerrado, el mapa oculto (otra pestaña) o su tab de Histórico no está
+// activo, getBoundingClientRect() da 0 y el dibujo saldría con el tamaño de
+// respaldo de chartSetupCanvas() (se veía cortado al volver al mapa). En ese
+// caso se guarda la serie y se repinta en cuanto vuelve a ser visible.
+function canDrawPopupChart(canvas) {
+  if (!canvas.isConnected) return false;
+  const rect = canvas.getBoundingClientRect();
+  return rect.width >= 1 && rect.height >= 1;
+}
+
+function redrawPopupCharts(root) {
+  const scope = root || document;
+  scope.querySelectorAll('.popup-price-chart').forEach(canvas => {
+    if (canvas._chartData && canvas._chartData.length) {
+      drawPopupPriceChart(canvas, canvas._chartData);
+    }
+  });
+}
+
 function drawPopupPriceChart(canvas, data) {
+  if (!data || !data.length) return;
+  canvas._chartData = data;
+  if (!canDrawPopupChart(canvas)) return;
+
   const { ctx, W, H } = chartSetupCanvas(canvas);
 
   const PAD = { top: 14, right: 14, bottom: 18, left: 38 };
@@ -291,7 +325,6 @@ function drawPopupPriceChart(canvas, data) {
     x: xPos(i), y: yPos(d.price), price: d.price, date: d.date
   }));
   canvas._chartPoints = points;
-  canvas._chartData = data;
 
   data.forEach((d, i) => {
     const x = xPos(i);

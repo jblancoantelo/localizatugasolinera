@@ -4,6 +4,31 @@ Historial de cambios de **Localiza tu Gasolinera**, de la release más reciente 
 la más antigua. Cada entrada indica los ficheros afectados, el motivo del cambio y
 la verificación (tests y `APP_VERSION` cuando aplica).
 
+## [2026-12-08] — La gráfica del popup del mapa se repinta con su tamaño real
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/map.js` | `drawPopupPriceChart()` guarda siempre la serie en `canvas._chartData` y **no dibuja si el canvas no tiene layout** (popup cerrado, mapa oculto en otra pestaña o tab de Histórico inactivo): antes caía al tamaño de respaldo de `chartSetupCanvas()` (280×160) y la gráfica salía cortada al volver. Nueva `redrawPopupCharts()` y repintado en `popupopen`, al redimensionar la ventana y en el tab Histórico ya cargado |
+| `js/controls.js` | Al volver a `tab-map`/`tab-both`, tras `invalidateSize()`, se llama a `redrawPopupCharts()` para pintar el popup con el tamaño definitivo |
+| `js/main.js` | Al activar el tab Histórico de un popup ya cargado se fuerza el repintado (antes solo se cargaba la primera vez) |
+| `docs/test/full_test.mjs` | **1 test nuevo**: con el tab oculto la gráfica no cambia de tamaño y `redrawPopupCharts()` la pinta con el ancho real |
+| `README.md`, `docs/CHANGELOG.md`, `docs/mejoras-petrol.md`, `docs/test/TEST_PLAN.md`, `AGENTS.md` | Documentación y contadores a **241 tests** (234 HTTP + 7 file://) |
+
+### Por qué hacía falta
+
+- Si el histórico terminaba de cargar mientras el popup no se veía (cerrado o en
+  otra pestaña), la gráfica se pintaba con el tamaño de respaldo y, al volver al
+  mapa, aparecía cortada o descuadrada. Ahora se guarda la serie y se repinta en
+  cuanto el canvas recupera su tamaño real.
+
+### Verificación
+
+- `node check-syntax.mjs`: 21/21 ficheros OK
+- Suite completa: **241 tests** (234 HTTP + 7 file://) en verde
+- `node scripts/bump-version.mjs`: `APP_VERSION` 51 → 52
+
+---
+
 ## [2026-12-08] — Config plegable y bloques de histórico destacados
 
 | Cambio | Detalle |
