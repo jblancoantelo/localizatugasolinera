@@ -1,5 +1,22 @@
 # Mejoras realizadas — Precios Gasolina España
 
+## 2026-12-08 — Configuración plegable e histórico agrupado por provincia
+
+### Por qué hacía falta
+- La pestaña Config acumula nueve tarjetas. Para llegar a «Actualización de la
+  app» o a «Pestañas de IA» había que bajar por todas, y con la caché cargada de
+  histórico el recorrido se hacía muy largo.
+- En la tarjeta de caché, el histórico se pintaba como una lista continua de
+  fechas: no se veía con claridad a qué provincia pertenecía cada grupo ni dónde
+  terminaba.
+
+### Qué se hizo
+- Todas las tarjetas de Config son **colapsables**: la cabecera (`<h3>`) abre y
+  cierra su bloque y un chevrón indica el estado. Arrancan plegadas y la barra
+  superior trae un botón para **abrir o cerrar todas** a la vez.
+- Cada provincia del histórico es ahora una **tarjeta propia** (borde, fondo,
+  cabecera tintada) con su lista de fechas dentro, separada de las demás.
+
 ## 2026-12-08 — Toolbar más legible y desplegable de marcas siempre visible
 
 ### Por qué hacía falta

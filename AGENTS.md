@@ -181,6 +181,12 @@ Hay **dos** gráficas (panel de detalle y popup del mapa) y las dos usan las mis
 - `dbGetMany(store, keys)` y `dbDeleteMany(store, keys)` hacen la operación en **una sola transacción**: úsalos para lotes (ficha de caché, purga, limpiezas). Abrir una conexión por clave multiplicaba el coste. No existe `dbClear()` (se eliminó por estar sin usar).
 
 ### Config — tarjetas
+Todas son **colapsables** (`initConfigAccordion()` en `storage.js`): el `<h3>` se
+convierte en `.config-card-head` clicable (Enter/Espacio también) y envuelve el
+resto en `.config-card-body`. Arrancan plegadas (`sin .open`) y
+`#configToggleAllBtn` abre/cierra todas. Para añadir una tarjeta basta con
+`.config-card` + `<h3>`: el acordeón la detecta solo.
+
 1. Descuentos por marca
 2. Caché de datos (tabs IndexedDB / localStorage): resumen de entradas/tamaño, uso del sitio, datos vivos con caducidad, histórico por provincia/fecha con ✕ y borrados separados (vivos / histórico / todo)
 3. Paginación
@@ -188,7 +194,12 @@ Hay **dos** gráficas (panel de detalle y popup del mapa) y las dos usan las mis
 5. Notificaciones push
 6. Claves API - IA (contraseña + carga de claves cifradas)
 7. Pestañas de IA (checkbox por proveedor, `#aiProviderVisibility`)
-8. Actualización de la app
+8. Prompts rápidos
+9. Actualización de la app
+
+En la caché, cada provincia del histórico se pinta como `.cache-prov` (tarjeta
+con borde, fondo y cabecera tintada) y su lista de fechas va dentro de
+`.cache-scroll`.
 
 ### Chat IA — `ai-chat.js`
 
@@ -403,7 +414,7 @@ Los emoji de los grupos van en `<span class="filter-ico">` y el texto en `<span 
 ### Tests
 - Ubicación: `docs/test/full_test.mjs`
 - Plan: `docs/test/TEST_PLAN.md`
-- 238 tests totales (231 HTTP + 7 file://)
+- 240 tests totales (233 HTTP + 7 file://)
 - Secciones: 1-12 UI, 13 claves IA (manual), 14 push, 15 chat IA, 16 ring logs, 17 build (`ASSETS`/`APP_VERSION`/`?v=` de los iconos), 18 comparador de litros, 19 histórico inmutable/purga/ficha de caché
 - La suite usa un **fixture local de emergencia** si la API devuelve 503/CORS: un wrapper de `window.fetch` intenta siempre la petición real y solo cae al fixture cuando falla; avisa por consola. Con la API sana se usan datos reales
 - Test de persistencia F5: selecciona provincia, recarga página, verifica que se restauró

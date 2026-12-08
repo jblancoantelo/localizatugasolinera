@@ -249,6 +249,21 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 .config-container { padding: 1rem; }
 .config-card { background: #fff; border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
 .config-card h3 { font-size: 0.8rem; margin-bottom: 0.5rem; color: #444; display: flex; align-items: center; gap: 0.3rem; }
+.config-toolbar { display: flex; justify-content: flex-end; margin-bottom: 0.6rem; }
+.config-toolbar button {
+  background: #eef1f5; color: #1a73e8; border: 1px solid #d5dde6;
+  border-radius: 6px; padding: 0.25rem 0.65rem; font-size: 0.7rem; cursor: pointer;
+  transition: background 0.15s;
+}
+.config-toolbar button:hover { background: #e3e8ee; }
+.config-card-head { cursor: pointer; user-select: none; margin-bottom: 0 !important; padding: 0.15rem 0; }
+.config-card-head:hover { color: #1a73e8; }
+.config-card-head:focus-visible { outline: 2px solid #1a73e8; outline-offset: 2px; border-radius: 4px; }
+.config-card-head .config-card-chevron { margin-left: auto; font-size: 0.6rem; color: #aaa; transition: transform 0.15s; }
+.config-card.open .config-card-head { margin-bottom: 0.5rem !important; }
+.config-card.open .config-card-head .config-card-chevron { transform: rotate(90deg); color: #1a73e8; }
+.config-card-body { display: none; }
+.config-card.open .config-card-body { display: block; }
 .config-card label { font-size: 0.75rem; display: flex; align-items: center; gap: 0.3rem; }
 .config-card input[type="number"] { width: 55px; padding: 0.2rem 0.3rem; border: 1px solid #ddd; border-radius: 4px; }
 .config-card select { padding: 0.2rem 0.3rem; border: 1px solid #ddd; border-radius: 4px; font-size: 0.72rem; }
@@ -296,9 +311,17 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 .cache-badge.green { color: #2e7d32; }
 .cache-badge.amber { color: #ef6c00; }
 .cache-badge.grey { color: #aaa; }
-.cache-prov { margin-bottom: 0.5rem; }
-.cache-prov-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: 0.66rem; color: #666; margin: 0.2rem 0; }
-.cache-prov-head b { color: #333; font-size: 0.7rem; }
+.cache-prov {
+  margin-bottom: 0.55rem; border: 1px solid #dfe6ee; border-radius: 8px;
+  background: #fbfcfe; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+.cache-prov-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem;
+  font-size: 0.66rem; color: #5b6b7c; margin: 0;
+  padding: 0.35rem 0.5rem; background: #eef4fb; border-bottom: 1px solid #dfe6ee;
+}
+.cache-prov-head b { color: #2b5c8a; font-size: 0.7rem; }
+.cache-prov .cache-scroll { border: none; border-radius: 0; max-height: 220px; }
 .cache-del-prov { margin-left: auto; background: #fff3e0; color: #e65100; border: 1px solid #ffe0b2; border-radius: 4px; padding: 0.05rem 0.35rem; font-size: 0.62rem; cursor: pointer; }
 .cache-refresh { background: transparent; border: 1px solid #ccc; border-radius: 4px; cursor: pointer; font-size: 0.7rem; padding: 0 0.3rem; margin-left: 0.3rem; }
 .cache-actions { display: flex; gap: 0.3rem; flex-wrap: wrap; margin-top: 0.4rem; }

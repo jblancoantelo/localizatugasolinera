@@ -469,3 +469,59 @@ function initCacheTabs() {
     });
   });
 }
+
+// Bloques de Config colapsables: cada .config-card arranca plegado y su <h3>
+// hace de cabecera. El botón de la barra superior abre/cierra todos. El estado
+// no se persiste: al recargar vuelven a estar plegados.
+function setConfigCardOpen(card, open) {
+  card.classList.toggle('open', open);
+  const head = card.querySelector('.config-card-head');
+  if (head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
+  updateConfigToggleAllLabel();
+}
+
+function updateConfigToggleAllLabel() {
+  const btn = document.getElementById('configToggleAllBtn');
+  if (!btn) return;
+  const cards = document.querySelectorAll('.config-area .config-card');
+  const anyClosed = Array.from(cards).some(c => !c.classList.contains('open'));
+  btn.textContent = anyClosed ? 'Abrir todos' : 'Cerrar todos';
+}
+
+function initConfigAccordion() {
+  const container = document.querySelector('.config-area .config-container');
+  if (!container || container.dataset.accordion) return;
+  container.dataset.accordion = '1';
+  const cards = Array.from(container.querySelectorAll(':scope > .config-card'));
+  cards.forEach(card => {
+    const head = card.querySelector('h3');
+    if (!head) return;
+    // Envolver el contenido en un body para poder plegarlo sin tocar el HTML.
+    const body = document.createElement('div');
+    body.className = 'config-card-body';
+    while (head.nextSibling) body.appendChild(head.nextSibling);
+    card.appendChild(body);
+    head.classList.add('config-card-head');
+    head.setAttribute('role', 'button');
+    head.setAttribute('tabindex', '0');
+    head.setAttribute('aria-expanded', 'false');
+    const chevron = document.createElement('span');
+    chevron.className = 'config-card-chevron';
+    chevron.textContent = '▶';
+    head.appendChild(chevron);
+    const toggle = () => setConfigCardOpen(card, !card.classList.contains('open'));
+    head.addEventListener('click', toggle);
+    head.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle(); }
+    });
+  });
+  const allBtn = document.getElementById('configToggleAllBtn');
+  if (allBtn) {
+    allBtn.addEventListener('click', () => {
+      const anyClosed = cards.some(c => !c.classList.contains('open'));
+      cards.forEach(c => setConfigCardOpen(c, anyClosed));
+      updateConfigToggleAllLabel();
+    });
+  }
+  updateConfigToggleAllLabel();
+}

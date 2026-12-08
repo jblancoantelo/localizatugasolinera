@@ -74,6 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('clearApiLogBtn')?.addEventListener('click', clearApiLog);
   document.getElementById('clearPushLogBtn')?.addEventListener('click', clearPushLog);
   initCacheTabs();
+  initConfigAccordion();
   initCacheActions();
   initLogTabs();
   initCompare();

@@ -265,6 +265,34 @@ async function testHTTP(browser, server) {
   const cards = await page.locator('.config-card').count();
   log('Config', `${cards} tarjetas`, cards >= 3);
 
+  // Cada tarjeta arranca plegada y su cabecera la abre. El botón superior lo
+  // hace con todas a la vez.
+  const accordion = await page.evaluate(() => {
+    const cards = [...document.querySelectorAll('.config-card')];
+    return {
+      total: cards.length,
+      heads: cards.filter(c => c.querySelector('.config-card-head')).length,
+      closed: cards.filter(c => !c.classList.contains('open')).length,
+      toggle: (document.getElementById('configToggleAllBtn') || {}).textContent || ''
+    };
+  });
+  log('Config', `Bloques colapsables plegados (${accordion.heads}/${accordion.total})`,
+    accordion.total > 0 && accordion.heads === accordion.total && accordion.closed === accordion.total && /Abrir/.test(accordion.toggle));
+
+  await page.evaluate(() => {
+    document.querySelectorAll('.config-card').forEach(c => {
+      if (!c.classList.contains('open')) c.querySelector('.config-card-head')?.click();
+    });
+  });
+  await sleep(200);
+  const allOpen = await page.evaluate(() => ({
+    abiertas: document.querySelectorAll('.config-card.open').length,
+    total: document.querySelectorAll('.config-card').length,
+    toggle: (document.getElementById('configToggleAllBtn') || {}).textContent || ''
+  }));
+  log('Config', 'Cabeceras abren su bloque y el botón pasa a «Cerrar todos»',
+    allOpen.abiertas === allOpen.total && /Cerrar/.test(allOpen.toggle));
+
   await sleep(200);
   const cacheTtlOk = await page.evaluate(() => {
     const el = document.getElementById('cacheTtl');
@@ -509,6 +537,12 @@ async function testHTTP(browser, server) {
   // 14.4 Config inputs in push card
   await page.locator('.bottom-tab[data-tab="tab-config"]').click();
   await sleep(300);
+  await page.evaluate(() => {
+    document.querySelectorAll('.config-card').forEach(c => {
+      if (!c.classList.contains('open')) c.querySelector('.config-card-head')?.click();
+    });
+  });
+  await sleep(200);
   const intervalVis = await page.locator('#checkInterval').isVisible();
   const daysVis = await page.locator('#priceFallDays').isVisible();
   log('Push', '14.4 Config inputs checkInterval + priceFallDays', intervalVis && daysVis);

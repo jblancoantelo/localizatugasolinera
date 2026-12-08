@@ -4,6 +4,34 @@ Historial de cambios de **Localiza tu Gasolinera**, de la release más reciente 
 la más antigua. Cada entrada indica los ficheros afectados, el motivo del cambio y
 la verificación (tests y `APP_VERSION` cuando aplica).
 
+## [2026-12-08] — Config plegable y bloques de histórico destacados
+
+| Cambio | Detalle |
+|--------|---------|
+| `index.html`, `js/storage.js`, `js/main.js` | Cada `.config-card` de Configuración es **colapsable**: su `<h3>` pasa a ser una cabecera clicable (también con teclado, Enter/Espacio) con un chevrón, y el contenido se envuelve en `.config-card-body`. Todos arrancan **plegados** y la nueva barra superior trae un botón (`#configToggleAllBtn`) que alterna «Abrir todos» / «Cerrar todos» |
+| `css/styles.css` | Estilos del acordeón (cabecera, chevrón que gira al abrir, body oculto) y **cada provincia del histórico** pasa a ser una tarjeta con borde, fondo y cabecera tintada, con la lista de fechas dentro (antes solo había margen y las fechas no se distinguían del bloque) |
+| `docs/test/full_test.mjs` | **2 tests nuevos**: los 9 bloques están plegados al entrar y las cabeceras abren su bloque (el botón pasa a «Cerrar todos»). Los tests que comprobaban la visibilidad de inputs de Config abren antes los bloques |
+| `README.md`, `docs/CHANGELOG.md`, `docs/mejoras-petrol.md`, `docs/test/TEST_PLAN.md`, `AGENTS.md` | Documentación y contadores a **240 tests** (233 HTTP + 7 file://) |
+
+### Por qué hacía falta
+
+- Config tenía nueve tarjetas seguidas y, con el histórico lleno, había que
+  recorrer una lista larguísima para llegar a un ajuste. Plegadas por defecto y
+  con un botón para abrirlas todas, se ve de un vistazo qué hay y se entra solo
+  en lo que se necesita.
+- En la ficha de caché, el histórico por provincia se veía como una sucesión de
+  fechas sin grupo claro: no se distinguía dónde empezaba una provincia y dónde
+  acababa. Ahora cada provincia es una tarjeta con su cabecera y sus fechas
+  dentro.
+
+### Verificación
+
+- `node check-syntax.mjs`: 21/21 ficheros OK
+- Suite completa: **240 tests** (233 HTTP + 7 file://) en verde
+- `node scripts/bump-version.mjs`: `APP_VERSION` 50 → 51
+
+---
+
 ## [2026-12-08] — Icono 🔄 del toolbar y desplegable de marcas hacia la izquierda
 
 | Cambio | Detalle |

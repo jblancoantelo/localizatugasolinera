@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 238 tests: 231 contra HTTP + 7 contra `file://`
+- Ejecuta 240 tests: 233 contra HTTP + 7 contra `file://`
 - Empieza por la sección 17 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -89,8 +89,10 @@ node docs/test/full_test.mjs
 
 | # | Acción | HTTP | file:// | Resultado esperado |
 |---|--------|------|---------|-------------------|
-| 7.1 | Tarjetas de configuración | ✅ | ✅ | ≥3 `.config-card` (hay 8: Descuentos, Caché, Paginación, Registro actividad, Push, Claves IA, Pestañas IA, Actualización) |
-| 7.2 | Input TTL visible | ✅ | ✅ | `#cacheTtl` visible e interactivo |
+| 7.1 | Tarjetas de configuración | ✅ | ✅ | ≥3 `.config-card` (hay 9: Descuentos, Caché, Paginación, Registro actividad, Push, Claves IA, Pestañas IA, Prompts rápidos, Actualización) |
+| 7.2 | Bloques colapsables | ✅ | — | Cada `.config-card` tiene `.config-card-head` y arranca plegada; el botón `#configToggleAllBtn` dice «Abrir todos» |
+| 7.3 | Abrir bloques | ✅ | — | Pulsar una cabecera abre su bloque y el botón pasa a «Cerrar todos» |
+| 7.4 | Input TTL visible | ✅ | ✅ | `#cacheTtl` visible e interactivo con el bloque de caché abierto |
 
 ### 8. Mapa
 
@@ -140,7 +142,7 @@ node docs/test/full_test.mjs
 
 ## Resultados actuales
 
-**238 tests — 238 ✅ 0 ❌**
+**240 tests — 240 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -156,7 +158,7 @@ node docs/test/full_test.mjs
 | Detail | 3 ✅ | — |
 | Histórico | 4 ✅ | — |
 | Ambos | 2 ✅ | — |
-| Config | 2 ✅ | 1 ✅ |
+| Config | 4 ✅ | 1 ✅ |
 | Mapa | 9 ✅ | — |
 | Geo | 1 ✅ | — |
 | Búsqueda | 1 ✅ | 1 ✅ |
@@ -170,7 +172,7 @@ node docs/test/full_test.mjs
 | Build (sección 17) | 4 ✅ | — |
 | Comparador de litros (sección 18) | 7 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 15 ✅ | — |
-| **Total** | **231 ✅** | **7 ✅** |
+| **Total** | **233 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 
@@ -388,7 +390,7 @@ No automatizado en `full_test.mjs` (requiere el módulo real de IA). Verificado 
 | 14.1 | Botón 🔔 visible | ✅ | ✅ | `#pushNotifBtn` visible en toolbar |
 | 14.2 | Suscripción | ✅ | — | Click 🔔 → localStorage tiene `gasolineras_push_subscription` |
 | 14.3 | Status verde | ✅ | — | `#pushNotifStatus` texto "✓ Notificaciones activas" |
-| 14.4 | Config inputs | ✅ | ✅ | `#checkInterval` + `#priceFallDays` visibles en Config tab |
+| 14.4 | Config inputs | ✅ | ✅ | `#checkInterval` + `#priceFallDays` visibles en Config tab (con los bloques abiertos) |
 | 14.5 | Favorito en IndexedDB | ✅ | — | `toggleFavorite(id)` → IndexedDB store `favorites` contiene `{ id, provinceName, provinceId, brand }` |
 | 14.6 | checkPrices ignora caché | ✅ | — | Mockear API: `fetchProvinceData` previa (llena caché) → `checkPrices()` llama API igualmente |
 | 14.7 | Caché actualizada tras check | ✅ | — | `getCachedProvinceData(prov)` timestamp se refresca tras `checkPrices()` |

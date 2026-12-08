@@ -110,8 +110,9 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 - Modelos gratuitos por proveedor (sin coste de API)
 
 ### ⚙️ Panel de Configuración
+- **Bloques plegables**: todas las tarjetas arrancan cerradas y se abren al pulsar su cabecera; el botón superior abre o cierra todas a la vez
 - **Descuentos por marca**: descuento en céntimos/litro para ajustar precios
-- **Caché de datos**: tabs IndexedDB / localStorage con resumen de entradas y tamaño, datos vivos con su caducidad, histórico por provincia/fecha con borrado individual y retención de 180 días
+- **Caché de datos**: tabs IndexedDB / localStorage con resumen de entradas y tamaño, datos vivos con su caducidad, histórico por provincia/fecha con borrado individual y retención de 180 días (cada provincia se muestra como una tarjeta con sus fechas)
 - **Histórico inmutable**: los días ya publicados no se vuelven a descargar; los que faltan se marcan y se reintentan (**🔄** junto a 🔍 para forzar la actualización)
 - **Aviso de API caída**: indicador rojo junto a la expiración de la barra inferior si el Ministerio responde 5xx o no hay red
 - **Paginación**: número de filas por página en la vista tabla (0 = todas)
@@ -127,7 +128,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 ```powershell
 npm install                # playwright + web-push
 
-npm test                   # 238 tests (231 HTTP + 7 file://) - suite completa
+npm test                   # 240 tests (233 HTTP + 7 file://) - suite completa
 node check-syntax.mjs      # sintaxis de todo el JS (incluye el <script> inline del HTML)
 npm run bump               # regenera ASSETS de sw.js + incrementa APP_VERSION y BUILD_TIME
 npm run sync-assets        # solo regenera la lista ASSETS de sw.js
@@ -178,7 +179,7 @@ npm run check-assets       # verifica ASSETS sin escribir (sale con 1 si no cuad
 | Notificaciones | Web Push API + Periodic Background Sync |
 | Service Worker | Cache-first + Network-first híbrido, precaché generado por script |
 | Chat IA | Pestaña **General** (misma pregunta a todos los proveedores visibles, en paralelo) + 7 proveedores (Groq, Mistral, OpenRouter, LLM7.io, NVIDIA vía Worker, Google Gemini, Chrome Built-in AI) |
-| Tests | Playwright (238 tests, servidor HTTP inline) |
+| Tests | Playwright (240 tests, servidor HTTP inline) |
 | Desarrollo | [OpenCode](https://opencode.ai) con modelos DeepSeek (libres) |
 
 ---
