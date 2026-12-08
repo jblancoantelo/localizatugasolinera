@@ -4,6 +4,27 @@ Historial de cambios de **Localiza tu Gasolinera**, de la release más reciente 
 la más antigua. Cada entrada indica los ficheros afectados, el motivo del cambio y
 la verificación (tests y `APP_VERSION` cuando aplica).
 
+## [2026-12-08] — Icono 🔄 del toolbar y desplegable de marcas hacia la izquierda
+
+| Cambio | Detalle |
+|--------|---------|
+| `css/styles.css` | El icono **🔄** (`#refreshBtn`) pasa a tener el **mismo tamaño que la lupa** (`#searchToggleBtn`): 0.85 rem en escritorio y 0.95 rem en móvil (≤768px), donde antes se quedaba con el tamaño de texto de `.filter-group .btn` |
+| `js/main.js` | El desplegable de marcas (`#brandFilterDropdown`) se abre alineado a la izquierda del botón y, si se saldría por la derecha de la ventana, **se alinea por el borde derecho** del botón para que se vean todos los valores. Se mide el ancho después de abrirlo (`offsetWidth`) con un margen de 4px |
+| `docs/CHANGELOG.md`, `docs/mejoras-petrol.md` | Documentación del cambio |
+
+### Por qué hacía falta
+
+- El 🔄 comparte el tamaño de fuente de los botones con texto, así que en pantallas estrechas se leía peor que la lupa; ahora los dos iconos de acción van juntos en la misma regla y no se desincronizan.
+- Con la Marca como uno de los últimos grupos del toolbar, en ventanas estrechas el panel (mínimo 260px) se salía por la derecha y quedaban ocultas las marcas del final. Ahora se abre hacia dentro.
+
+### Verificación
+
+- `node check-syntax.mjs`: 21/21 ficheros OK
+- Suite completa: **238 tests** (231 HTTP + 7 file://) en verde
+- `node scripts/bump-version.mjs`: `APP_VERSION` 49 → 50
+
+---
+
 ## [2026-12-06] — Changelog completo y revisión de datos personales
 
 | Cambio | Detalle |

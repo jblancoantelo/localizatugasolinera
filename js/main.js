@@ -110,9 +110,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const btn = e.currentTarget;
     const dd = document.getElementById('brandFilterDropdown');
     const rect = btn.getBoundingClientRect();
-    dd.style.left = rect.left + 'px';
-    dd.style.top = rect.bottom + 'px';
+    const willOpen = !dd.classList.contains('open');
     dd.classList.toggle('open');
+    if (!willOpen) return;
+    // Alineado por defecto con el botón; si se saldría por la derecha se abre
+    // hacia la izquierda (alineado por el borde derecho del botón) para que se
+    // vean todos los valores.
+    const gap = 4;
+    const ddWidth = dd.offsetWidth;
+    let left = rect.left;
+    if (left + ddWidth > window.innerWidth - gap) {
+      left = Math.max(gap, rect.right - ddWidth);
+    }
+    dd.style.left = left + 'px';
+    dd.style.top = rect.bottom + 'px';
   });
   document.getElementById('brandFilterDropdown').addEventListener('click', e => e.stopPropagation());
   document.addEventListener('click', () => document.getElementById('brandFilterDropdown').classList.remove('open'));

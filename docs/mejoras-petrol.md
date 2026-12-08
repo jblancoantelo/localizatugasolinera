@@ -1,5 +1,24 @@
 # Mejoras realizadas — Precios Gasolina España
 
+## 2026-12-08 — Toolbar más legible y desplegable de marcas siempre visible
+
+### Por qué hacía falta
+- El botón 🔄 (actualizar datos) heredaba el tamaño de fuente de los botones
+  con texto y quedaba más pequeño que la lupa 🔍, que es el otro botón de solo
+  icono de ese grupo.
+- El desplegable de **Marca** es uno de los últimos grupos del toolbar y su
+  panel mide 260px como mínimo. En ventanas estrechas se abría hacia la derecha
+  desde el botón y se salía de la ventana: las últimas marcas de la lista no se
+  podían ver.
+
+### Qué se hizo
+- `#searchToggleBtn` y `#refreshBtn` comparten tamaño (0.85 rem en escritorio,
+  0.95 rem en móvil) en una sola regla, para que no vuelvan a desincronizarse.
+- El panel de marcas se mide al abrirlo (`offsetWidth`) y, si `left + ancho`
+  supera la ventana (margen de 4px), se **alinea por el borde derecho** del
+  botón en vez de por el izquierdo. Sigue abriéndose hacia la derecha cuando hay
+  sitio.
+
 ## 2026-12-06 — Histórico fiable y caché transparente
 
 ### Por qué hacía falta
