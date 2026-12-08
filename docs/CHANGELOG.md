@@ -4,6 +4,31 @@ Historial de cambios de **Localiza tu Gasolinera**, de la release más reciente 
 la más antigua. Cada entrada indica los ficheros afectados, el motivo del cambio y
 la verificación (tests y `APP_VERSION` cuando aplica).
 
+## [2026-12-08] — Config: grupo IA con pestañas Claves / Pestañas / Prompts
+
+| Cambio | Detalle |
+|--------|---------|
+| `index.html` | Las tarjetas «Claves API - IA», «Pestañas de IA» y «Prompts rápidos» se unifican en una sola tarjeta **🤖 IA** con tres pestañas (Claves API / Pestañas / Prompts), mismo diseño que las de **Caché de datos**. Los ids y el resto de campos no cambian |
+| `css/styles.css` | Nuevas reglas `.config-ia-tabs` / `.config-ia-tab` (idénticas a las de caché y log) |
+| `js/storage.js`, `js/main.js` | `initIaConfigTabs()` cambia de pestaña mostrando solo su panel; se inicializa junto a `initCacheTabs()` |
+| `docs/test/full_test.mjs` | El test de prompts abre la pestaña Prompts antes de medir el auto-crecimiento (un panel oculto no tiene layout) |
+| `README.md`, `docs/CHANGELOG.md`, `docs/mejoras-petrol.md`, `docs/test/TEST_PLAN.md`, `AGENTS.md` | Documentación actualizada: Config pasa a **7 tarjetas** |
+
+### Por qué hacía falta
+
+- Config acumulaba tres tarjetas seguidas dedicadas a la IA, cada una con su
+  cabecera y su bloque plegable. Agruparlas en una sola tarjeta con pestañas
+  deja la lista más corta y mantiene cada ajuste a un clic, con el mismo aspecto
+  que los tabs de Caché de datos.
+
+### Verificación
+
+- `node check-syntax.mjs`: 21/21 ficheros OK
+- Suite completa: **241 tests** (234 HTTP + 7 file://) en verde
+- `node scripts/bump-version.mjs`: `APP_VERSION` 52 → 53
+
+---
+
 ## [2026-12-08] — La gráfica del popup del mapa se repinta con su tamaño real
 
 | Cambio | Detalle |

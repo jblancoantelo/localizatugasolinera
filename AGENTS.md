@@ -193,10 +193,16 @@ resto en `.config-card-body`. Arrancan plegadas (`sin .open`) y
 3. Paginación
 4. Registro de actividad (con tabs API / Push)
 5. Notificaciones push
-6. Claves API - IA (contraseña + carga de claves cifradas)
-7. Pestañas de IA (checkbox por proveedor, `#aiProviderVisibility`)
-8. Prompts rápidos
-9. Actualización de la app
+6. IA (tabs Claves API / Pestañas / Prompts, mismo diseño que Caché de datos):
+   - **Claves API**: contraseña + carga de claves cifradas
+   - **Pestañas**: checkbox por proveedor (`#aiProviderVisibility`)
+   - **Prompts**: prompts rápidos (`#aiPromptsConfig`)
+7. Actualización de la app
+
+Las tabs del grupo IA usan `.config-ia-tabs` / `.config-ia-tab` (`data-iacfg`) y
+los paneles `.config-ia-panel` (`data-iacfgpanel`), cambiados por
+`initIaConfigTabs()` en `storage.js`. No reutilizan `data-cachetab` ni
+`data-iapanel` (este último es de las pestañas de proveedores del chat).
 
 En la caché, cada provincia del histórico se pinta como `.cache-prov` (tarjeta
 con borde, fondo y cabecera tintada) y su lista de fechas va dentro de

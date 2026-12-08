@@ -105,7 +105,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 - Botón **✎ Editar** en mensajes enviados para corregir y reenviar
 - **Respuesta formateada**: el Markdown que devuelve el modelo (negrita, cursiva, títulos, listas, tablas, código y saltos de línea) se convierte a HTML con `renderAiMarkdown()`, en vez de pintarse tal cual y amontonarse en un bloque. El texto original se guarda en `data-raw` — así el historial que se reenvía al modelo y la edición recuperan el Markdown, no el HTML— y lo que teclea el usuario se escapa para que una etiqueta no se inyecte
 - **Marca de agua en cada respuesta**: bajo el mensaje del asistente se muestra el modelo usado y el tiempo que tardó (`⏱ codestral-latest · 1,2 s`), sin entrar en lo que se reenvía al modelo
-- **Pestañas de IA ocultables**: en Config → "Pestañas de IA" hay un checkbox por proveedor; por defecto están los 7 y los que desmarques dejan de aparecer en la pestaña IA (su chat y sus claves se conservan). Siempre debe quedar al menos una
+- **Pestañas de IA ocultables**: en Config → IA → "Pestañas" hay un checkbox por proveedor; por defecto están los 7 y los que desmarques dejan de aparecer en la pestaña IA (su chat y sus claves se conservan). Siempre debe quedar al menos una
 - **Historial por pestaña**: cada conversación se guarda en `localStorage` con una clave propia (`gasolineras_ai_chat_<proveedor>`) al enviar, recibir o editar un mensaje, así que al recargar la app se restaura con su Markdown y el botón ✎. El botón 🗑 de cada panel borra **solo** la de ese proveedor (también es borrable desde Config → Caché → `localStorage`); los errores, los avisos y el mensaje de bienvenida no se guardan
 - Modelos gratuitos por proveedor (sin coste de API)
 
@@ -118,8 +118,10 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 - **Paginación**: número de filas por página en la vista tabla (0 = todas)
 - **Registro de actividad**: tabs API / Push
 - **Notificaciones push**: activación, intervalo, días, modo de detección
-- **Claves API - IA**: campo de contraseña para cargar claves cifradas, con opción "Volver a cargar"
-- **Pestañas de IA**: checkbox por proveedor para quitar del chat los que no uses
+- **IA (una tarjeta con tres pestañas, mismo diseño que Caché de datos)**:
+  - **Claves API**: campo de contraseña para cargar claves cifradas, con opción "Volver a cargar"
+  - **Pestañas**: checkbox por proveedor para quitar del chat los que no uses
+  - **Prompts**: hasta 5 prompts rápidos que aparecen como botones en la pestaña General
 
 ---
 

@@ -2191,6 +2191,9 @@ async function testAiChat(page) {
     // La Config debe estar visible para que offsetHeight mida algo (caja oculta = 0)
     const tabAnterior = document.querySelector('.bottom-tab.active');
     setActiveTab('tab-config');
+    // Los prompts viven en su propia pestaña del grupo IA: hay que abrirla para
+    // que las cajas tengan layout y offsetHeight mida algo.
+    document.querySelector('.config-ia-tab[data-iacfg="prompts"]').click();
     const hAntes = inputs()[0].offsetHeight;
     const scAntes = inputs()[0].scrollHeight;
     setVal(0, 'Precio de la gasolina 95 en Madrid\nLínea segunda\ny una tercera muy muy larga para que el texto no quepa y la caja se estire verticalmente');

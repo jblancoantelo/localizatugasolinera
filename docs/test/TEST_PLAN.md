@@ -89,7 +89,7 @@ node docs/test/full_test.mjs
 
 | # | Acción | HTTP | file:// | Resultado esperado |
 |---|--------|------|---------|-------------------|
-| 7.1 | Tarjetas de configuración | ✅ | ✅ | ≥3 `.config-card` (hay 9: Descuentos, Caché, Paginación, Registro actividad, Push, Claves IA, Pestañas IA, Prompts rápidos, Actualización) |
+| 7.1 | Tarjetas de configuración | ✅ | ✅ | ≥3 `.config-card` (hay 7: Descuentos, Caché, Paginación, Registro actividad, Push, IA —con pestañas Claves API / Pestañas / Prompts—, Actualización) |
 | 7.2 | Bloques colapsables | ✅ | — | Cada `.config-card` tiene `.config-card-head` y arranca plegada; el botón `#configToggleAllBtn` dice «Abrir todos» |
 | 7.3 | Abrir bloques | ✅ | — | Pulsar una cabecera abre su bloque y el botón pasa a «Cerrar todos» |
 | 7.4 | Input TTL visible | ✅ | ✅ | `#cacheTtl` visible e interactivo con el bloque de caché abierto |
@@ -203,7 +203,7 @@ guarda el modelo enviado como el último de su proveedor en
 —aunque venga del catálogo remoto— o se vuelve al `defaultModel` si ya no existe
 en la lista.
 
-**Prompts rápidos** (6 tests nuevos): Config → Prompts rápidos tiene 5
+**Prompts rápidos** (6 tests nuevos): Config → IA → pestaña Prompts tiene 5
 `textarea` y guarda lo introducido, las cajas crecen en vertical con varias
 líneas, solo los prompts rellenos generan botón (icono + número) a la izquierda
 de la papelera, y pulsar uno lo ejecuta directamente en todos los proveedores

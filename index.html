@@ -349,7 +349,13 @@
           </div>
         </div>
         <div class="config-card">
-          <h3>🤖 Claves API - IA</h3>
+          <h3>🤖 IA</h3>
+          <div class="config-ia-tabs">
+            <button class="config-ia-tab active" data-iacfg="keys">Claves API</button>
+            <button class="config-ia-tab" data-iacfg="tabs">Pestañas</button>
+            <button class="config-ia-tab" data-iacfg="prompts">Prompts</button>
+          </div>
+          <div class="config-ia-panel" data-iacfgpanel="keys">
           <p class="config-desc">Las claves se guardan en localStorage. Si es la primera vez, introduce la contraseña para cargar las claves por defecto.</p>
           <div style="display:flex;align-items:center;gap:0.4rem;margin-bottom:0.4rem;flex-wrap:wrap">
             <input type="password" id="iaPassphrase" placeholder="Contraseña" style="padding:0.2rem 0.4rem;border:1px solid #ddd;border-radius:4px;font-size:0.72rem;width:150px">
@@ -374,17 +380,16 @@
           <p class="config-desc" id="iaProxyTestStatus" style="margin:0 0 0.3rem;min-height:0.9rem"></p>
           <p class="config-desc" style="margin-top:0.2rem"><b>La URL que viene puesta es un ejemplo, no funciona:</b> Cloudflare publica cada Worker como <code>https://petrol-nvidia-proxy.&lt;tu-cuenta&gt;.workers.dev</code> (el subdominio de la cuenta es lo único que no puedes elegir) y el valor por defecto se queda sin él, así que ese host no existe. Mientras no pegues la real, NVIDIA aparece como no disponible en el chat y no se hace ninguna petición; el resto de proveedores no necesitan nada de esto.</p>
           <p class="config-desc" style="margin-top:0.2rem">Para desplegarlo (hace falta una cuenta de Cloudflare, gratuita): <code>cd workers</code> → <code>wrangler secret put NVIDIA_API_KEY</code> → <code>wrangler deploy</code>. El comando imprime la URL <b>con</b> el subdominio: cópiala al campo de arriba y pulsa <b>🔎 Probar</b>, que te dice si el Worker existe, si le falta la clave o si NVIDIA la rechaza. La clave nunca se guarda en el navegador y, al cambiar la URL, el catálogo de modelos se vuelve a consultar.</p>
-        </div>
-        <div class="config-card">
-          <h3>🧩 Pestañas de IA</h3>
-          <p class="config-desc">Elige qué proveedores aparecen en la pestaña IA. Por defecto están todos; desmarca los que no uses y dejan de mostrarse (su chat y sus mensajes se conservan por si los vuelves a activar).</p>
-          <div id="aiProviderVisibility" style="display:grid;grid-template-columns:1fr 1fr;gap:0.35rem;font-size:0.72rem"></div>
-          <p class="config-desc" id="aiProviderVisibilityHint" style="margin-top:0.4rem"></p>
-        </div>
-        <div class="config-card">
-          <h3>⚡ Prompts rápidos</h3>
-          <p class="config-desc">Hasta 5 prompts que aparecen como botones numerados en la cabecera de la pestaña General. Al pulsarlos se envían directamente a todos los proveedores visibles. Deja un campo vacío para no mostrar su botón.</p>
-          <div id="aiPromptsConfig" style="display:flex;flex-direction:column;gap:0.35rem;font-size:0.72rem"></div>
+          </div>
+          <div class="config-ia-panel" data-iacfgpanel="tabs" style="display:none">
+            <p class="config-desc">Elige qué proveedores aparecen en la pestaña IA. Por defecto están todos; desmarca los que no uses y dejan de mostrarse (su chat y sus mensajes se conservan por si los vuelves a activar).</p>
+            <div id="aiProviderVisibility" style="display:grid;grid-template-columns:1fr 1fr;gap:0.35rem;font-size:0.72rem"></div>
+            <p class="config-desc" id="aiProviderVisibilityHint" style="margin-top:0.4rem"></p>
+          </div>
+          <div class="config-ia-panel" data-iacfgpanel="prompts" style="display:none">
+            <p class="config-desc">Hasta 5 prompts que aparecen como botones numerados en la cabecera de la pestaña General. Al pulsarlos se envían directamente a todos los proveedores visibles. Deja un campo vacío para no mostrar su botón.</p>
+            <div id="aiPromptsConfig" style="display:flex;flex-direction:column;gap:0.35rem;font-size:0.72rem"></div>
+          </div>
         </div>
         <div class="config-card">
           <h3>🔄 Actualización de la app</h3>

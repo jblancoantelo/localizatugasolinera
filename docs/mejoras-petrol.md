@@ -1,5 +1,19 @@
 # Mejoras realizadas — Precios Gasolina España
 
+## 2026-12-08 — Config: la IA en una sola tarjeta con pestañas
+
+### Por qué hacía falta
+- Las claves, la visibilidad de proveedores y los prompts rápidos ocupaban tres
+  tarjetas seguidas de Config: la lista crecía y para pasar de una a otra había
+  que abrir y cerrar bloques.
+
+### Qué se hizo
+- Las tres se unifican en una tarjeta **🤖 IA** con pestañas **Claves API**,
+  **Pestañas** y **Prompts**, con el mismo diseño que los tabs de
+  **Caché de datos** (y `initIaConfigTabs()` para el cambio).
+- No se toca ningún id ni la lógica de claves, proveedores o prompts: solo
+  cambia dónde viven en el DOM.
+
 ## 2026-12-08 — La gráfica del popup del mapa no se queda cortada
 
 ### Por qué hacía falta

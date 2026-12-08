@@ -456,6 +456,19 @@ function initLogTabs() {
   });
 }
 
+function initIaConfigTabs() {
+  document.querySelectorAll('.config-ia-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.config-ia-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const id = tab.dataset.iacfg;
+      document.querySelectorAll('.config-ia-panel').forEach(p => p.style.display = 'none');
+      const panel = document.querySelector('.config-ia-panel[data-iacfgpanel="' + id + '"]');
+      if (panel) panel.style.display = 'block';
+    });
+  });
+}
+
 function initCacheTabs() {
   document.querySelectorAll('.config-cache-tab').forEach(tab => {
     tab.addEventListener('click', () => {
