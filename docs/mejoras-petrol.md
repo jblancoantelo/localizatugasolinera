@@ -14,6 +14,19 @@
 - No se toca ningún id ni la lógica de claves, proveedores o prompts: solo
   cambia dónde viven en el DOM.
 
+## 2026-12-08 — El popup del mapa no se abre a escondidas
+
+### Por qué hacía falta
+- Pulsar una fila de la tabla abría el popup del marcador aunque el mapa
+  estuviera oculto. Leaflet medía el contenido a 0 y, al cambiar a Mapa, el
+  fondo blanco aparecía recortando las letras.
+
+### Qué se hizo
+- `mapTabActive()` evita abrir popups con el mapa oculto (click de fila y
+  reconstrucción de marcadores).
+- Al pasar de la tabla al mapa se conserva la estación elegida y el popup se
+  abre después de `invalidateSize()`, con su tamaño real.
+
 ## 2026-12-08 — La gráfica del popup del mapa no se queda cortada
 
 ### Por qué hacía falta

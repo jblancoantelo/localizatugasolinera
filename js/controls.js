@@ -143,9 +143,13 @@ function setActiveTab(tabId) {
     t.classList.toggle('active', t.dataset.tab === tabId);
   });
 
+  const mapTab = tabId === 'tab-map' || tabId === 'tab-both';
+
   if (tabId !== 'tab-table' && tabId !== 'tab-both') {
     document.getElementById('detailPanel').classList.remove('show');
-    STATE.selectedId = null;
+    // Al pasar de la tabla al mapa se conserva la estación elegida para abrir
+    // su popup en cuanto el mapa tenga tamaño; en el resto de pestañas se limpia.
+    if (!mapTab) STATE.selectedId = null;
   }
 
   if (tabId === 'tab-ia') {
@@ -175,6 +179,12 @@ function setActiveTab(tabId) {
         // La gráfica del popup se pudo pintar con el mapa oculto (tamaño 0):
         // al volver hay que repintarla con el tamaño real o se ve cortada.
         if (typeof redrawPopupCharts === 'function') redrawPopupCharts();
+        // Si se eligió una estación desde la tabla, el popup no se abrió (mapa
+        // oculto); ahora que hay tamaño se abre con su layout correcto.
+        const popupOpen = s.map._popup && s.map._popup.isOpen();
+        if (s.selectedId && s.markerMap[s.selectedId] && !popupOpen) {
+          s.markerMap[s.selectedId].openPopup();
+        }
       }, 100);
     }
   }

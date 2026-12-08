@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 241 tests: 234 contra HTTP + 7 contra `file://`
+- Ejecuta 243 tests: 236 contra HTTP + 7 contra `file://`
 - Empieza por la sección 17 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -131,6 +131,8 @@ node docs/test/full_test.mjs
 | 11.6 | Histórico en popup | ✅ | — | Canvas dibuja gráfica o muestra error controlado |
 | 11.7 | Volver a Información | ✅ | — | Click en Información reactiva el tab |
 | 11.8 | Gráfica oculta y repintado | ✅ | — | Oculta (popup cerrado / otra pestaña) no pinta con tamaño de respaldo y `redrawPopupCharts()` la repinta al tamaño real |
+| 11.9 | Click en fila desde la tabla | ✅ | — | Con el mapa oculto (`tab-table`) no se abre el popup; `STATE.selectedId` se conserva |
+| 11.10 | Tabla → Mapa | ✅ | — | Al volver a `tab-map` el popup se abre ya medido (sin texto fuera del fondo blanco) |
 
 ### 12. Persistencia tras F5
 
@@ -143,7 +145,7 @@ node docs/test/full_test.mjs
 
 ## Resultados actuales
 
-**241 tests — 241 ✅ 0 ❌**
+**243 tests — 243 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -163,7 +165,7 @@ node docs/test/full_test.mjs
 | Mapa | 9 ✅ | — |
 | Geo | 1 ✅ | — |
 | Búsqueda | 1 ✅ | 1 ✅ |
-| Popup | 9 ✅ | — |
+| Popup | 11 ✅ | — |
 | Persistencia | 6 ✅ | — |
 | Caché (limpiar caché borra de verdad) | 1 ✅ | — |
 | Push Notifications | 8 ✅ | — |
@@ -173,7 +175,7 @@ node docs/test/full_test.mjs
 | Build (sección 17) | 4 ✅ | — |
 | Comparador de litros (sección 18) | 7 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 15 ✅ | — |
-| **Total** | **234 ✅** | **7 ✅** |
+| **Total** | **236 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 

@@ -198,6 +198,13 @@ function updateUserMarker(lat, lng) {
   s.userMarker.addTo(s.map);
 }
 
+// La vista de mapa solo se ve en estas pestañas: abrir un popup con el mapa
+// oculto (display:none) hace que Leaflet mida su contenido a 0 y el fondo
+// blanco salga recortado al volver. Se abre cuando el mapa ya tiene tamaño.
+function mapTabActive() {
+  return STATE.activeTab === 'tab-map' || STATE.activeTab === 'tab-both';
+}
+
 function updateMarkers(fitBounds, onMarkerClick) {
   const s = STATE;
   s.markers.forEach(m => s.map.removeLayer(m));
@@ -228,7 +235,7 @@ function updateMarkers(fitBounds, onMarkerClick) {
     s.markerMap[d.IDEESS] = m;
     bounds.push([lat,lng]);
   });
-  if (s.selectedId && s.markerMap[s.selectedId]) {
+  if (s.selectedId && s.markerMap[s.selectedId] && mapTabActive()) {
     s.markerMap[s.selectedId].openPopup();
   }
   if (fitBounds && bounds.length) s.map.fitBounds(bounds, { padding: [20,20], maxZoom: 14 });

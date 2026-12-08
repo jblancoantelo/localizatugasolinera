@@ -494,6 +494,37 @@ async function testHTTP(browser, server) {
   await page.keyboard.press('Escape');
   await sleep(300);
 
+  // --- Tabla → Mapa: el popup no debe abrirse con el mapa oculto ---
+  await page.evaluate(() => setActiveTab('tab-table'));
+  await sleep(300);
+  const rowToMap = await page.evaluate(() => {
+    const tr = document.querySelector('.table-wrap tr[data-id]');
+    if (!tr) return null;
+    tr.click();
+    return { openedInTable: !!(STATE.map._popup && STATE.map._popup.isOpen()), id: STATE.selectedId };
+  });
+  log('Popup', 'Click en fila de la tabla no abre el popup con el mapa oculto',
+    !!rowToMap && rowToMap.openedInTable === false && !!rowToMap.id,
+    rowToMap ? `popup:${rowToMap.openedInTable} id:${rowToMap.id}` : 'sin filas');
+
+  await page.evaluate(() => setActiveTab('tab-map'));
+  await sleep(800);
+  const popupFromTable = await page.evaluate(() => {
+    const wrapper = document.querySelector('.leaflet-popup-content-wrapper');
+    const content = document.querySelector('.leaflet-popup-content');
+    if (!wrapper || !content) return { open: !!(STATE.map._popup && STATE.map._popup.isOpen()) };
+    return {
+      open: !!(STATE.map._popup && STATE.map._popup.isOpen()),
+      width: wrapper.getBoundingClientRect().width,
+      scrollH: content.scrollHeight,
+      clientH: content.clientHeight
+    };
+  });
+  log('Popup', 'Al volver al mapa, el popup elegido en la tabla se abre con su tamaño real',
+    popupFromTable.open && popupFromTable.width > 100 &&
+      popupFromTable.scrollH <= popupFromTable.clientH + 1,
+    JSON.stringify(popupFromTable));
+
   // --- F5: recargar y verificar que restaura provincia ---
   await page.reload({ waitUntil: 'networkidle', timeout: 30000 });
   await sleep(3000);
