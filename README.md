@@ -11,6 +11,8 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 
 > 🚀 **[Abrir la aplicación → https://jblancoantelo.github.io/localizatugasolinera/](https://jblancoantelo.github.io/localizatugasolinera/)**
 
+> 📝 **Novedades y versiones:** consulta el **[CHANGELOG](./docs/CHANGELOG.md)** para ver qué cambia en cada release (y el [roadmap](./docs/ROADMAP.md) para lo que está por venir).
+
 ## Funcionalidades
 
 ### 🔍 Consulta de precios
@@ -166,7 +168,7 @@ npm run check-assets       # verifica ASSETS sin escribir (sale con 1 si no cuad
 | `workers/` | Worker de Cloudflare que hace de proxy de NVIDIA |
 | `scripts/` | `bump-version.mjs` y `sync-sw-assets.mjs` |
 | `check-syntax.mjs` | Comprobación de sintaxis de todo el JS del repo |
-| `docs/` | API del Ministerio, changelog, push, plan de mejoras y tests |
+| `docs/` | API del Ministerio, changelog, roadmap, push, mejoras y tests |
 
 ---
 
@@ -186,27 +188,6 @@ npm run check-assets       # verifica ASSETS sin escribir (sale con 1 si no cuad
 
 ---
 
-## Roadmap / Ideas futuras
-
-### Chat IA — Próximas mejoras consideradas
-- **Streaming de respuestas** (SSE) para mostrar el texto en tiempo real
-- **Prompt personalizado** por el usuario en la UI de Config
-- **Selección de temperatura / max_tokens** por proveedor
-- **Comparativa entre modelos**: enviar misma pregunta a varios proveedores simultáneamente
-- **Exportar conversación** (JSON / texto)
-- **Entrada por voz** (Web Speech API)
-- **Imagen y análisis visual** con Gemini Vision (modelos multimodales)
-- **RAG de gasolineras**: búsqueda semántica sobre los datos cargados
-- **Atajo de teclado** para enfoque rápido del input de chat
-- **Auto-detección** del proveedor más rápido disponible
-
-### Otras funcionalidades exploradas
-- Conteo de tokens (tiktoken) para no exceder límites de contexto
-- Chat dentro del panel de detalle de cada estación
-- Sugerencias de preguntas frecuentes sobre precios
-
----
-
 ## Documentación
 
 | Documento | Contenido |
@@ -214,6 +195,7 @@ npm run check-assets       # verifica ASSETS sin escribir (sale con 1 si no cuad
 | [AGENTS.md](./AGENTS.md) | Convenciones del proyecto, arquitectura y reglas para no romper nada |
 | [docs/API.md](./docs/API.md) | Endpoints del Ministerio con ejemplos reales de respuesta |
 | [docs/CHANGELOG.md](./docs/CHANGELOG.md) | Historial de cambios con su verificación |
+| [docs/ROADMAP.md](./docs/ROADMAP.md) | Roadmap: ideas futuras y funcionalidades exploradas |
 | [docs/PUSH_NOTIFICATIONS.md](./docs/PUSH_NOTIFICATIONS.md) | Arquitectura push (SW-based) y depuración |
 | [docs/mejoras-petrol.md](./docs/mejoras-petrol.md) | Por qué se hizo cada mejora |
 | [docs/test/TEST_PLAN.md](./docs/test/TEST_PLAN.md) | Plan de pruebas y cobertura |

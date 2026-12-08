@@ -4,6 +4,28 @@ Historial de cambios de **Localiza tu Gasolinera**, de la release más reciente 
 la más antigua. Cada entrada indica los ficheros afectados, el motivo del cambio y
 la verificación (tests y `APP_VERSION` cuando aplica).
 
+## [2026-12-08] — Documentación: roadmap fuera del README
+
+| Cambio | Detalle |
+|--------|---------|
+| `docs/ROADMAP.md` | **Nuevo**: recoge las ideas futuras que estaban en el README (Chat IA y funcionalidades exploradas). Se quita «Comparativa entre modelos», ya entregada como pestaña General del chat |
+| `README.md` | Se elimina la sección «Roadmap / Ideas futuras» del cuerpo y se enlaza el roadmap en dos sitios: el aviso superior (junto al enlace destacado al CHANGELOG) y la tabla de documentación. `docs/` pasa a describirse como «changelog, roadmap, push, mejoras y tests» |
+| `CONTRIBUTING.md`, `AGENTS.md` | Se indica que las ideas de futuro viven en `docs/ROADMAP.md` y hay que actualizarlo al añadir o descartar una |
+
+### Por qué hacía falta
+
+- El README mezclaba presentación, funcionalidades y una lista larga de ideas
+  futuras que se desactualiza sola. Separar el roadmap deja el README centrado en
+  qué es la app y cómo usarla, y da al CHANGELOG un enlace visible como fuente de
+  novedades por versión.
+
+### Verificación
+
+- Cambio solo de documentación: no toca `js/`, `css/`, `sw.js` ni `index.html`, así
+  que no requiere `APP_VERSION` ni ejecutar el bump ni la suite.
+
+---
+
 ## [2026-12-08] — Config: grupo IA con pestañas Claves / Pestañas / Prompts
 
 | Cambio | Detalle |
