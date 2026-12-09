@@ -96,9 +96,9 @@ convenios. Los puntos que más fallan en las PRs:
 2. Rama corta y descriptiva (`fix-cache-favoritos`, `chat-ia-proveedor-x`).
 3. Un cambio por PR. Si tocas UI y lógica, sepáralo.
 4. Mensajes de commit descriptivos, en español, sin «fix» ni «update» a secas.
-5. Actualiza la documentación afectada: `README.md`, `docs/CHANGELOG.md`,
-   `docs/mejoras-petrol.md` y `docs/test/TEST_PLAN.md`. Si añades o quitas una
-   idea de futuro, actualiza también `docs/ROADMAP.md`.
+5. Actualiza la documentación afectada: `README.md`, `docs/CHANGELOG.md`
+   y `docs/test/TEST_PLAN.md`. Si añades o quitas una idea de futuro, actualiza
+   también `docs/ROADMAP.md`.
 6. Describe en la PR **qué** cambia, **por qué** y **cómo lo has probado**.
 
 ## 6. Qué encaja y qué no

@@ -168,7 +168,7 @@ npm run check-assets       # verifica ASSETS sin escribir (sale con 1 si no cuad
 | `workers/` | Worker de Cloudflare que hace de proxy de NVIDIA |
 | `scripts/` | `bump-version.mjs` y `sync-sw-assets.mjs` |
 | `check-syntax.mjs` | Comprobación de sintaxis de todo el JS del repo |
-| `docs/` | API del Ministerio, changelog, roadmap, push, mejoras y tests |
+| `docs/` | API del Ministerio, changelog con ambas visiones, roadmap, push y tests |
 
 ---
 
@@ -194,10 +194,9 @@ npm run check-assets       # verifica ASSETS sin escribir (sale con 1 si no cuad
 |-----------|-----------|
 | [AGENTS.md](./AGENTS.md) | Convenciones del proyecto, arquitectura y reglas para no romper nada |
 | [docs/API.md](./docs/API.md) | Endpoints del Ministerio con ejemplos reales de respuesta |
-| [docs/CHANGELOG.md](./docs/CHANGELOG.md) | Historial de cambios con su verificación |
+| [docs/CHANGELOG.md](./docs/CHANGELOG.md) | Historial de cambios con visión técnica (ficheros y verificación) y funcional (por qué y qué se hizo) |
 | [docs/ROADMAP.md](./docs/ROADMAP.md) | Roadmap: ideas futuras y funcionalidades exploradas |
 | [docs/PUSH_NOTIFICATIONS.md](./docs/PUSH_NOTIFICATIONS.md) | Arquitectura push (SW-based) y depuración |
-| [docs/mejoras-petrol.md](./docs/mejoras-petrol.md) | Por qué se hizo cada mejora |
 | [docs/test/TEST_PLAN.md](./docs/test/TEST_PLAN.md) | Plan de pruebas y cobertura |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | Cómo contribuir: entorno, reglas, tests y firma del CLA |
 | [docs/legal/README.md](./docs/legal/README.md) | Estrategia legal: qué permite la AGPL, cómo vender y qué protege el CLA |

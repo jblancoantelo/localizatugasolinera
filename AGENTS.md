@@ -29,9 +29,9 @@ Ver [`README.md`](./README.md) para visión general del proyecto, funcionalidade
 
 4. **Actualizar la documentación antes de subir a main** (regla del usuario, 12/10/2026):
    - Toda funcionalidad o cambio visible debe quedar reflejado en la documentación **antes** de commitear/entregar con PR contra `main`.
-   - Revisar siempre: `README.md`, `docs/CHANGELOG.md` (entrada nueva por release), `docs/mejoras-petrol.md` (por qué de cada mejora), `docs/test/TEST_PLAN.md` (contadores y secciones de tests) y `AGENTS.md` (convenios nuevos o cambiados). El roadmap de ideas futuras vive en `docs/ROADMAP.md` (el README ya no lo contiene): si el cambio añade o descarta una idea, actualízalo allí.
+   - Revisar siempre: `README.md`, `docs/CHANGELOG.md` (entrada nueva por release, con visión técnica y funcional; absorbe el antiguo `docs/mejoras-petrol.md`), `docs/test/TEST_PLAN.md` (contadores y secciones de tests) y `AGENTS.md` (convenios nuevos o cambiados). El roadmap de ideas futuras vive en `docs/ROADMAP.md` (el README ya no lo contiene): si el cambio añade o descarta una idea, actualízalo allí.
    - Si el cambio toca la API del Ministerio o el push, actualizar también `docs/API.md` y `docs/PUSH_NOTIFICATIONS.md`.
-   - Los **contadores de tests** (README `npm test` dice "N tests (X HTTP + 7 file://)", TEST_PLAN y el changelog/mejoras) deben cuadrar con la salida real de `node docs/test/full_test.mjs`.
+   - Los **contadores de tests** (README `npm test` dice "N tests (X HTTP + 7 file://)", TEST_PLAN y el changelog) deben cuadrar con la salida real de `node docs/test/full_test.mjs`.
    - Un commit que cambie comportamiento **sin** tocar la documentación se considera incompleto y se pregunta antes de subir.
 
 5. **Dónde commitear** (regla del usuario, 04/10/2026):

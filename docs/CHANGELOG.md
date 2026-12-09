@@ -1,8 +1,54 @@
 # CHANGELOG
 
 Historial de cambios de **Localiza tu Gasolinera**, de la release más reciente a
-la más antigua. Cada entrada indica los ficheros afectados, el motivo del cambio y
-la verificación (tests y `APP_VERSION` cuando aplica).
+la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
+
+- **Visión técnica:** tabla de ficheros afectados y verificación (tests y
+  `APP_VERSION` cuando aplica).
+- **Visión funcional:** por qué hacía falta, qué se hizo y qué se decidió, en
+  lenguaje de producto.
+
+Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
+historiales que mantener en paralelo.
+
+## [2026-12-09] — Un solo CHANGELOG con la visión técnica y la funcional
+
+| Cambio | Detalle |
+|--------|---------|
+| `docs/CHANGELOG.md` | Absorbe `docs/mejoras-petrol.md`: cada entrada conserva su tabla de ficheros y verificación (visión técnica) y suma las secciones funcionales (por qué, qué se hizo, decisiones y notas de producto). Se eliminan de las tablas las referencias al fichero absorbido |
+| `docs/mejoras-petrol.md` | **Eliminado**. Su contenido vive ahora, entrada por entrada, en `docs/CHANGELOG.md` con la misma fecha y orden |
+| `README.md` | La tabla de documentación deja de enlazar `mejoras-petrol.md` y describe el CHANGELOG como historial con las dos visiones |
+| `CONTRIBUTING.md`, `AGENTS.md` | Se actualiza el flujo de documentación: ya no hay que mantener dos historiales en paralelo, solo el CHANGELOG |
+
+### Por qué hacía falta
+
+- `CHANGELOG.md` y `mejoras-petrol.md` contaban los mismos cambios con distinto
+  nivel de detalle y las mismas fechas. Mantener los dos en paralelo obligaba a
+  duplicar cada entrada y a que los contadores de tests cuadraran en ambos.
+- Un único documento con la tabla técnica y la explicación funcional conserva toda
+  la información sin desincronizarse: se lee el «qué cambió» y el «por qué» en el
+  mismo sitio.
+
+### Qué se hizo
+
+- Se emparejaron las 25 entradas de `mejoras-petrol.md` con su equivalente del
+  CHANGELOG por fecha y título.
+- De cada pareja se conserva la tabla de ficheros y la verificación del CHANGELOG,
+  y se añaden las secciones funcionales que aportaba mejoras: **Qué se hizo**,
+  **Lo que se evitó a propósito**, **Cómo funciona** y notas de producto.
+- Los párrafos de «por qué» y «decisiones» casi idénticos se deduplican; si
+  mejoras aportaba un matiz distinto, se mantiene. Las secciones que solo
+  repetían la tabla de ficheros se descartan.
+- Las 13 entradas que solo existían en el CHANGELOG se quedan tal cual.
+
+### Verificación
+
+- Cambio solo de documentación (no toca `js/`, `css/`, `sw.js` ni `index.html`):
+  no requiere `APP_VERSION` ni ejecutar la suite.
+- Comprobado que no quedan referencias a `docs/mejoras-petrol.md` en el repo y que
+  cada entrada conserva tabla, motivo y verificación.
+
+---
 
 ## [2026-12-08] — Documentación: roadmap fuera del README
 
@@ -34,7 +80,7 @@ la verificación (tests y `APP_VERSION` cuando aplica).
 | `css/styles.css` | Nuevas reglas `.config-ia-tabs` / `.config-ia-tab` (idénticas a las de caché y log) |
 | `js/storage.js`, `js/main.js` | `initIaConfigTabs()` cambia de pestaña mostrando solo su panel; se inicializa junto a `initCacheTabs()` |
 | `docs/test/full_test.mjs` | El test de prompts abre la pestaña Prompts antes de medir el auto-crecimiento (un panel oculto no tiene layout) |
-| `README.md`, `docs/CHANGELOG.md`, `docs/mejoras-petrol.md`, `docs/test/TEST_PLAN.md`, `AGENTS.md` | Documentación actualizada: Config pasa a **7 tarjetas** |
+| `README.md`, `docs/CHANGELOG.md`, `docs/test/TEST_PLAN.md`, `AGENTS.md` | Documentación actualizada: Config pasa a **7 tarjetas** |
 
 ### Por qué hacía falta
 
@@ -42,6 +88,14 @@ la verificación (tests y `APP_VERSION` cuando aplica).
   cabecera y su bloque plegable. Agruparlas en una sola tarjeta con pestañas
   deja la lista más corta y mantiene cada ajuste a un clic, con el mismo aspecto
   que los tabs de Caché de datos.
+
+### Qué se hizo
+
+- Las tres se unifican en una tarjeta **🤖 IA** con pestañas **Claves API**,
+  **Pestañas** y **Prompts**, con el mismo diseño que los tabs de
+  **Caché de datos** (y `initIaConfigTabs()` para el cambio).
+- No se toca ningún id ni la lógica de claves, proveedores o prompts: solo
+  cambia dónde viven en el DOM.
 
 ### Verificación
 
@@ -59,7 +113,7 @@ la verificación (tests y `APP_VERSION` cuando aplica).
 | `js/main.js` | El click en una fila de la tabla solo abre el popup y hace `panTo` si la pestaña activa tiene mapa; si no, se limita a seleccionar la estación |
 | `js/controls.js` | Al pasar de la tabla al mapa se conserva `STATE.selectedId` y el popup se abre dentro del `setTimeout` posterior a `invalidateSize()`, ya con tamaño real. Se comprueba si hay popup abierto con `map._popup.isOpen()` (Leaflet no pone `_popup` a `null` al cerrar) |
 | `docs/test/full_test.mjs` | **2 tests nuevos**: desde la tabla no se abre el popup con el mapa oculto y, al volver al mapa, el popup de la estación elegida se abre medido (sin contenido desbordado) |
-| `README.md`, `docs/CHANGELOG.md`, `docs/mejoras-petrol.md`, `docs/test/TEST_PLAN.md`, `AGENTS.md` | Documentación y contadores a **243 tests** (236 HTTP + 7 file://) |
+| `README.md`, `docs/CHANGELOG.md`, `docs/test/TEST_PLAN.md`, `AGENTS.md` | Documentación y contadores a **243 tests** (236 HTTP + 7 file://) |
 
 ### Por qué hacía falta
 
@@ -67,6 +121,13 @@ la verificación (tests y `APP_VERSION` cuando aplica).
   estuviera en `display:none`. Leaflet lo medía con tamaño 0 y, al cambiar a la
   vista Mapa, el fondo blanco salía con la altura mínima y cortaba las letras.
   Ahora el popup se abre siempre con el mapa visible y su tamaño real.
+
+### Qué se hizo
+
+- `mapTabActive()` evita abrir popups con el mapa oculto (click de fila y
+  reconstrucción de marcadores).
+- Al pasar de la tabla al mapa se conserva la estación elegida y el popup se
+  abre después de `invalidateSize()`, con su tamaño real.
 
 ### Verificación
 
@@ -84,7 +145,7 @@ la verificación (tests y `APP_VERSION` cuando aplica).
 | `js/controls.js` | Al volver a `tab-map`/`tab-both`, tras `invalidateSize()`, se llama a `redrawPopupCharts()` para pintar el popup con el tamaño definitivo |
 | `js/main.js` | Al activar el tab Histórico de un popup ya cargado se fuerza el repintado (antes solo se cargaba la primera vez) |
 | `docs/test/full_test.mjs` | **1 test nuevo**: con el tab oculto la gráfica no cambia de tamaño y `redrawPopupCharts()` la pinta con el ancho real |
-| `README.md`, `docs/CHANGELOG.md`, `docs/mejoras-petrol.md`, `docs/test/TEST_PLAN.md`, `AGENTS.md` | Documentación y contadores a **241 tests** (234 HTTP + 7 file://) |
+| `README.md`, `docs/CHANGELOG.md`, `docs/test/TEST_PLAN.md`, `AGENTS.md` | Documentación y contadores a **241 tests** (234 HTTP + 7 file://) |
 
 ### Por qué hacía falta
 
@@ -92,6 +153,13 @@ la verificación (tests y `APP_VERSION` cuando aplica).
   otra pestaña), la gráfica se pintaba con el tamaño de respaldo y, al volver al
   mapa, aparecía cortada o descuadrada. Ahora se guarda la serie y se repinta en
   cuanto el canvas recupera su tamaño real.
+
+### Qué se hizo
+
+- La serie se guarda siempre en el canvas y solo se dibuja cuando tiene layout.
+- `redrawPopupCharts()` repinta con el tamaño real al volver a la vista de mapa
+  (tras `invalidateSize()`), al reabrir el popup, al pulsar el tab Histórico ya
+  cargado y al redimensionar la ventana.
 
 ### Verificación
 
@@ -108,7 +176,7 @@ la verificación (tests y `APP_VERSION` cuando aplica).
 | `index.html`, `js/storage.js`, `js/main.js` | Cada `.config-card` de Configuración es **colapsable**: su `<h3>` pasa a ser una cabecera clicable (también con teclado, Enter/Espacio) con un chevrón, y el contenido se envuelve en `.config-card-body`. Todos arrancan **plegados** y la nueva barra superior trae un botón (`#configToggleAllBtn`) que alterna «Abrir todos» / «Cerrar todos» |
 | `css/styles.css` | Estilos del acordeón (cabecera, chevrón que gira al abrir, body oculto) y **cada provincia del histórico** pasa a ser una tarjeta con borde, fondo y cabecera tintada, con la lista de fechas dentro (antes solo había margen y las fechas no se distinguían del bloque) |
 | `docs/test/full_test.mjs` | **2 tests nuevos**: los 9 bloques están plegados al entrar y las cabeceras abren su bloque (el botón pasa a «Cerrar todos»). Los tests que comprobaban la visibilidad de inputs de Config abren antes los bloques |
-| `README.md`, `docs/CHANGELOG.md`, `docs/mejoras-petrol.md`, `docs/test/TEST_PLAN.md`, `AGENTS.md` | Documentación y contadores a **240 tests** (233 HTTP + 7 file://) |
+| `README.md`, `docs/CHANGELOG.md`, `docs/test/TEST_PLAN.md`, `AGENTS.md` | Documentación y contadores a **240 tests** (233 HTTP + 7 file://) |
 
 ### Por qué hacía falta
 
@@ -120,6 +188,14 @@ la verificación (tests y `APP_VERSION` cuando aplica).
   fechas sin grupo claro: no se distinguía dónde empezaba una provincia y dónde
   acababa. Ahora cada provincia es una tarjeta con su cabecera y sus fechas
   dentro.
+
+### Qué se hizo
+
+- Todas las tarjetas de Config son **colapsables**: la cabecera (`<h3>`) abre y
+  cierra su bloque y un chevrón indica el estado. Arrancan plegadas y la barra
+  superior trae un botón para **abrir o cerrar todas** a la vez.
+- Cada provincia del histórico es ahora una **tarjeta propia** (borde, fondo,
+  cabecera tintada) con su lista de fechas dentro, separada de las demás.
 
 ### Verificación
 
@@ -135,12 +211,21 @@ la verificación (tests y `APP_VERSION` cuando aplica).
 |--------|---------|
 | `css/styles.css` | El icono **🔄** (`#refreshBtn`) pasa a tener el **mismo tamaño que la lupa** (`#searchToggleBtn`): 0.85 rem en escritorio y 0.95 rem en móvil (≤768px), donde antes se quedaba con el tamaño de texto de `.filter-group .btn` |
 | `js/main.js` | El desplegable de marcas (`#brandFilterDropdown`) se abre alineado a la izquierda del botón y, si se saldría por la derecha de la ventana, **se alinea por el borde derecho** del botón para que se vean todos los valores. Se mide el ancho después de abrirlo (`offsetWidth`) con un margen de 4px |
-| `docs/CHANGELOG.md`, `docs/mejoras-petrol.md` | Documentación del cambio |
+| `docs/CHANGELOG.md` | Documentación del cambio |
 
 ### Por qué hacía falta
 
 - El 🔄 comparte el tamaño de fuente de los botones con texto, así que en pantallas estrechas se leía peor que la lupa; ahora los dos iconos de acción van juntos en la misma regla y no se desincronizan.
 - Con la Marca como uno de los últimos grupos del toolbar, en ventanas estrechas el panel (mínimo 260px) se salía por la derecha y quedaban ocultas las marcas del final. Ahora se abre hacia dentro.
+
+### Qué se hizo
+
+- `#searchToggleBtn` y `#refreshBtn` comparten tamaño (0.85 rem en escritorio,
+  0.95 rem en móvil) en una sola regla, para que no vuelvan a desincronizarse.
+- El panel de marcas se mide al abrirlo (`offsetWidth`) y, si `left + ancho`
+  supera la ventana (margen de 4px), se **alinea por el borde derecho** del
+  botón en vez de por el izquierdo. Sigue abriéndose hacia la derecha cuando hay
+  sitio.
 
 ### Verificación
 
@@ -196,7 +281,7 @@ la verificación (tests y `APP_VERSION` cuando aplica).
 | `js/table.js`, `js/map.js`, `js/ai-chat.js` | Nota «N de M días con datos» bajo la gráfica (modal y popup), mensajes que distinguen API caída / sin publicación / estación sin precios, y cachés en memoria con `stats`/`missing` (huecos no aplazados) para no dar por completa una descarga que acaba de fallar |
 | `js/main.js`, `css/styles.css` | Arranque con purga, 🗑️ con confirmación, persistencia de `historyDays` y estilos de la ficha (`.cache-*`), aviso rojo y spinner del 🔄 |
 | `docs/test/full_test.mjs` | **15 tests nuevos** (sección 19): inmutabilidad, fecha no repetida, 200 vacío, 503, estadísticas, 🔄, purga en el límite, ficha de caché, borrado por fecha, enmascarado de claves y aviso rojo. `formatBytes()` con coma decimal. Fixture local de emergencia si la API devuelve 503/CORS: el wrapper intenta siempre la petición real y avisa por consola cuando usa datos de prueba |
-| `README.md`, `docs/API.md`, `docs/PUSH_NOTIFICATIONS.md`, `docs/test/TEST_PLAN.md`, `docs/mejoras-petrol.md`, `AGENTS.md` | Documentación y contadores a **238 tests** (231 HTTP + 7 file://) |
+| `README.md`, `docs/API.md`, `docs/PUSH_NOTIFICATIONS.md`, `docs/test/TEST_PLAN.md`, `AGENTS.md` | Documentación y contadores a **238 tests** (231 HTTP + 7 file://) |
 
 ### Por qué hacía falta
 
@@ -207,6 +292,45 @@ fallo de red tampoco se distinguía de «el Ministerio aún no ha publicado»: l
 `404/503` se ignoraban en silencio. Ahora lo publicado es intocable, lo que
 falta se marca y se reintenta, lo viejo se purga solo a los 180 días y el usuario
 puede ver y borrar la caché fecha a fecha.
+
+Además, la caché no se podía inspeccionar: solo decía «N entradas» y no se podía
+borrar un día concreto sin borrarlo todo.
+
+### Qué se hizo
+
+- **Lo publicado es intocable**: un `hist_` con estaciones no se vuelve a pedir,
+  no se sobrescribe y no caduca. Solo se completan las fechas que faltan.
+- **Los huecos se marcan**: `histfail_<idProv>_<fecha>` con reintento (10 min si
+  fue red/5xx, 1 h si es reciente, 24 h si es antiguo). El 🔄 los ignora y
+  reintenta en el momento.
+- **Un vacío no es un precio**: no se escribe `hist_` con listas vacías; las
+  heredadas se descartan y se sustituyen por la respuesta buena.
+- **Purga automática**: se borra lo anterior a `hoy − 180 días`, el mismo máximo
+  que ofrecen los combos y el chat IA (`HISTORY_RETENTION_DAYS`). Se ejecuta al
+  arrancar y al terminar el 🔄.
+- **Botón 🔄** junto a 🔍: datos vivos frescos sin esperar al TTL, relleno de
+  huecos y purga, **sin perder** filtros, pestaña ni zoom.
+- **Aviso rojo** en la barra inferior si la API responde 5xx o no hay red. Se
+  apaga con la siguiente respuesta correcta y no se enciende por un `404` de un
+  día sin publicar.
+- **«N de M días con datos»** bajo la gráfica del modal y del popup.
+- **Ficha de caché**: resumen de entradas/tamaño, uso del sitio con barra
+  vivos vs histórico, datos vivos con su caducidad (incluida `provinces_list`),
+  histórico por provincia y fecha con ✕ individual, retención visible y claves
+  de IA enmascaradas en localStorage.
+- **`formatBytes()`** y `formatCacheDate()` en `helpers.js`; los `histmeta_`
+  evitan leer los `hist_` grandes para pintar la ficha.
+
+### Decisiones
+
+- `HISTORY_DAYS_MAX` es el último valor de `HISTORY_DAYS_OPTIONS`: cambiar 180
+  en `state.js` actualiza combos, IA, refresco y retención. Los dos combos se
+  generan en JS (ya no hay `<option>` escritos a mano).
+- `dbPut()`/`dbDelete()` resuelven al **commit** de la transacción: resolver en
+  `onsuccess` hacía que un `dbGet` inmediato leyera el valor anterior y la fila
+  borrada reapareciera en Config.
+- Las entradas antiguas sin `histmeta_` muestran el tamaño como «—»; se pueden
+  borrar desde la ficha y las nuevas ya nacen con su detalle.
 
 ### Verificación
 
@@ -224,7 +348,7 @@ puede ver y borrar la caché fecha a fecha.
 | `index.html` | El emoji de cada filtro se envuelve en `<span class="filter-ico">` para agrandarlo sin tocar el texto en mayúsculas; se quita el `style` inline del botón ✕ |
 | `js/compare.js` | `openCompareModal()` ya **no** hace foco en `#compareLiters`: en móvil abría el teclado nada más abrir la modal |
 | `docs/test/full_test.mjs` | El test 18.2 comprueba además que al abrir el foco **no** queda en los litros |
-| `README.md`, `docs/test/TEST_PLAN.md`, `docs/mejoras-petrol.md`, `AGENTS.md` | Notas de alineación, teclado e iconos |
+| `README.md`, `docs/test/TEST_PLAN.md`, `AGENTS.md` | Notas de alineación, teclado e iconos |
 
 ### Verificación
 
@@ -243,7 +367,7 @@ puede ver y borrar la caché fecha a fecha.
 | `css/styles.css` | Estilos del comparador: overlay y modal centrados (`z-index` 20000/20001), tarjetas con extremos en verde/rojo, stepper de favoritas y ajustes en ≤480 px |
 | `js/state.js`, `js/storage.js`, `js/main.js` | `STATE.compareLiters: 25` y `STATE.compareCount: 5` entran en `saveState()`/`loadState()`; `initCompare()` engancha los eventos al arrancar |
 | `docs/test/full_test.mjs` | **Nuevos tests 18.1-18.7**: botón icono junto a la campana, aviso sin favoritas, 5 tarjetas ordenadas con extremos, 50 L duplica los totales, litraje persistido en `gasolineras_state`, contador de favoritas 5→2→3 y combustible del filtro + cierre con ✕ |
-| `README.md`, `docs/test/TEST_PLAN.md`, `docs/mejoras-petrol.md`, `AGENTS.md` | Funcionalidad, convenios y contadores a **223 tests** (216 HTTP + 7 file://) |
+| `README.md`, `docs/test/TEST_PLAN.md`, `AGENTS.md` | Funcionalidad, convenios y contadores a **223 tests** (216 HTTP + 7 file://) |
 
 ### Por qué hacía falta
 
@@ -251,6 +375,23 @@ Comparar dos o tres gasolineras obligaba a abrir cada detalle y multiplicar a
 mano el precio por los litros. El comparador lo hace en una sola vista, con el
 combustible que ya tienes filtrado y tus favoritas, que es justo lo que se
 consulta al decidir dónde repostar.
+
+### Qué se hizo
+
+- Botón **🧮** en el toolbar, junto a la campana, que abre una modal centrada.
+- Coge las **5 primeras favoritas** y deja cambiar cuántas entran con −/+
+  (o escribiendo el número); el valor se recuerda entre sesiones.
+- Litros editables con **25 L** por defecto; cambiar el litraje recalcula los
+  totales al momento y también se guarda.
+- Usa el precio de `getSelectedFuelPrice()`, o sea **el filtro de combustible
+  activo y los descuentos por marca**, igual que la tabla.
+- Ordena las tarjetas de más barata a más cara, marca la más barata en verde y
+  la más cara en rojo, y resume el ahorro en € y %.
+- Si una favorita es de otra provincia, se buscan sus datos en la caché de esa
+  provincia y, si no está, se piden a la API sin cambiar la provincia cargada.
+- Al abrir no se enfoca el campo de litros (en el móvil saltaría el teclado); los
+  controles quedan alineados arriba y los iconos del toolbar se ven más grandes
+  en pantallas pequeñas.
 
 ### Decisiones
 
@@ -262,6 +403,14 @@ consulta al decidir dónde repostar.
 - Si el filtro es un grupo o «Todos», cada tarjeta muestra el combustible real
   que se ha usado (`getSelectedFuelName()`), para que el total no sea ambiguo.
 - Sin favoritas el modal explica cómo marcarlas y desactiva el contador.
+
+### Lo que se evitó a propósito
+
+No se reutiliza el panel de detalle para el comparador: es una comparación
+**entre** estaciones, no la ficha de una, y necesita su propio espacio con los
+controles de litros y número de favoritas. Tampoco se comparan todas las
+gasolineras de la provincia: el objetivo es decidir entre las que ya te
+interesan, y así el cálculo no depende de tener una provincia cargada.
 
 ### Verificación
 
@@ -281,13 +430,28 @@ consulta al decidir dónde repostar.
 | `docs/test/full_test.mjs` | **Nuevos tests 12.3 y 12.4**: cambiar el TTL a 24 h → se persiste en localStorage → tras F5 el input, `STATE.cacheTtl` y el `push_config` de IndexedDB siguen en 24 h. Al terminar el test se devuelve a 12 |
 | `README.md`, `docs/test/TEST_PLAN.md` | Contadores a **216 tests** (209 HTTP + 7 file://) |
 
-### Por qué pasaba
+### Por qué hacía falta
 
 El input `#cacheTtl` tenía `value="12"` en el HTML y **nadie** lo restauraba al
 arrancar. Su único `change` volcaba el valor en el `push_config` de IndexedDB,
 pero el arranque siguiente leía el DOM (12), lo escribía en `IndexedDB` y
 machacaba el valor guardado. Ahora el TTL va en `saveState()`/`loadState()` como
 `checkInterval` y `priceFallDays`.
+
+### Qué se hizo
+
+- `cacheTtl` pasa a `STATE.cacheTtl` y entra en `saveState()`/`loadState()`,
+  igual que `checkInterval` y `priceFallDays`, que sí se recordaban.
+- La restauración ocurre **antes** del sync inicial a IndexedDB; era ese orden
+  el que provocaba el machaque.
+- `getCacheTtl()` mantiene el input como fuente mientras exista, pero ya no
+  fuerza 12 si el elemento no está disponible: usa `STATE.cacheTtl`.
+
+### Lo que se evitó a propósito
+
+No se migró el valor antiguo de IndexedDB porque cada arranque lo había
+sobrescrito ya con 12: no quedaba nada que recuperar. Se prioriza que a partir
+de ahora el valor elegido sobreviva, con test de regresión incluido.
 
 ### Verificación
 
@@ -303,6 +467,37 @@ machacaba el valor guardado. Ahora el TTL va en `saveState()`/`loadState()` como
 | `docs/legal/marca.md` | **Nuevo**. Guía completa: búsqueda de anterioridades (Localizador OEPM, TMview, EUIPO eSearch), clases **9 y 42** con las listas de productos/servicios listas para pegar, tasas vigentes desde el 1-abr-2026 (**127,88 €** la 1.ª + **82,84 €** la 2.ª = **210,72 €** por vía electrónica), paso a paso en la sede, plazos (**2 meses** de oposición, **12/20 meses** de resolución), obligaciones (uso en 5 años, renovación a 10) y alternativa EUIPO (900 € las dos clases) |
 | `docs/legal/README.md` | La marca deja de ser un «pendiente» y enlaza a la guía, con el resumen (denominativa, clases 9 y 42, 210,72 €) |
 | `README.md` | `docs/legal/marca.md` en la tabla de documentación |
+
+### Por qué hacía falta
+
+La AGPL deja el código libre por diseño: cualquiera puede hacer un fork legal y
+publicarlo. Lo que **no** puede es llamarlo igual. Sin una marca registrada, un
+fork puede usar «Localiza tu Gasolinera» y confundir a los usuarios, y al vender
+el negocio no hay ningún activo de propiedad industrial que transmitir. El
+`NOTICE` ya avisa de que la licencia no concede derechos de marca, pero un aviso
+no sustituye a un registro.
+
+### Qué contiene la guía
+
+- **Búsqueda de anterioridades** obligatoria de facto: Localizador de la OEPM,
+  TMview y EUIPO eSearch, con las variantes que hay que buscar (`localiza`,
+  `localizatu`, `gasolinera`) y cómo interpretar cada resultado. La tasa no se
+  devuelve si la marca se deniega.
+- **Clases 9 y 42** con las listas redactadas y listas para pegar, más las
+  opcionales (35 si hay publicidad, 38 casi nunca).
+- **Tasas reales** desde el 1-abr-2026: 127,88 € + 82,84 € = **210,72 €** por
+  vía electrónica (247,93 € en papel), frente a los 900 € de la EUIPO.
+- **Trámite completo**: sede electrónica con Cl@ve/certificado, publicación en
+  el BOPI, 2 meses de oposición, 12 meses de resolución sin incidencias (20 con
+  oposiciones).
+- **Obligaciones posteriores**: uso real en 5 años o caducidad, renovación cada
+  10, vigilancia del BOPI y qué hacer si un fork usa el nombre.
+
+### Lo que se evitó a propósito
+
+No se documenta un «registro exprés» ni se dan por buenas las cifras de blogs:
+las tasas se contrastaron con el cuadro oficial de la OEPM en vigor desde el
+1 de abril de 2026, y las de la EUIPO con su tarifa en línea.
 
 ### Verificación
 
@@ -327,6 +522,51 @@ machacaba el valor guardado. Ahora el TTL va en `saveState()`/`loadState()` como
 | `index.html` + `css/styles.css` | **Enlace «Código fuente (AGPLv3)»** en Config → Actualización de la app: la app se usa por red, así que la cláusula 13 obliga a ofrecer el fuente a los usuarios |
 | `README.md` | Badges de licencia y CLA, tabla de documentación ampliada, sección **Contribuir** y sección **Licencia** reescrita (antes decía ISC) |
 
+### Por qué hacía falta
+
+El `package.json` declaraba `ISC`, pero no había fichero `LICENSE`, ni aviso de
+copyright, ni ninguna vía para que terceros aportaran código. Con un proyecto
+que se quiere poder **vender** en el futuro eso es un problema doble: sin
+licencia explícita nadie sabe qué puede hacer con el código, y sin CLA cualquier
+aportación externa quedaría atada a la licencia pública, de modo que una edición
+comercial futura tendría que excluirla o pedir permiso a cada contribuyente.
+
+### AGPLv3 y no MIT
+
+La app se sirve por red, así que la AGPL es la licencia que encaja: obliga a
+quien la modifique y la ofrezca como servicio a publicar su código, y a la vez
+**permite cobrar** por el software, el alojamiento o el soporte. Se fija como
+`AGPL-3.0-only` (no `or-later`) para no ceder el control sobre versiones futuras
+de la licencia.
+
+### El CLA, en una frase
+
+El contribuyente **conserva su copyright** y concede al titular una licencia
+**no exclusiva, perpetua, irrevocable y transferible** con derecho a
+**relicenciar** —incluida una licencia propietaria—. Es el modelo de doble
+licencia de MySQL, Qt o Grafana. Se descartó la cesión de copyright: en España
+la cesión en exclusiva tiene límites (art. 46 TRLPI) y espanta a los
+contribuyentes y a sus empresas, sin aportar nada extra para poder vender.
+
+### Lo que se añadió
+
+- `LICENSE` (texto literal de la AGPLv3), `NOTICE` y cabecera **SPDX** en los 26
+  ficheros fuente: el copyright queda claro fichero a fichero.
+- `docs/legal/CLA.md` con anexos individual y corporativo, y
+  `docs/legal/CLA-firmas.json` como registro de firmas.
+- `scripts/check-cla.mjs` + workflow `cla.yml`: el bot avisa en la PR si falta la
+  firma. Se ejecuta con `pull_request_target` **sin hacer checkout del código de
+  la PR**, así el token de escritura nunca ejecuta código de un fork.
+- `docs/legal/README.md` con los escenarios de venta (SaaS, venta del repo,
+  edición «Pro» cerrada) y el checklist previo a vender, incluida la cláusula 13
+  de la AGPL, que en una PWA exige ofrecer el código fuente a los usuarios.
+- Enlace **«Código fuente (AGPLv3)»** en Config → Actualización de la app, para
+  cumplir esa cláusula 13 sin depender de que el usuario busque el repositorio.
+
+### Pendiente recomendado
+
+- Registrar la marca en la OEPM: la licencia no concede derechos de marca.
+
 ### Verificación
 
 - `node check-syntax.mjs`: 20/20 ficheros OK
@@ -344,7 +584,32 @@ machacaba el valor guardado. Ahora el TTL va en `saveState()`/`loadState()` como
 | `index.html` | **Recarga automática al activarse un SW nuevo**: listener de `controllerchange` → `location.reload()` (una sola vez), para no quedarse con el CSS/JS viejos ya parseados en memoria |
 | `sw.js` | **`manifest.json` network-first**: el fetch intenta la red, guarda la última copia en caché y en caída usa la cacheada. Motivo: con el precaché de siempre, al reinstalar Android seguía leyendo el manifest viejo (orientation…) |
 
-### 🧪 Verificación
+### Por qué hacía falta
+
+En un móvil vertical las columnas Localidad y Calle se ocultaban a ≤480px para que la
+tabla cupiese, pero el usuario perdía justo los datos que distinguen una gasolinera de
+otra. Además la PWA instalada se quedaba con el manifest y los assets viejos: Android
+relee el manifest al reinstalar desde el precaché, así que forzar la orientación
+`portrait-primary` incluso después de cambiarla seguía rompiendo en apaisado.
+
+### La tabla se adapta, no se corta
+
+- Se eliminó el `display: none` de las columnas 4 y 5 en ≤480px: ahora `.table-wrap` deja
+  crecer la tabla (`width: max-content; min-width: 100%`) y el contenedor se desplaza con
+  scroll horizontal. En vertical se ven las 5 columnas.
+- `orientation: any` en el manifest: la PWA ya gira a apaisado como el resto.
+
+### La actualización llega sola
+
+- `sw.js` ya pedía el nuevo `sw.js` con `reg.update()`, pero al activarse el SW nuevo
+  (`skipWaiting` + `clients.claim()`) los CSS/JS viejos seguían parseados en memoria: el
+  usuario veía una mezcla. Ahora `index.html` escucha `controllerchange` y hace un solo
+  `location.reload()` cuando el SW nuevo toma el control.
+- El `manifest.json` se servía del precaché; Android lo relee al reinstalar y se quedaba
+  con la configuración vieja (orientation, iconos…). Ahora es **network-first** en el SW:
+  intenta la red, guarda la última copia y en caída usa la cacheada.
+
+### Verificación
 
 - `node check-syntax.mjs`: 19/19 ficheros OK
 - Suite completa: **208 tests** (201 HTTP + 7 file://)
@@ -365,7 +630,22 @@ precio de hoy.
 | `js/table.js` | `loadChartForFuel()` (panel de detalle) pasa la serie por `appendTodayPrice()` |
 | `js/map.js` | `loadPopupChartForFuel()` (gráfica del popup) igual |
 
-### 🧪 Verificación
+### Por qué hacía falta
+
+La API del Ministerio publica el histórico con un día de retraso, así que la serie del
+modal y del popup acababa ayer: el tooltip no llegaba al precio de hoy y la tendencia se
+veía cortada en el último dato publicado.
+
+### Solución
+
+- `appendTodayPrice()` en `js/history.js`: añade `{ date: hoy, price }` al final de la
+  serie usando el **precio en vivo** de la estación (`currentStationFuelPrice()`, con la
+  misma prioridad de combustibles que `getStationHistory()`, incluidos los grupos).
+- No duplica la fecha si el histórico ya llega a hoy, y no pinta nada si la estación no
+  tiene precio para ese combustible.
+- Se aplica a las dos gráficas (detalle y popup), que comparten el motor de `js/history.js`.
+
+### Verificación
 
 - Suite completa: **208 tests** (201 HTTP + 7 file://), sin nuevos: ambas gráficas ya
   comparten el motor de `js/history.js`, así que el punto de hoy entra solo.
@@ -374,7 +654,15 @@ precio de hoy.
 
 ## [2026-10-08] — Mapa: 10 vistas con respaldo de proveedor, nombres de A a Z y clave CARTO
 
-### 🗺️ Cada vista se defiende sola
+### Por qué hacía falta
+
+La vista Calle se quedaba **en gris** cuando el host de CARTO no devolvía tiles: no había
+ningún respaldo, así que un bloqueo o caída dejaba la vista inutilizable. Y con las URLs
+de CARTO **sin `?key=`** el problema era peor: su raster devuelve un tile de marca de
+agua con status **200** (ETag `wm-`) que no dispara `tileerror`, así que un respaldo por
+errores no habría llegado a actuar.
+
+### Cada vista se defiende sola
 
 La vista Calle se quedaba en gris cuando el host de CARTO no devolvía tiles. Ahora
 cada vista admite varios proveedores y, si el primero falla, salta al siguiente en
@@ -392,22 +680,26 @@ vez de dejar el mapa en gris.
 | `css/styles.css` | Combo de vistas más ancho |
 | `docs/test/full_test.mjs` | Tests de la sección Mapa: catálogo completo, `satellite` por defecto aunque no sea la primera opción, etiquetas A-Z, respaldo al fallar el proveedor principal, todas las vistas se aplican al elegirlas y la clave en las URLs de CARTO |
 
-### 🧪 Verificación
-
-- Suite completa: **208 tests** (201 HTTP + 7 file://), 7 nuevos en la sección Mapa.
-- `node docs/test/full_test.mjs`: 208 ✅ 0 ❌
-
-### 📜 Workflow de ejemplo de GitHub Actions
+### Workflow de ejemplo de GitHub Actions
 
 | Cambio | Detalle |
 |--------|---------|
 | `.github/workflows/demo-secret.yml` | **Nuevo**: workflow manual que lee el secreto `API_KEY` del repositorio con `env:` y muestra solo su longitud (el valor aparece enmascarado en el log). Ejemplo de cómo pasar secretos sin volcarlos en los logs |
 
+### Verificación
+
+- Suite completa: **208 tests** (201 HTTP + 7 file://), 7 nuevos en la sección Mapa.
+- `node docs/test/full_test.mjs`: 208 ✅ 0 ❌
+
 ---
 
 ## [2026-10-08] — Historial de conversación por proveedor en localStorage
 
-### 💬 El chat IA recuerda la conversación entre sesiones
+### Por qué hacía falta
+
+Los mensajes vivían **solo en el DOM**: al recargar (F5) cada pestaña volvía a su mensaje de bienvenida y la conversación entera se perdía. Y como las 8 pestañas comparten pantalla, tampoco había ninguna forma de limpiar el chat de un proveedor concreto sin esperar a que se fuera.
+
+### El chat IA recuerda la conversación entre sesiones
 
 Antes los mensajes vivían solo en el DOM: al recargar (F5) cada pestaña
 volvía a su mensaje de bienvenida y la conversación se perdía.
@@ -422,7 +714,15 @@ volvía a su mensaje de bienvenida y la conversación se perdía.
 | `css/styles.css` | `.ia-clear-btn` alineado a la derecha de la fila de configuración |
 | `js/storage.js` | Sin cambios: las claves nuevas aparecen solas en Config → Caché → `localStorage` (prefijo `gasolineras_`) con su ✕ |
 
-### 🧪 Verificación
+### Una clave de localStorage por pestaña
+
+- `AI_CHAT_HISTORY_PREFIX = 'gasolineras_ai_chat_'` → `gasolineras_ai_chat_llm7`, `gasolineras_ai_chat_general`, … Cada clave guarda `[{ role, content }]` con el **Markdown original** de `data-raw`, hasta `AI_CHAT_HISTORY_MAX = 100` mensajes. Una clave por proveedor = se puede borrar una sin tocar las demás, y las 8 aparecen solas en Config → Caché → `localStorage` con su ✕.
+- `persistAiChat(provider)` vuelca el DOM leyendo **solo** `.ia-msg.user` y `.ia-msg.assistant`: los errores, los avisos, el "Pensando..." y el `.empty` de bienvenida no se guardan, porque se recargarían solos al abrir la app.
+- Se llama donde el historial cambia de verdad: `handleAiSend()` tras el mensaje del usuario (así una pregunta sobrevive a un fallo o a un Cancelar) y tras la respuesta, `handleAiGeneralSend()`/`generalAsk()` con la clave `general`, y `editAiMessage()` (que borra ese mensaje y todos los posteriores).
+- `restoreAiChatHistory()` se llama en `initAiChat()` **antes** del chequeo `children.length === 0`: si no, se crearía el mensaje de bienvenida encima. Reconstruye con `addAiMessage()`, así que repite `data-raw`, el Markdown renderizado y el botón ✎, sin lógica de pintado duplicada.
+- Botón 🗑 (`.ia-clear-btn` + `data-iaclear="<proveedor>"`) en la fila `.ia-config` de **los 8 paneles**, enganchado una sola vez en `initAiChat()`; `clearAiChatHistory()` borra su clave, vacía el contenedor y repone el `.empty`.
+
+### Verificación
 
 - `node check-syntax.mjs`: 19/19 ficheros OK
 - Suite completa: **201 tests** (194 HTTP + 7 file://), 4 nuevos:
@@ -432,6 +732,8 @@ volvía a su mensaje de bienvenida y la conversación se perdía.
   - hay un botón 🗑 por pestaña y borra solo el historial de su proveedor
 - Limpieza ampliada en `testAiChat()`: se borran todas las claves `gasolineras_ai_chat_`
 - `node docs/test/full_test.mjs`: 201 ✅ 0 ❌
+
+---
 
 ## [2026-10-07] — Modelos en orden alfabético y último modelo recordado por proveedor
 
@@ -472,9 +774,14 @@ aunque se hubiera estado usando otro.
 - `node docs/test/full_test.mjs`: 180 ✅ 0 ❌
 
 ---
+
 ## [2026-10-04] — NVIDIA: la URL del proxy se valida antes de hacer fetch
 
-### 🐞 El proveedor NVIDIA fallaba siempre
+### Por qué hacía falta
+
+`AI_PROXY_NVIDIA_DEFAULT = 'https://petrol-nvidia-proxy.workers.dev'` **no puede existir**: Cloudflare publica cada Worker como `<worker>.<subdominio-de-la-cuenta>.workers.dev`, así que el valor de ejemplo solo tiene tres etiquetas y su host nunca resuelve. El chat de NVIDIA moría siempre con *"NetworkError when attempting to fetch resource"* y el mensaje de ayuda devolvía un placeholder literal (`https://petrol-nvidia-proxy..workers.dev`, el `<tu-subdominio>` vacío), que no sirve de nada si no tienes cuenta de Cloudflare — y sin cuenta no hay despliegue posible.
+
+### El proveedor NVIDIA fallaba siempre
 
 `AI_PROXY_NVIDIA_DEFAULT = 'https://petrol-nvidia-proxy.workers.dev'` **no puede
 existir**: Cloudflare publica cada Worker como `<worker>.<subdominio-de-la-cuenta>.workers.dev`,
@@ -496,7 +803,21 @@ que no permite descubrir nada.
 Motivo: sin una URL con subdominio no hay nada que consultar, así que es mejor decirlo
 antes de fetchear que dejar un error de red sin contexto.
 
-### 🧪 Verificación
+### aiProxyUrlIssue() — validar antes de hacer fetch
+
+- Motivos: `nourl`, `placeholder` (lo de `<…>` de la documentación), `invalid` (URL que ni el parser acepta; Chromium percent-codifica los espacios en vez de fallar, `mi%20proxy`, y eso tampoco resuelve) y `nosubdomain` (`*.workers.dev` con tres etiquetas).
+- Se comprueba **antes** de cualquier petición, así que no se gasta un fetch a un host imposible:
+  - `aiProviderUrl()` lanza con el motivo (fuera del `try` del `send()` de NVIDIA, para que `aiFetchError()` no le añada el sufijo `— proxy: …`)
+  - `aiProxyDiagnostics()` devuelve `kind: 'invalidurl'` + `issue` sin llegar a la red → el botón 🔎 Probar explica qué pegar
+  - `isAiProviderReady('nvidia')` devuelve `false`, así que el chat avisa en vez de enviar y `refreshAiModels()` responde `nokey` con **0 fetch**
+  - `updateAiStatus()` muestra `⚠️ URL sin el subdominio de tu cuenta — ve a Config → IA` en vez de `✅ Proxy por defecto`
+  - `autoRefreshAiModels()` rotula el desplegable con el motivo en vez de dejarlo mudo
+- `markAiProxyUrlInput()` pinta el campo de Config en rojo/verde según la URL, con el motivo en el `title`.
+- `AI_PROXY_NVIDIA_SHAPE = 'https://petrol-nvidia-proxy.mi-cuenta.workers.dev'` sustituye al placeholder en todos los mensajes: `mi-cuenta` se lee como ejemplo, no como algo que copiar.
+- El botón ↺ y el valor de ejemplo se mantienen; lo que cambia es que ya no se envían peticiones ni se muestran estados verdes falsos.
+- Config → IA explica que la URL por defecto es un ejemplo, que hace falta una cuenta de Cloudflare (gratuita) y que el resto de proveedores no dependen de nada de esto.
+
+### Verificación
 
 - Suite completa: **174 tests** (167 HTTP + 7 file://), 11 nuevos:
   - 2 de `aiProxyUrlIssue()`: motivo de la URL de ejemplo y distinción de `placeholder` / `nourl` / `invalid` / sin esquema
@@ -509,7 +830,11 @@ antes de fetchear que dejar un error de red sin contexto.
 
 ## [2026-10-04] — Motor gráfico unificado, histórico compartido con el SW y precaché generado
 
-### 🧩 Un solo motor de gráficas y un solo histórico
+### Por qué hacía falta
+
+El histórico de precios estaba implementado **tres veces**: en `api.js` para la página, en `sw.js` para el chequeo de push y con otro comparador de fechas dentro del chat de IA. Las dos gráficas (detalle y popup del mapa) tenían el mismo código de canvas duplicado, incluido el tooltip. Y el precaché del Service Worker estaba escrito a mano, así que se desincronizó por dos veces.
+
+### Un solo motor de gráficas y un solo histórico
 
 Había dos gráficas (panel de detalle y popup del mapa) con el mismo código de canvas
 duplicado, y **tres** copias de la descarga del histórico: una en `api.js` para la
@@ -530,7 +855,7 @@ se olvidaba del unary `+` en el año.
 Motivo: la duplication de fechas era una bomba de relojería — el `sort()` del SW
 ordenaba `dd-mm-aaaa` como texto y el unary `+` del año desaparecía.
 
-### 🔁 Logs de actividad con buffer circular
+### Logs de actividad con buffer circular
 
 | Cambio | Detalle |
 |--------|---------|
@@ -542,7 +867,7 @@ El ring guarda de más antiguo a más reciente, así que el render hace `.slice(
 y lo que se persiste en `localStorage` va en ese orden (igual que antes, que ya usaba
 `unshift` + reverse al pintar).
 
-### 🐞 Correcciones
+### Correcciones
 
 | Bug | Síntoma | Fix |
 |-----|---------|-----|
@@ -553,7 +878,7 @@ y lo que se persiste en `localStorage` va en ese orden (igual que antes, que ya 
 | Check de assets que no comprobaba nada nuevo | La validación de `importScripts` solo se ejecutaba si la lista había cambiado | Se comprueba siempre, y `--check` no escribe pero sí valida |
 | `updateDetail()` y `isLocalStorageAvailable()` | Código muerto | Eliminados (junto con `dbClear()`) |
 
-### 🧱 Precaché y versión generados por script
+### Precaché y versión generados por script
 
 | Cambio | Detalle |
 |--------|---------|
@@ -567,7 +892,40 @@ Motivo: el precaché estaba escrito a mano y se desincronizó dos veces (se cola
 ficheros ausentes y se cayó `icon-512.svg`). Con el test "Build > ASSETS de sw.js
 cubre…" ya no puede volver a pasar en silencio.
 
-### 🧪 Verificación
+### js/history.js — fuente única del histórico
+
+- Descarga, caché y serie por estación en un solo fichero, importado por el SW con `importScripts`, lo que **prohíbe** que el cliente y el SW vuelvan a divergir.
+- `sortHistoryDates()` sustituye a los dos comparadores que había: el del SW usaba `new Date(ya, …)` sin el unary `+`, así que ordenaba mal los años de dos cifras y el histórico de push comparaba precios de fechas desordenadas.
+- `historyRequest()` delega en `apiFetch()` cuando existe (la descarga queda en el log de la API) y cae a un `fetch` simple en el SW, que no tiene esa función.
+- Se borran ≈90 líneas del SW y ≈100 de `api.js`. `fetchProvinceHistory()` se queda en `api.js` porque solo sabe resolver el nombre de la provincia a su id.
+
+### js/chart-core.js — un solo motor de gráficas
+
+- Primitivas compartidas por `chart-engine.js` (detalle) y `map.js` (popup): `chartSetupCanvas()`, `chartScale()`, `chartAxes()`, `chartMinMax()`, `chartIndices()` y `drawTooltip()`.
+- `chartSetupCanvas()` además **cae a los atributos `width`/`height`** cuando el canvas todavía no tiene layout (pestaña oculta): antes la gráfica medía 0 y no se veía hasta cambiar de tab.
+- `chartIndices()` decide qué fechas llevan etiqueta, así las etiquetas no se solapan ni en 60 días ni en el popup de 7.
+- El tooltip era una copia literal de 40 líneas en `map.js`: ahora es `drawTooltip()`.
+
+### createRingLog() — los dos logs con la misma estructura
+
+- Un buffer circular con `push()`/`all()`/`clear()`/`load()` sustituye a los arrays con `unshift` + recorte manual de `API_LOG[]` y `PUSH_LOG[]`.
+- `all()` devuelve copia, que es lo que evita que el render o la persistencia muten el log por accidente.
+- `load()` recorta a `max` al restaurar, que es justo lo que pasa con los 45 registros sembrados en el test.
+
+### Precaché autogenerado
+
+- `scripts/sync-sw-assets.mjs` reconstruye `ASSETS` desde `index.html` + `manifest.json` y **falla con error** si algún `importScripts` del SW no queda precacheado (pasó con `js/ai-chat.js`: el SW arrancaba sin sus funciones).
+- `npm run bump` regenera la lista y sube `APP_VERSION` en el mismo paso, así que añadir un script no obliga a recordar dos cosas.
+- `npm run check-assets` verifica sin escribir, y un test de la suite falla si la lista queda desfasada.
+- El sync ahora lee también `manifest.json`, que es donde se declara `icons/icon-512.svg`: `index.html` no lo referencia y el icono se había caído del precaché.
+
+### Bugs que salieron por el camino
+
+- **"Limpiar caché" no borraba nada**: `dbGetAllKeys()`/`dbDelete()` se llamaban sin el nombre del store, IndexedDB lanzaba `NotFoundError` y el `catch` lo comía. Ahora el nombre del store es obligatorio en la firma documentada y hay un test que siembra claves y comprueba que desaparecen.
+- **El log de push estaba muerto**: al migrarlo al ring quedó una línea que tocaba el array viejo → `ReferenceError` en cada evento.
+- **Los logs no volvían tras F5**: la restauración buscaba `window.API_LOG_RING`, pero las `const` de nivel superior de un script clásico no cuelgan de `window`.
+
+### Verificación
 
 - Suite completa: **163 tests** (156 HTTP + 7 file://), 10 nuevos:
   - 7 de ring logs: `createRingLog()` conserva las últimas N y `all()` devuelve copia, `load()` recorta y `clear()` vacía, `logPushEvent()` registra + persiste + pinta, orden inverso en la UI, y la restauración desde `localStorage` (30 entradas, la más reciente arriba)
@@ -579,7 +937,11 @@ cubre…" ya no puede volver a pasar en silencio.
 
 ## [2026-09-27] — La app dice si la URL del proxy de NVIDIA es la buena
 
-### 🔎 Comprobación del proxy desde Config → IA
+### Por qué hacía falta
+
+La URL por defecto (`https://petrol-nvidia-proxy.workers.dev`) casi nunca es la buena: Cloudflare da a cada cuenta su propio subdominio de `workers.dev`, así que lo que imprime `wrangler deploy` es `https://petrol-nvidia-proxy.<tu-subdominio>.workers.dev`. Con la URL equivocada el chat moría con un seco "Failed to fetch" y el catálogo no cargaba, sin decir qué mirar.
+
+### Comprobación del proxy desde Config → IA
 
 | Cambio | Detalle |
 |--------|---------|
@@ -591,7 +953,24 @@ cubre…" ya no puede volver a pasar en silencio.
 
 Motivo: Cloudflare asigna a cada cuenta un subdominio propio de `workers.dev`, así que `https://petrol-nvidia-proxy.workers.dev` (el valor por defecto) casi nunca es el host real y respondía "Servidor no encontrado" sin explicar nada.
 
-### 🧪 Verificación
+### Botón "Probar" en Config → IA
+
+- `aiProxyDiagnostics(provider, urlOverride)`: un `GET /v1/models` que **no gasta tokens** y devuelve una explicación por cada resultado posible:
+  - `dns` — no se pudo ni conectar: ese host no existe, con la forma de URL que hay que pegar
+  - `notfound` — el host responde pero no hay Worker detrás (subdominio equivocado)
+  - `nokey` — el Worker existe pero sin `NVIDIA_API_KEY`
+  - `badauth` — NVIDIA rechazó la clave (401/403), típico tras rotarla sin volver a publicarla
+  - `quota` — 429: el proxy está bien, es cuota
+  - `ok` — "el proxy responde con N modelos"
+- Botón `iaProxyTestBtn` + estado `iaProxyTestStatus`. Si responde bien, guarda la URL, actualiza el estado del panel e invalida el catálogo de modelos.
+
+### Errores descriptivos en los dos caminos
+
+- `aiFetchError()` en el `send()` de NVIDIA: si el host no responde, el mensaje pasa de "Failed to fetch" a "No se pudo conectar con el proxy de NVIDIA en <url> … la URL que imprime wrangler deploy tiene esta forma: …".
+- `fetchAiModels()` con `viaProxy` diagnostica antes de propagar, así que el fallo del catálogo también explica la causa.
+- El botón ↺ Usar la predefinida y el valor por defecto se mantienen: solo se añadieron la comprobación y los mensajes.
+
+### Verificación
 
 - Suite completa: **152 tests** (0 fallos), 5 nuevos sobre el diagnóstico (host inexistente, 404 sin Worker, Worker sin clave, 401/403, 429, OK con nº de modelos) y el error descriptivo en el chat y en el catálogo.
 
@@ -599,7 +978,7 @@ Motivo: Cloudflare asigna a cada cuenta un subdominio propio de `workers.dev`, a
 
 ## [2026-09-27] — Histórico de la IA con los rangos del modal + URL NVIDIA por defecto
 
-### 📈 El histórico del chat ya usa los mismos datos y rangos que el modal
+### El histórico del chat ya usa los mismos datos y rangos que el modal
 
 | Cambio | Detalle |
 |--------|---------|
@@ -614,7 +993,7 @@ Motivo: Cloudflare asigna a cada cuenta un subdominio propio de `workers.dev`, a
 | `js/ai-chat.js` | Corrección de las flechas: `📉` para la mayor bajada y `📈` para la mayor subida del periodo (estaban invertidas) |
 | `sw.js` | `APP_VERSION` 16 → 17 |
 
-### 🔗 NVIDIA con URL predefinida (sigue siendo editable)
+### NVIDIA con URL predefinida (sigue siendo editable)
 
 | Cambio | Detalle |
 |--------|---------|
@@ -623,7 +1002,27 @@ Motivo: Cloudflare asigna a cada cuenta un subdominio propio de `workers.dev`, a
 | `js/ai-chat.js` | Estado del proveedor: "✅ Proxy por defecto (cámbialo en Config → IA)" o "✅ Proxy configurado" |
 | `js/ai-chat.js` | Cambiar o restablecer la URL invalida el catálogo de modelos cacheado y refresca los desplegables |
 
-### 🧪 Verificación
+### Rango de días dinámico (7 a 180)
+
+- `HISTORY_DAYS_OPTIONS = [7, 14, 21, 30, 60, 90, 180]` en `js/state.js`: la lista oficial de la app, la misma que los combos del modal de detalle y del popup del mapa.
+- `resolveAiHistoryDays()` respeta el rango que pidas en la pregunta (`60 días`, `21 jornadas`, `6 semanas` ×7, `3 meses` ×30, `1 año`/`semestre` → 180), lo acota al rango de la app y, si no dices nada, usa el que tengas seleccionado en el modal (`STATE.historyDays`).
+- `wantsStationHistory()` ahora también dispara con un rango explícito, así que "¿cuál era el precio hace 3 meses?" ya no se queda sin datos.
+- Antes el chat pedía siempre 14 días como mínimo; con 60 días descargas 60 fechas y al preguntar por 7 días **no vuelve a descargar**: recorta la caché en memoria.
+
+### Los mismos datos que la gráfica del modal
+
+- `getAiHistoryData()` reutiliza `window._historyCache` (lo que cargan el modal de detalle y el popup del mapa) si cubre el rango, y guarda `window._aiHistoryCache` para ampliarlo sin repetir peticiones.
+- `stationSeries()` llama a `getStationHistory()`, la misma función que dibuja la gráfica, con lo que hereda los grupos de combustibles; `aiHistoryFuelName()` usa el combustible del modal si está abierto y si no el filtro de la app.
+- `sortHistoryDates()` en `js/api.js`: las fechas del Ministerio son `dd-mm-aaaa` y un `sort()` normal las desordena ("29-08" > "01-09"), lo que alteraba mínimos y máximos. El comparador correcto se comparte con `getStationHistory()`.
+- El bloque del periodo indica el rango usado y si lo pediste tú o viene del combo del modal, y cada estación incluye el precio actual con tu descuento por marca.
+- Corregidas las flechas del periodo: `📉` para la mayor bajada y `📈` para la mayor subida (estaban al revés).
+
+### NVIDIA con URL predefinida
+
+- `AI_PROXY_NVIDIA_DEFAULT = 'https://petrol-nvidia-proxy.workers.dev'`: si no has configurado nada, el proveedor funciona sin tocar Config; el botón **↺ Usar la predefinida** (`iaProxyResetBtn`) la restablece y vuelve a invalidar el catálogo.
+- El estado del proveedor distingue "Proxy por defecto (cámbialo en Config → IA)" de "Proxy configurado". Recuerda: si `wrangler deploy` devuelve una URL con subdominio, hay que copiarla al campo `iaProxyNvidia`.
+
+### Verificación
 
 - Suite completa: **147 tests** (0 fallos), 8 nuevos sobre rango dinámico, reutilización de caché, combustible del modal y orden de fechas.
 - El rango se recorta sobre la caché amplia: 60 días descargados y una segunda pregunta de 7 días con **0 peticiones** adicionales.
@@ -632,7 +1031,7 @@ Motivo: Cloudflare asigna a cada cuenta un subdominio propio de `workers.dev`, a
 
 ## [2026-09-27] — NVIDIA NIM vía Cloudflare Worker + histórico de gasolineras en el chat IA
 
-### 🆕 Proveedor NVIDIA NIM (proxy propio)
+### Proveedor NVIDIA NIM (proxy propio)
 
 | Cambio | Detalle |
 |--------|---------|
@@ -645,7 +1044,7 @@ Motivo: Cloudflare asigna a cada cuenta un subdominio propio de `workers.dev`, a
 | `index.html` | Pestaña y panel NVIDIA (`iaModelNvidia`, `iaInputNvidia`, `iaSendNvidia`, `iaMessagesNvidia`, `iaStatusNvidia`, `iaRefreshModelsNvidia`, `iaModelsStatusNvidia`) y campo `iaProxyNvidia` en Config → IA |
 | `sw.js` | `APP_VERSION` 15 → 16 |
 
-### 📈 El modelo ya puede consultar el histórico de las gasolineras
+### El modelo ya puede consultar el histórico de las gasolineras
 
 | Cambio | Detalle |
 |--------|---------|
@@ -655,7 +1054,16 @@ Motivo: Cloudflare asigna a cada cuenta un subdominio propio de `workers.dev`, a
 | `js/ai-chat.js` | Nuevas "mayores subidas y bajadas" del periodo (`📈`/`📉`) sobre una muestra de las 60 más baratas |
 | `js/ai-chat.js` | `AI_CONTEXT_INSTRUCTION` y el Top 30 incluyen el `IDEESS` y las reglas de formato (fecha `dd-mm-aaaa`, 3 decimales) para que la IA cite la estación y la fecha |
 
-### 🧪 Verificación
+### NVIDIA con proxy propio
+
+- `workers/nvidia-proxy.js` (nuevo): solo reenvía `POST /v1/chat/completions` y `GET /v1/models`, responde al preflight con 204 y propaga los errores de NVIDIA (401/404/429) para que la app distinga cuota de modelo retirado. La clave viaja como secreto `NVIDIA_API_KEY`; el navegador no la ve.
+- `workers/wrangler.toml` (nuevo): nombre del Worker y `ALLOWED_ORIGIN` opcional (sin él responde `*`, necesario si la app se abre desde `file://`, `localhost` o cualquier hosting).
+- `AI_PROVIDERS.nvidia`: `viaProxy: true` con rutas **relativas** (`/v1/chat/completions`, `/v1/models`) resueltas por `aiProviderUrl()` contra la URL guardada en `gasolineras_ai_nvidia_proxy`.
+- `isAiProviderReady('nvidia')` depende de la URL, no de una clave: sin proxy el chat avisa y `refreshAiModels()` no llama a nada.
+- Config → IA: campo `iaProxyNvidia`; al cambiarlo se normaliza (`https://` añadido, barra final quitada) y se invalida el catálogo cacheado.
+- 7 modelos de chat verificados: Nemotron 3 Ultra 550B (default), Nemotron 3 Super, Nemotron 3.5 Lightning, `moonshotai/kimi-k3`, `z-ai/glm-5.3`, `z-ai/glm-5.3-flash`, `openai/gpt-oss-20b`. `max_tokens: 2048` porque varios son *reasoning*.
+
+### Verificación
 
 - Suite completa: **139 tests** (0 fallos).
 - Clave NVIDIA validada contra la API real: 82 modelos en el catálogo; el Worker se probó localmente (preflight 204, `/v1/models` 200, chat 200 y 404 propagado).
@@ -665,7 +1073,7 @@ Motivo: Cloudflare asigna a cada cuenta un subdominio propio de `workers.dev`, a
 
 ## [2026-09-27] — Chat IA: LLM7.io (sin clave) + catálogo de modelos automático
 
-### 🆕 Proveedor LLM7.io
+### Proveedor LLM7.io
 
 | Cambio | Detalle |
 |--------|---------|
@@ -675,7 +1083,7 @@ Motivo: Cloudflare asigna a cada cuenta un subdominio propio de `workers.dev`, a
 | `index.html` | Pestaña y panel `.ia-provider-panel[data-iapanel="llm7"]`, con `#iaKeyLlm7` opcional |
 | — | `fetchAiModels()` hace `await parse.call(config, data)`: sin el `await` fallaba con `.filter is not a function` en todo proveedor con `parseModels` propio, y sin `.call` se perdía `this.unavailable` |
 
-### 🔄 Catálogo de modelos automático
+### Catálogo de modelos automático
 
 | Cambio | Detalle |
 |--------|---------|
@@ -685,12 +1093,90 @@ Motivo: Cloudflare asigna a cada cuenta un subdominio propio de `workers.dev`, a
 | `js/main.js` | `initAiModelRefreshButtons()` + `autoRefreshAiModels()` al cargar y al abrir la pestaña de un proveedor |
 | `css/styles.css` | Estilos de `.ia-msg.info`, `.ia-msg.warn`, `.ia-warn-btn`, `.ia-refresh-btn`, `.ia-models-count` |
 
-### 🐞 Correcciones
+### Correcciones
 
 - `AI_NON_CHAT_RE`: se quitó `nemo-` del filtro, que colgaba también de `mistral-Nemo-Instruct-2407` (un modelo de chat válido de LLM7). Los NeMo de NVIDIA siguen fuera por `embed`/`parse`.
 - `AI_MODEL_ERROR_RE` reconoce el mensaje real de LLM7 (`Model 'x' is currently unavailable.`), que antes caía en error genérico en vez de ofrecer el botón de refresco.
 
-### 🧪 Verificación
+### Criterio: CORS medido en navegador real, no con curl
+
+La app es una PWA estática sin backend, así que un proveedor solo sirve si el
+navegador acepta su preflight. Se comprobó con Chromium (preflight `OPTIONS` +
+petición real con `Origin`) y **el Service Worker se descartó como causa**:
+registrando y desregistrando el SW el resultado fue idéntico.
+
+### Descartados por CORS en llamada directa (el navegador rechaza el preflight)
+
+| Proveedor | Endpoint | Preflight |
+|-----------|----------|-----------|
+| NVIDIA NIM | `integrate.api.nvidia.com/v1` | sin `access-control-allow-origin` → **resuelto con Worker** (ver más abajo) |
+| Cerebras | `api.cerebras.ai/v1` | sin CORS |
+| Chutes | `llm.chutes.ai/v1` | sin CORS |
+| Z.ai (Zhipu) | `api.z.ai/api/paas/v4` | sin CORS |
+| SambaNova | `api.sambanova.ai/v1` | `allow-origin: null` |
+| Cloudflare Workers AI | `api.cloudflare.com/client/v4/.../ai/run` | sin CORS |
+| Pollinations | `text.pollinations.ai/openai` | responde, pero Turnstile en el navegador |
+
+### NVIDIA NIM: viable con proxy propio
+
+Su gateway solo devuelve `Access-Control-Allow-Origin` para el origen
+`https://build.nvidia.com`, así que la llamada directa desde la app es
+imposible (comprobado con `OPTIONS` y en Chromium real). Como la app no tiene
+backend, la solución es un Cloudflare Worker (`workers/nvidia-proxy.js`):
+
+| Pieza | Dónde | Contenido |
+|-------|-------|-----------|
+| Worker | `workers/nvidia-proxy.js` | reenvía solo `/v1/chat/completions` y `/v1/models` con el secreto `NVIDIA_API_KEY`; el navegador nunca ve la clave |
+| Config | `wrangler.toml` | nombre del Worker; `ALLOWED_ORIGIN` opcional para limitar qué orígenes lo usan |
+| App | `AI_PROVIDERS.nvidia` | `viaProxy: true` + rutas relativas; la URL se guarda en `gasolineras_ai_nvidia_proxy` y se pide en Config → IA |
+
+Despliegue: `wrangler secret put NVIDIA_API_KEY` y `wrangler deploy`. La clave
+nunca se escribe en el repo. Catálogo verificado (82 modelos), 7 de chat
+verificados: Nemotron 3 Ultra/Super/3.5 Lightning, `moonshotai/kimi-k3`,
+`z-ai/glm-5.3`, `z-ai/glm-5.3-flash`, `openai/gpt-oss-20b`.
+
+### Viable sin backend
+
+| Proveedor | Endpoint | Clave | Notas |
+|-----------|----------|-------|-------|
+| **LLM7.io** (integrado) | `api.llm7.io/v1` | **opcional** | 64 modelos, sin signup |
+| HuggingFace | `router.huggingface.co/v1` (`hf_`) | sí | $0.10/mes de crédito, 100k+ modelos OSS |
+| SiliconFlow | `api.siliconflow.cn/v1` (`sk-`) | sí (requiere SMS) | Qwen / DeepSeek / GLM a $0 |
+
+### LLM7.io: quirks descubiertos contra la API real
+
+1. **La clave es opcional.** Sin ella se manda el literal `Bearer unused` y se
+   accede en modo anónimo (500k tokens/24 h, 1 req/s, 10/min, 60/h). Con un
+   token gratuito de `dash.llm7.io` el límite sube a 1M/día. Por eso es el
+   único proveedor sin prefijo obligatorio en `AI_KEY_PREFIXES`.
+2. **`GET /v1/models` solo admite `If-None-Match` y `Content-Type` en el
+   preflight.** Si se manda `Authorization` el navegador responde `ERR_FAILED`.
+   El catálogo es público, así que se pide sin cabecera (`listModelsNoAuth`) y la
+   clave se reserva para el chat, cuyo `POST` sí admite `authorization`.
+3. **Solo los modelos `tier: "turbo"`** son accesibles sin pagar: los `pro`
+   (claude, gpt-5.5, kimi-k3...) devuelven 403. `/models` marca el tier, así que
+   `parseModels()` filtra por él y el desplegable no se llena de 59 modelos
+   rotos.
+4. **`DeepSeek-V4-Flash-0731` figura como `turbo` pero devuelve 401** aunque la
+   clave sea válida, así que está en la lista de ids excluidos.
+5. **`GLM-5.3-Flash` y `minimax-m2.7` son *reasoning*:** con pocos tokens
+   devuelven contenido vacío. Se piden `max_tokens: 1024` y, si aun así llega
+   `reasoning_content` sin contenido, se avisa en vez de dejar el chat en blanco.
+
+### Auto-refresh del catálogo
+
+Los modelos gratuitos rotan con mucha frecuencia, así que el catálogo se
+descarga en vez de depender solo de la lista fija:
+- Caché en `localStorage` (`gasolineras_ai_models`) con TTL de 24 h. Con caché
+  válida no se vuelve a pedir, y el botón 🔄 fuerza la descarga.
+- El desplegable une catálogo remoto + lista fija, sin duplicar, y **conserva la
+  selección**. Si el modelo elegido desaparece, se marca con "⚠️ no disponible"
+  sin cambiar lo seleccionado.
+- Si `/models` falla (500 o red caída) se avisa **sin romper el desplegable**:
+  los errores de red, 401 y 429 no se confunden con "el modelo ya no existe"
+  (ver `AI_MODEL_ERROR_RE`), porque un 429 no debe borrar la selección.
+
+### Verificación
 
 - Suite completa: **114 tests** (0 fallos), nueva sección 15 de Chat IA.
 - E2E real contra `api.llm7.io` sin clave: catálogo de 4 modelos, caché reutilizada sin peticiones y respuesta correcta con datos de la provincia.
@@ -699,7 +1185,7 @@ Motivo: Cloudflare asigna a cada cuenta un subdominio propio de `workers.dev`, a
 
 ## [2026-09-26] — Chat IA: claves cifradas por proveedor + modelos resucitados
 
-### 🔑 Claves de API
+### Claves de API
 
 | Cambio | Detalle |
 |--------|---------|
@@ -713,7 +1199,7 @@ Motivo: Cloudflare asigna a cada cuenta un subdominio propio de `workers.dev`, a
 
 Motivo: la validación anterior era una lista global de prefijos (`['AIza','AQ.','gsk_','cMHt','sk-or-']`), así que una clave del proveedor equivocado pasaba el check como "contraseña correcta" y solo fallaba al enviar la petición, sin avisar.
 
-### 🤖 Modelos por proveedor (verificados contra las APIs)
+### Modelos por proveedor (verificados contra las APIs)
 
 | Proveedor | Antes | Ahora |
 |-----------|-------|-------|
@@ -725,13 +1211,48 @@ Motivo: la validación anterior era una lista global de prefijos (`['AIza','AQ.'
 - `defaultModel` sincronizado con el primer `<option>` de cada `#iaModel<Provider>` en `index.html`
 - `openai/gpt-oss-*` son modelos *reasoning*: pueden devolver `content` vacío al gastar el `max_tokens` en `reasoning`, por eso no son el default de Groq
 
-### 📚 Documentación
+### Documentación
+
 | Archivo | Cambio |
 |---------|--------|
 | `AGENTS.md` | Sección "Validación de formato por proveedor" + modelos verificados + avisos de caducidad |
-| `docs/mejoras-petrol.md` | Entrada de esta corrección |
+| `docs/CHANGELOG.md` | Entrada de esta corrección |
 
-### 🧪 Tests
+### Diagnóstico: por qué fallaban los chats
+
+Las cuatro claves fallaban, pero por **motivos distintos**. El cifrado (XOR + base64) nunca estuvo roto: la contraseña es correcta y 3 de 4 blobs descifraban bien. Los fallos eran de las **claves** y de los **modelos** configurados:
+
+| Proveedor | Clave | Resultado real |
+|-----------|-------|----------------|
+| Groq | `gsk_…` (antigua) | `401 invalid_api_key` — revocada |
+| Google | prefijo `AQ.` | `401 UNAUTHENTICATED` — era un token OAuth, no una API key `AIza…` |
+| Mistral | prefijo `cMHt` | Válida, pero `429 Rate limit exceeded` intermitente |
+| OpenRouter | prefijo `sk-or-v1-` | Correcta |
+
+### Validación de formato por proveedor
+
+- El check anterior usaba una lista **global** de prefijos (`['AIza','AQ.','gsk_','cMHt','sk-or-']`). La clave OAuth de Google empezaba por `AQ.`, así que pasaba como "contraseña correcta" y se guardaba: el error solo aparecía al enviar.
+- Ahora `AI_KEY_PREFIXES` + `isAiKeyFormatValid()` validan **por proveedor**, `tryDecryptDefaultKeys()` devuelve `{ keys, invalid }` y `null` únicamente si ningún descifrado es válido (contraseña incorrecta).
+- Las claves con formato incorrecto no se persisten, y el panel del proveedor avisa: `❌ Formato de clave incorrecto para google (debe empezar por AIza)`.
+- `saveAiApiKeys()` ya no guarda claves vacías (dejaban la UI diciendo "claves cargadas" sin ninguna).
+
+### Modelos: 11 de 15 estaban muertos
+
+Verificados uno a uno contra las APIs (`/models` + llamada de chat real):
+
+- **Google**: los 4 fallaban. `gemini-2.5-flash` → *"no longer available to new users"*; `gemini-2.0-flash`, `gemini-1.5-flash`, `gemini-1.5-pro` → 404. Ahora `gemini-3.8-flash` (default), `3.5-flash`, `3.5-flash-lite`, `3.7-flash`.
+- **OpenRouter**: `poolside/laguna-m.1` no existe y `nemotron-3-ultra-550b-a55b` (sin sufijo) **ya cobra** (0.0000006/0.0000024). Ahora solo variantes `:free`.
+- **Groq**: los 5 modelos de la lista no existen en la cuenta → 404. Ahora `qwen/qwen3.8-27b` (default) + `gpt-oss`.
+- **Mistral**: `mistral-large-latest` → *"not available in your subscription tier"*. Default movido a `open-mistral-nemo`.
+- `defaultModel` sincronizado con el primer `<option>` de cada desplegable en `index.html`.
+- `openai/gpt-oss-*` son reasoning: devuelven `content` vacío al gastar el `max_tokens` en `reasoning`, por eso no van como default.
+
+### Nota de entorno
+
+`node_modules` estaba vacío (Playwright no resoluble) y el suite fallaba con `exit -1`. Resuelto con `npm install`. Si vuelve a aparecer un crash raro del suite, comprobar el puerto 8080 y que `npm install` esté al día.
+
+### Verificación
+
 - 66 tests (59 HTTP + 7 file://) en verde
 
 ---
@@ -786,6 +1307,25 @@ Motivo: la validación anterior era una lista global de prefijos (`['AIza','AQ.'
 | `docs/test/validate.mjs` | Ídem |
 | `AGENTS.md` | Nueva sección "Search toggle (🔍)", actualizado orden toolbar, test count 63, reset filtros |
 
+### Filtro de búsqueda con lupa (🔍)
+
+- El input de texto (`#search`) ya no se muestra siempre en el toolbar
+- Se añadió un botón 🔍 en el grupo de filtro Mapa, con un separador vertical (`<span class="filter-sep">`) entre el selector de tipo de mapa y la lupa
+- Al hacer clic en 🔍 se muestra/oculta la fila de búsqueda, con auto-foco en el input
+- La fila empieza oculta (clase `.hide`)
+- Al resetear filtros (✕) también se oculta la búsqueda
+
+### Responsive — mejor aprovechamiento del espacio
+
+- **≤1024px**: El grupo de leyenda de precios ya no fuerza una fila completa (`flex: 1 0 100%` → `flex: 0 1 auto`), ahora se acopla al lado de otros grupos. Min-width de filtros reducido de 100px a 80px.
+- **≤768px**: Min-width a 55px, padding/gaps mínimos, leyenda de precios más pequeña (`0.6rem`), separador vertical oculto.
+- **≤480px**: Min-width a 40px, selects/inputs más angostos (`max-width: 65px`), se oculta el rango medio de la leyenda (solo可见 verde y rojo).
+
+### Verificación
+
+- 63 tests (56 HTTP + 7 file://), todos pasando.
+- Tests de búsqueda actualizados: ahora hacen clic en 🔍 antes de verificar visibilidad del input.
+
 ---
 
 ## [2026-07-19] — Push: notificación detallada, ventana de 14 días y chequeo al arrancar
@@ -826,7 +1366,7 @@ Motivo: la validación anterior era una lista global de prefijos (`['AIza','AQ.'
 
 ## [2026-07-18] — Logs API/Push con tabs y registro detallado
 
-### ✅ Registro de actividad (tabs API/Push)
+### Registro de actividad (tabs API/Push)
 
 | Cambio | Detalle |
 |--------|---------|
@@ -835,7 +1375,13 @@ Motivo: la validación anterior era una lista global de prefijos (`['AIza','AQ.'
 | `js/storage.js` | Nueva función `initLogTabs()` para manejar cambio entre tabs |
 | `js/helpers.js` | Nueva función `formatLogTime()` — formato `dd/mm/yy hh:mm:ss` |
 
-### ✅ Push Log — registro detallado de eventos
+- Nueva tarjeta "Registro de actividad" en Config con tabs `.config-log-tab` (API/Push).
+- `initLogTabs()` en `storage.js` maneja el cambio entre tabs.
+- **API**: `API_LOG[]` en `api.js`, render en `#apiLogEntries`, máximo 30 entradas, botón de borrado.
+- **Push**: `PUSH_LOG[]` en `push-notifications.js`, render en `#pushLogEntries`, máximo 30 entradas, botón de borrado.
+- Timestamps con `formatLogTime()` (`dd/mm/yy hh:mm:ss`).
+
+### Push Log — registro detallado de eventos
 
 | Cambio | Detalle |
 |--------|---------|
@@ -849,7 +1395,13 @@ Motivo: la validación anterior era una lista global de prefijos (`['AIza','AQ.'
 | `sw.js` | `periodicsync`, `trigger-price-check`, `push`, `notificationclick` con motivo y detalles |
 | `js/api.js` | Timestamps cambiados a `formatLogTime()` |
 
-### ✅ Tests
+### Push Log — registro detallado
+
+- `logPushEvent()` / `renderPushLog()` / `clearPushLog()` en `push-notifications.js`.
+- Instrumentadas todas las funciones push con logs.
+- SW envía eventos al cliente via `postMessage({type:'push-log',...})` + `sendPushLog()` en `sw.js`.
+
+### Verificación
 
 | Archivo | Cambio |
 |---------|--------|
@@ -857,9 +1409,9 @@ Motivo: la validación anterior era una lista global de prefijos (`['AIza','AQ.'
 
 ---
 
-## [2026-07-17] - Push SW-Based + Tests + Cleanup
+## [2026-07-17] — Push SW-Based + Tests + Cleanup
 
-### ✅ Cambios en Push Notifications (v2)
+### Cambios en Push Notifications (v2)
 
 **Arquitectura**: Toda la lógica de chequeo ahora corre en el Service Worker, no en el cliente.
 
@@ -886,23 +1438,7 @@ Motivo: la validación anterior era una lista global de prefijos (`['AIza','AQ.'
 | `js/storage.js` | Versión DB actualizada a v2 (nuevos stores) |
 | `index.html` | Añadido `js/db.js` en orden de carga |
 
-### 🗑️ Archivos eliminados
-
-| Archivo | Motivo |
-|---------|--------|
-| `plan-push.md` | Plan de implementación obsoleto |
-| `.env` / `.env.example` | VAPID private key sin uso (no hay backend) |
-| `docs/test/debug_test.mjs` | Debug temporal, duplicado de full_test.mjs |
-| `docs/test/debug2.mjs` | Ídem |
-
-### ✅ Tests
-
-| Archivo | Cambio |
-|---------|--------|
-| `docs/test/TEST_PLAN.md` | Nueva sección 14 (10 tests push) |
-| `docs/test/full_test.mjs` | Tests 14.1–14.10 implementados |
-
-### 📚 Documentación
+### Documentación
 
 | Archivo | Cambio |
 |---------|--------|
@@ -910,11 +1446,35 @@ Motivo: la validación anterior era una lista global de prefijos (`['AIza','AQ.'
 | `docs/PUSH_NOTIFICATIONS_QUICK_START.md` | Actualizada con nuevo flujo |
 | `AGENTS.md` | Sección Push actualizada |
 
+### Arquitectura
+
+- Toda la lógica de chequeo de precios corre en el Service Worker.
+- `checkPrices()` en `sw.js` con fetch directo a API + comparación + notificación.
+- `db.js` compartido entre cliente y SW (IndexedDB stores: cache, favorites, config).
+- `comparePrices()` como función pura en `helpers.js`.
+
+### Suscripción
+
+- Botón 🔔 en toolbar → `subscribeUserToPush()`.
+- Periodic Background Sync (Android) con `setInterval` fallback (escritorio).
+- Config push sincronizada a IndexedDB store `config` para acceso del SW.
+
+### Notificaciones
+
+- Click en notificación → URL matching corregido → abre app + detalle estación.
+
+### Verificación
+
+| Archivo | Cambio |
+|---------|--------|
+| `docs/test/TEST_PLAN.md` | Nueva sección 14 (10 tests push) |
+| `docs/test/full_test.mjs` | Tests 14.1–14.10 implementados |
+
 ---
 
-## [2026-07-11] - Code Review Fixes
+## [2026-07-11] — Code Review Fixes
 
-### 🐛 Bugs Corregidos
+### Bugs Corregidos
 
 #### `checkFavoritePrices()` — `self.registration.showNotification()` en página
 - **Síntoma**: TypeError al mostrar notificación porque `self.registration` solo existe en Service Worker
@@ -932,7 +1492,15 @@ Motivo: la validación anterior era una lista global de prefijos (`['AIza','AQ.'
 - **Síntoma**: TypeError si el SW no ha activado aún
 - **Solución**: Añadido null check antes de acceder a `pushManager`
 
-## [2026-07-11] - Push Notifications & Bug Fixes
+### Push Notifications (v1 inicial)
+
+- Web Push API con Periodic Background Sync.
+- Config: intervalo 1-24h, umbral caída 0-90 días.
+- Archivos: `js/push-notifications.js`, `docs/PUSH_NOTIFICATIONS.md`.
+
+---
+
+## [2026-07-11] — Push Notifications & Bug Fixes
 
 ### ✅ Implementado
 
@@ -1112,3 +1680,4 @@ Ver:
 - IndexedDB (favoritos)
 - localStorage (configuración)
 - HTTPS (PWA requirement) - excepto file:/// para testing local
+

@@ -3,7 +3,7 @@
 Ideas y mejoras exploradas para **Localiza tu Gasolinera**. No son compromisos de
 entrega: es una lista viva de lo que podría venir. Lo ya entregado está en
 [`CHANGELOG.md`](./CHANGELOG.md) (detalle técnico por release) y en
-[`mejoras-petrol.md`](./mejoras-petrol.md) (por qué se hizo cada mejora).
+[`CHANGELOG.md`](./CHANGELOG.md) (visión técnica y funcional de cada cambio).
 
 ## Chat IA — Próximas mejoras consideradas
 
