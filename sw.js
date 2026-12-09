@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Juan Blanco Antelo — Localiza tu Gasolinera
 
-const CACHE = 'gasolineras-v3';
+const CACHE = 'gasolineras-v4';
 const CDN_CACHE = 'gasolineras-cdn-v1';
-const API_HOST = 'sedeaplicaciones.minetur.gob.es';
-const API_BASE = 'https://' + API_HOST + '/ServiciosRESTCarburantes/PreciosCarburantes/';
-const APP_VERSION = 54;
-const BUILD_TIME = '20261208-094506';
+const API_HOST = 'energia.serviciosmin.gob.es';
+const API_BASE = 'https://' + API_HOST + '/ServiciosRestCarburantes/PreciosCarburantes/';
+const APP_VERSION = 55;
+const BUILD_TIME = '20261209-215101';
 
 importScripts('js/state.js', 'js/helpers.js', 'js/db.js', 'js/history.js');
 

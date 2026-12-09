@@ -44,7 +44,7 @@ const OFFLINE_FIXTURE = `(() => {
       if (res.status >= 500) throw new Error('HTTP ' + res.status);
       return res;
     } catch (e) {
-      if (!url.includes('sedeaplicaciones.minetur.gob.es')) throw e;
+      if (!url.includes('energia.serviciosmin.gob.es')) throw e;
       window.__apiFixtureUsed = true;
       if (url.includes('/Listados/Provincias')) return json(provinces);
       if (url.includes('/EstacionesTerrestresHist/')) return json({ ListaEESSPrecio: stations });

@@ -1,6 +1,6 @@
 # API del Geoportal de Hidrocarburos — Ejemplos de uso
 
-**Base URL:** `https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/`
+**Base URL:** `https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/`
 
 **Formato respuesta:** JSON
 **Actualización:** cada 30 minutos
@@ -12,7 +12,7 @@
 ### 1.1 Provincias
 
 ```bash
-curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/Listados/Provincias/"
+curl -s "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/Listados/Provincias/"
 ```
 
 ```json
@@ -29,7 +29,7 @@ curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/Precio
 ### 1.2 Comunidades Autónomas
 
 ```bash
-curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/Listados/ComunidadesAutonomas/"
+curl -s "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/Listados/ComunidadesAutonomas/"
 ```
 
 ```json
@@ -46,7 +46,7 @@ curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/Precio
 ### 1.3 Productos Petrolíferos (combustibles)
 
 ```bash
-curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/Listados/ProductosPetroliferos/"
+curl -s "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/Listados/ProductosPetroliferos/"
 ```
 
 ```json
@@ -69,7 +69,7 @@ curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/Precio
 ### 1.4 Provincias por Comunidad Autónoma
 
 ```bash
-curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/Listados/ProvinciasPorComunidad/13"
+curl -s "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/Listados/ProvinciasPorComunidad/13"
 ```
 
 ```json
@@ -81,7 +81,7 @@ curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/Precio
 ### 1.5 Municipios por Provincia
 
 ```bash
-curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/Listados/MunicipiosPorProvincia/28"
+curl -s "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/Listados/MunicipiosPorProvincia/28"
 ```
 
 ```json
@@ -101,14 +101,14 @@ curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/Precio
 ### 2.1 Todas las estaciones
 
 ```bash
-curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/"
+curl -s "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/"
 ```
 > ⚠ Devuelve ~12.000 estaciones (~5 MB).
 
 ### 2.2 Filtro por Municipio
 
 ```bash
-curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroMunicipio/4495"
+curl -s "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroMunicipio/4495"
 ```
 
 ```json
@@ -173,7 +173,7 @@ curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/Precio
 ### 2.3 Filtro por Provincia
 
 ```bash
-curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/28"
+curl -s "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/28"
 ```
 
 ```json
@@ -213,7 +213,7 @@ curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/Precio
 ### 2.4 Filtro por Producto
 
 ```bash
-curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProducto/4"
+curl -s "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProducto/4"
 ```
 
 ```json
@@ -251,7 +251,7 @@ curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/Precio
 ### 2.5 Filtro por Provincia + Producto (Gasolina 95 E5)
 
 ```bash
-curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvinciaProducto/28/1"
+curl -s "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvinciaProducto/28/1"
 ```
 
 ```json
@@ -305,7 +305,7 @@ curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/Precio
 ### 2.6 Filtro por Municipio + Producto
 
 ```bash
-curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroMunicipioProducto/4495/1"
+curl -s "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroMunicipioProducto/4495/1"
 ```
 
 ```json
@@ -359,7 +359,7 @@ curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/Precio
 ### 2.7 Filtro por CCAA (Comunidad Autónoma)
 
 ```bash
-curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroCCAA/13"
+curl -s "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroCCAA/13"
 ```
 
 ```json
@@ -399,7 +399,7 @@ curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/Precio
 ### 2.8 Filtro por CCAA + Producto
 
 ```bash
-curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroCCAAProducto/13/4"
+curl -s "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroCCAAProducto/13/4"
 ```
 
 ---
@@ -416,19 +416,19 @@ Los precios reflejados son los vigentes a las 23:59 de esa fecha.
 ### 3.1 Histórico completo por fecha
 
 ```bash
-curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestresHist/19-06-2026"
+curl -s "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestresHist/19-06-2026"
 ```
 
 ### 3.2 Histórico por provincia + fecha
 
 ```bash
-curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestresHist/FiltroProvincia/19-06-2026/28"
+curl -s "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestresHist/FiltroProvincia/19-06-2026/28"
 ```
 
 ### 3.3 Histórico por municipio + producto + fecha
 
 ```bash
-curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestresHist/FiltroMunicipioProducto/19-06-2026/4495/1"
+curl -s "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestresHist/FiltroMunicipioProducto/19-06-2026/4495/1"
 ```
 
 Variantes disponibles:
@@ -454,13 +454,13 @@ Incluye el campo adicional `Puerto` y `IDPosteMaritimo`.
 ### 4.1 Todos los postes marítimos
 
 ```bash
-curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/PostesMaritimos/"
+curl -s "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/PostesMaritimos/"
 ```
 
 ### 4.2 Postes marítimos por provincia
 
 ```bash
-curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/PostesMaritimos/FiltroProvincia/35"
+curl -s "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/PostesMaritimos/FiltroProvincia/35"
 ```
 
 ```json
@@ -536,19 +536,19 @@ curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/Precio
 ### 4.3 Postes marítimos por CCAA
 
 ```bash
-curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/PostesMaritimos/FiltroCCAA/05"
+curl -s "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/PostesMaritimos/FiltroCCAA/05"
 ```
 
 ### 4.4 Postes marítimos por municipio
 
 ```bash
-curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/PostesMaritimos/FiltroMunicipio/5237"
+curl -s "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/PostesMaritimos/FiltroMunicipio/5237"
 ```
 
 ### 4.5 Postes marítimos por producto
 
 ```bash
-curl -s "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/PostesMaritimos/FiltroProducto/4"
+curl -s "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/PostesMaritimos/FiltroProducto/4"
 ```
 
 Mismas variantes de filtro que estaciones terrestres:

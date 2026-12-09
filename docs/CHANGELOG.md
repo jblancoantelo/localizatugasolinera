@@ -11,6 +11,35 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-09] — La API del Ministerio cambia de dominio
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/api.js` | `API_BASE` pasa a `https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/` (antes `sedeaplicaciones.minetur.gob.es`) |
+| `sw.js` | `API_HOST` apunta a `energia.serviciosmin.gob.es` y `API_BASE` usa la grafía `ServiciosRestCarburantes`; la ruta `url.hostname === API_HOST` sigue cacheando las respuestas de la API. `CACHE` sube a `gasolineras-v4` para purgar las respuestas del host retirado |
+| `docs/test/full_test.mjs` | El fixture offline reconoce el host nuevo; sin esto los tests no inyectaban datos cuando la API real no respondía |
+| `docs/API.md` | Base URL y los 22 ejemplos `curl` actualizados al dominio y la ruta nuevos |
+
+### Por qué hacía falta
+
+- El host antiguo `sedeaplicaciones.minetur.gob.es` devuelve **503**: la app se quedaba sin provincias, sin estaciones y sin histórico aunque el resto del código estuviera bien.
+- El Ministerio ha movido el servicio a `energia.serviciosmin.gob.es`, con la misma estructura de endpoints (`Listados/Provincias/`, `EstacionesTerrestres/…`, `EstacionesTerrestresHist/…`, `PostesMaritimos/…`) y los mismos campos (`IDPovincia`, `ListaEESSPrecio`, `Fecha`…), así que no hay que tocar el parseo ni las gráficas.
+
+### Qué se hizo
+
+- Se cambió solo la base: el dominio nuevo y la grafía `ServiciosRestCarburantes`. En el host nuevo responde igual con `REST` en mayúsculas, pero se adopta la forma publicada para no depender de una ruta heredada.
+- Se dejaron intactos `js/compare.js` y `js/history.js` porque consumen la constante global `API_BASE` (definida en `js/api.js` en la página y en `sw.js` en el Service Worker).
+- Se comprobó en vivo antes de tocar código: el host nuevo responde **200** con `Content-Type: application/json` y `Access-Control-Allow-Origin: *`, así que el `fetch` directo del navegador sigue funcionando sin proxy ni cambios de CORS. El antiguo responde **503**.
+- `CACHE` pasa de `gasolineras-v3` a `gasolineras-v4`: las respuestas del host viejo dejan de servirse aunque sigan en IndexedDB/Cache Storage.
+
+### Verificación
+
+- `node scripts/bump-version.mjs`: `APP_VERSION` 54 → 55, `BUILD_TIME` 20261209-215101 y el test de `ASSETS` sigue cubriendo los 23 ficheros.
+- `node check-syntax.mjs`: 21/21 ficheros OK (incluido el `<script>` inline de `index.html`).
+- Suite completa: **243 tests** (236 HTTP + 7 file://), 243 ✅ 0 ❌.
+
+---
+
 ## [2026-12-09] — Un solo CHANGELOG con la visión técnica y la funcional
 
 | Cambio | Detalle |
