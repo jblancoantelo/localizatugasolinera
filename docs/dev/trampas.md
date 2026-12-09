@@ -53,6 +53,7 @@ técnico está enlazado; aquí va lo que hay que recordar **antes** de tocar esa
 ## Tests
 
 - Ubicación: `docs/test/full_test.mjs` (Playwright headless) con **servidor HTTP inline**: no requiere procesos externos. Plan y contadores en `docs/test/TEST_PLAN.md`; hay un test específico de persistencia tras F5 (selecciona provincia, recarga y verifica).
+- Secciones: 1-12 UI, 13 claves IA (manual), 14 push (14.1-14.10), 15 chat IA, 16 ring logs, 17 build (`ASSETS`/`APP_VERSION`/`?v=` de los iconos), 18 comparador de litros, 19 histórico inmutable/purga/ficha de caché.
 - Los tests de IA **mockean `window.fetch` con `page.evaluate`**, no con `page.route`: la página tiene Service Worker y las peticiones que este intercepta nunca pasan por el interception de Playwright.
 - `docs/test/validate.mjs` está **marcado como legado y no se ejecuta**: usa los `data-tab` en camelCase (`tabMap`) de antes del kebab-case y daría falsos fallos. `docs/test/server.js` es solo el servidor para depuración manual; la suite levanta el suyo.
 - La suite usa un **fixture local de emergencia** si la API devuelve 503/CORS: un wrapper de `window.fetch` intenta siempre la petición real y solo cae al fixture cuando falla. Con la API sana se usan datos reales.
