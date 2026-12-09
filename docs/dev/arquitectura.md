@@ -1,0 +1,112 @@
+# Arquitectura y UI
+
+Cómo está montada la app y por qué. Las reglas que **no** se pueden romper están
+en [`AGENTS.md`](../../AGENTS.md); aquí va el detalle.
+
+## Mapa y gráficas
+
+- **Mapa único**: una instancia Leaflet reutilizada entre tabs vía CSS `display: none` / `block`.
+- **Vistas del mapa**: 10 vistas definidas en `TILE_CONFIGS` (`js/map.js`) con **varios proveedores por vista** (`urls`). Si el primero no carga (4 `tileerror` sin ningún tile OK) se pasa al siguiente, y `TILE_URL_PREFERRED` recuerda el que funcionó en la sesión. El orden del `<select id="mapStyle">` es **alfabético** por etiqueta (test A-Z), pero la vista por defecto la marca el `<option selected>` (`satellite`), no la posición. Las URLs de CARTO llevan `?key=` obligatoria: sin ella devuelven una marca de agua con status 200 que no dispara `tileerror`.
+
+### Gráficas (canvas) — `js/chart-core.js` compartido
+
+Hay **dos** gráficas (panel de detalle y popup del mapa) y las dos usan las mismas primitivas de `js/chart-core.js`, cargado **antes** que `chart-engine.js` en `index.html`:
+
+- `chartSetupCanvas(canvas)`: mide, aplica `devicePixelRatio` y devuelve `{ ctx, W, H }`. Si el canvas aún no tiene layout (pestaña oculta), cae a los atributos `width`/`height`.
+- `chartScale(data, padFrac)`: mín/máx con margen (mínimo 0.005).
+- `chartAxes(ctx, …, gridCount, labelStep)`: rejilla + ejes de precio y etiquetas `dd-mm`.
+- `chartMinMax(data)` y `chartIndices(data, count)`: extremos y los índices de las etiquetas para que no se solapen.
+- **Tooltip** (`drawTooltip`): recuadro oscuro con precio (bold) arriba y fecha debajo.
+- **chart-engine.js**: `drawPriceChart()` (panel de detalle). Mouse events (`mousemove`/`mouseleave`) buscan el punto más cercano (12px radio) y llaman a `drawTooltip()`.
+- **map.js**: `drawPopupPriceChart()` + `onPopupChartHover()` / `onPopupChartLeave()`, que reutilizan el tooltip.
+- **La gráfica del popup solo se dibuja con layout visible**: `drawPopupPriceChart()` guarda la serie en `canvas._chartData` y, si el canvas no tiene tamaño (`getBoundingClientRect()` a 0 porque el popup está cerrado, el mapa oculto en otra pestaña o el tab de Histórico inactivo), **no dibuja**: el tamaño de respaldo de `chartSetupCanvas()` dejaba la gráfica cortada al volver. `redrawPopupCharts(root)` la repinta con el tamaño real y se llama al volver a `tab-map`/`tab-both` (tras `invalidateSize()`), en `popupopen`, al pulsar el tab Histórico ya cargado y al redimensionar la ventana.
+- **Nunca abrir un popup con el mapa oculto**: en `tab-table` el mapa tiene `display:none` y Leaflet mide el popup a 0 (el fondo blanco sale recortando el texto). `mapTabActive()` (`map.js`, mira `STATE.activeTab`) guarda `updateMarkers()` y el click de fila de `main.js`; al pasar de la tabla al mapa se conserva `STATE.selectedId`, y `setActiveTab()` abre el popup en su `setTimeout` (ya con `invalidateSize()` hecho). Para saber si hay popup abierto usar `map._popup.isOpen()`, no `map._popup` (Leaflet no lo pone a `null` al cerrar).
+
+`canvas._chartPoints` guarda los puntos en coordenadas de pantalla y `canvas._chartData` la serie; el hover los necesita para detectar el punto cercano.
+
+- **Gráfica histórica**: Canvas 2D con dibujo manual (sin librería de charts), primitivas en `js/chart-core.js` para las dos gráficas. Tooltip al hover con precio + fecha en dos líneas.
+
+## Tabs y paneles
+
+### Tabs (propagación CSS/HTML/JS)
+
+- `data-tab` en HTML usa **kebab-case**: `tab-map`, `tab-table`, `tab-both`, `tab-config`
+- CSS clases usan el mismo kebab-case: `.tab-map`, `.tab-table`, `.tab-both`, `.tab-config`
+- JS `setActiveTab(tabId)` recibe el mismo kebab-case
+- JS comparaciones dentro de `setActiveTab` usan kebab-case
+
+**Si se cambia un tab, actualizar los 3 lugares simultáneamente.**
+El test "Clase CSS + panel + botón activo en todas las vistas" detecta mismatch.
+
+### setActiveTab — cierre de paneles
+
+En `controls.js`, `setActiveTab()` cierra automáticamente:
+
+- `#detailPanel` al salir de `tab-table` o `tab-both`
+- Popup del mapa (`map.closePopup()`) al salir de `tab-map` o `tab-both`
+
+## Toolbar y tabla
+
+### Toolbar — grupos de filtros
+
+Orden actual de grupos:
+
+1. Provincia
+2. Localidad
+3. Combustible
+4. Marca
+5. Mapa (tipo mapa + separador + 🔍 search toggle)
+6. ✕ Limpiar filtros
+7. (actions-group con leyenda de precios)
+
+Los emoji de los grupos van en `<span class="filter-ico">` y el texto en `<span class="label-text">`: en móvil el texto se oculta (`.filter-group-label .label-text { display: none }`) y el icono se agranda a 1 rem sin afectar al texto de escritorio.
+
+### Search toggle (🔍)
+
+- **`#searchToggleBtn`** en el grupo Mapa, tras separador `.filter-sep`
+- Muestra/oculta `.search-row` (que empieza oculto con clase `.hide`)
+- Al abrir, hace foco automático en el input (`#search`)
+- Al resetear filtros, también se oculta la fila de búsqueda
+- El separador `.filter-sep` es una línea vertical de 1px, se oculta en ≤768px
+
+### Tabla — columnas
+
+- **Tabla** (`.table-area`): Marca, Precio, Distancia, Localidad, Calle (5 columnas, sin Provincia)
+- **Ambos** (`.both-table-area`): Marca, Precio, Distancia, Localidad, Calle (5 columnas)
+- Paginación por defecto: 30 filas
+- **Tabla "Ambos"**: sin paginación — muestra todas las estaciones filtradas
+- **Tabla "Tabla"**: paginada (default 30) con sort dual (asc/desc)
+- **Móvil**: `orientation: any` en el manifest (la PWA gira a apaisado) y en ≤480px la tabla ya **no oculta** Localidad/Calle: `width: max-content` + scroll horizontal del `.table-wrap`
+
+### Reset filtros
+
+- Sin re-fetch cuando ya hay datos cargados.
+- También oculta `.search-row` y desactiva el botón 🔍.
+
+### Dropdown marcas
+
+- Posicionado con `position: fixed` + `getBoundingClientRect()` en JS, en lugar de `position: absolute` relativo al toolbar, para evitar problemas de stacking context del flex layout.
+- En HTML es hijo directo de `.app` (NO anidado en toolbar)
+- `z-index: 10000`
+
+## Comparador de litros (🧮)
+
+- Botón `#compareBtn` en el primer `filter-group`, **justo después de `#pushNotifBtn`**, solo con el icono 🧮 (`title` = "Comparar precios por litros").
+- `js/compare.js` se carga **antes de `main.js`**; `main.js` llama a `initCompare()` con el resto de listeners.
+- Coge `STATE.favorites.slice(0, STATE.compareCount)` (5 por defecto). El nº de favoritas se cambia con `#compareCount` o con los botones `#compareCountMinus`/`#compareCountPlus`, siempre acotado a las que haya.
+- Litros en `#compareLiters`: 25 por defecto, rango 1–1000. `STATE.compareLiters` y `STATE.compareCount` van en `saveState()`/`loadState()`; si añades otro ajuste del comparador, hazlo igual (ver [`storage-db.md`](./storage-db.md) → "Persistencia estado tras F5").
+- El precio sale de `getSelectedFuelPrice()`/`getSelectedFuelName()`: respeta el filtro de combustible y los descuentos por marca. Si el filtro es un grupo o «Todos», cada tarjeta muestra el combustible real usado, porque no tiene por qué ser el mismo.
+- Datos de cada favorita: primero `STATE.data` (la provincia cargada); si no está, `getCachedProvinceData(rec.provinceName)` y, si no hay caché, `apiFetch(FiltroProvincia/<id>)` + `cacheProvinceData()`. Se guarda **una promesa por provincia** en `_cmpProvince`: 5 favoritas de la misma provincia hacen una sola petición.
+- Cambiar los litros solo repinta (`cmpRender()`); cambiar el nº de favoritas puede requerir `cmpEnsure()` para cargar las nuevas. Cerrar el modal invalida la carga en curso con `_cmpToken`.
+- **No se hace foco en `#compareLiters` al abrir**: en móvil saltaría el teclado. Los controles van con `align-items: flex-start` para que «Litros» y «Favoritas» queden a la misma altura.
+- Los tests **siembran `STATE.data`** con estaciones de prueba: la suite de caché deja la provincia vacía y el comparador no debe depender de la red. Ver sección 18 del `TEST_PLAN.md`.
+
+## Z-index
+
+- Todo elemento con `z-index` debe tener `position: relative` (o fixed/absolute)
+- Si se añade un nuevo elemento con z-index, verificar stacking context
+- Elementos conocidos con z-index:
+  - `.toolbar`: `z-index: 100; position: relative`
+  - `.bottom-tabs`: `z-index: 100; position: relative`
+  - `.detail-panel`: `z-index: 200; position: absolute`
+  - `#brandFilterDropdown`: `z-index: 10000; position: fixed`
