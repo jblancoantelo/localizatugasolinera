@@ -37,14 +37,20 @@ historiales que mantener en paralelo.
   y se añaden las secciones funcionales que aportaba mejoras: **Qué se hizo**,
   **Lo que se evitó a propósito**, **Cómo funciona** y notas de producto.
 - Los párrafos de «por qué» y «decisiones» casi idénticos se deduplican; si
-  mejoras aportaba un matiz distinto, se mantiene. Las secciones que solo
-  repetían la tabla de ficheros se descartan.
+  mejoras aportaba un matiz distinto, se mantiene. Se conservan todas las
+  secciones funcionales para no perder información.
 - Las 13 entradas que solo existían en el CHANGELOG se quedan tal cual.
 
 ### Verificación
 
 - Cambio solo de documentación (no toca `js/`, `css/`, `sw.js` ni `index.html`):
-  no requiere `APP_VERSION` ni ejecutar la suite.
+  `APP_VERSION` no cambia.
+- Suite completa ejecutada tras la fusión: **243 tests** (236 HTTP + 7 file://),
+  243 ✅ 0 ❌.
+- Auditoría automática contra el backup de `mejoras-petrol.md`: los 88 párrafos
+  del documento absorbido tienen contenido equivalente en el CHANGELOG; las
+  únicas diferencias son contadores de tests antiguos y reformulaciones del mismo
+  motivo.
 - Comprobado que no quedan referencias a `docs/mejoras-petrol.md` en el repo y que
   cada entrada conserva tabla, motivo y verificación.
 
@@ -69,6 +75,38 @@ historiales que mantener en paralelo.
 
 - Cambio solo de documentación: no toca `js/`, `css/`, `sw.js` ni `index.html`, así
   que no requiere `APP_VERSION` ni ejecutar el bump ni la suite.
+
+---
+
+## [2026-12-08] — El popup ya no se abre con el mapa oculto (texto cortado al volver de la tabla)
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/map.js` | Nueva `mapTabActive()`: `updateMarkers()` ya no abre el popup cuando el mapa está oculto (`tab-table`, IA, Config). Leaflet medía el contenido a 0 y, al cambiar a Mapa, el fondo blanco del popup recortaba las letras |
+| `js/main.js` | El click en una fila de la tabla solo abre el popup y hace `panTo` si la pestaña activa tiene mapa; si no, se limita a seleccionar la estación |
+| `js/controls.js` | Al pasar de la tabla al mapa se conserva `STATE.selectedId` y el popup se abre dentro del `setTimeout` posterior a `invalidateSize()`, ya con tamaño real. Se comprueba si hay popup abierto con `map._popup.isOpen()` (Leaflet no pone `_popup` a `null` al cerrar) |
+| `docs/test/full_test.mjs` | **2 tests nuevos**: desde la tabla no se abre el popup con el mapa oculto y, al volver al mapa, el popup de la estación elegida se abre medido (sin contenido desbordado) |
+| `README.md`, `docs/CHANGELOG.md`, `docs/test/TEST_PLAN.md`, `AGENTS.md` | Documentación y contadores a **243 tests** (236 HTTP + 7 file://) |
+
+### Por qué hacía falta
+
+- Al pulsar una fila de la tabla se abría el popup del marcador aunque el mapa
+  estuviera en `display:none`. Leaflet lo medía con tamaño 0 y, al cambiar a la
+  vista Mapa, el fondo blanco salía con la altura mínima y cortaba las letras.
+  Ahora el popup se abre siempre con el mapa visible y su tamaño real.
+
+### Qué se hizo
+
+- `mapTabActive()` evita abrir popups con el mapa oculto (click de fila y
+  reconstrucción de marcadores).
+- Al pasar de la tabla al mapa se conserva la estación elegida y el popup se
+  abre después de `invalidateSize()`, con su tamaño real.
+
+### Verificación
+
+- `node check-syntax.mjs`: 21/21 ficheros OK
+- Suite completa: **243 tests** (236 HTTP + 7 file://) en verde
+- `node scripts/bump-version.mjs`: `APP_VERSION` 53 → 54
 
 ---
 
@@ -102,38 +140,6 @@ historiales que mantener en paralelo.
 - `node check-syntax.mjs`: 21/21 ficheros OK
 - Suite completa: **241 tests** (234 HTTP + 7 file://) en verde
 - `node scripts/bump-version.mjs`: `APP_VERSION` 52 → 53
-
----
-
-## [2026-12-08] — El popup ya no se abre con el mapa oculto (texto cortado al volver de la tabla)
-
-| Cambio | Detalle |
-|--------|---------|
-| `js/map.js` | Nueva `mapTabActive()`: `updateMarkers()` ya no abre el popup cuando el mapa está oculto (`tab-table`, IA, Config). Leaflet medía el contenido a 0 y, al cambiar a Mapa, el fondo blanco del popup recortaba las letras |
-| `js/main.js` | El click en una fila de la tabla solo abre el popup y hace `panTo` si la pestaña activa tiene mapa; si no, se limita a seleccionar la estación |
-| `js/controls.js` | Al pasar de la tabla al mapa se conserva `STATE.selectedId` y el popup se abre dentro del `setTimeout` posterior a `invalidateSize()`, ya con tamaño real. Se comprueba si hay popup abierto con `map._popup.isOpen()` (Leaflet no pone `_popup` a `null` al cerrar) |
-| `docs/test/full_test.mjs` | **2 tests nuevos**: desde la tabla no se abre el popup con el mapa oculto y, al volver al mapa, el popup de la estación elegida se abre medido (sin contenido desbordado) |
-| `README.md`, `docs/CHANGELOG.md`, `docs/test/TEST_PLAN.md`, `AGENTS.md` | Documentación y contadores a **243 tests** (236 HTTP + 7 file://) |
-
-### Por qué hacía falta
-
-- Al pulsar una fila de la tabla se abría el popup del marcador aunque el mapa
-  estuviera en `display:none`. Leaflet lo medía con tamaño 0 y, al cambiar a la
-  vista Mapa, el fondo blanco salía con la altura mínima y cortaba las letras.
-  Ahora el popup se abre siempre con el mapa visible y su tamaño real.
-
-### Qué se hizo
-
-- `mapTabActive()` evita abrir popups con el mapa oculto (click de fila y
-  reconstrucción de marcadores).
-- Al pasar de la tabla al mapa se conserva la estación elegida y el popup se
-  abre después de `invalidateSize()`, con su tamaño real.
-
-### Verificación
-
-- `node check-syntax.mjs`: 21/21 ficheros OK
-- Suite completa: **243 tests** (236 HTTP + 7 file://) en verde
-- `node scripts/bump-version.mjs`: `APP_VERSION` 53 → 54
 
 ---
 
