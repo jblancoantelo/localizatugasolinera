@@ -11,6 +11,56 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-10] — Refresco del catálogo de modelos: LLM7 y OpenRouter
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/ai-chat.js` | LLM7: `defaultModel` `codestral-latest` → `gemma4:31b` y lista fija a `gemma4:31b`, `gpt-oss:20b`, `mistral-Nemo-Instruct-2407`. OpenRouter: `nemotron-3-super-120b-a12b:free` (retirado) → `nemotron-3.5-lightning:free` y `gemma-4-31b-it:free` |
+| `index.html` | Los `<option>` de `#iaModelLlm7` y `#iaModelOpenrouter` al día, en orden alfabético y con el `defaultModel` marcado con `selected` |
+| `docs/dev/chat-ia-modelos.md` | Tabla de última verificación por proveedor (LLM7 y OpenRouter hoy; Groq, Mistral, Google y NVIDIA siguen con la del 2026-09-26), historial de retiradas y comandos para re-verificar |
+| `docs/dev/chat-ia.md` | El tope de `max_tokens` ya no se explica con `GLM-5.3-Flash`/`minimax-m2.7` (retirados): se describe el caso real de los `gpt-oss` *reasoning* |
+| `README.md` | Ejemplo de la marca de agua con el modelo nuevo (`gemma4:31b`) |
+| `docs/test/full_test.mjs` | Fixtures del chat IA con los modelos nuevos; los tests de «default», «último modelo» y «modelo desaparecido» siguen midiendo lo mismo |
+| `sw.js`, `manifest.json` | `APP_VERSION` 55 → 56 y `?v=56` en los iconos (lo hace `bump-version.mjs`) |
+
+### Por qué hacía falta
+
+- Se verificó el catálogo contra las APIs reales el 2026-12-10: **los tres
+  modelos de LLM7 que usaba la app ya no existen** (`codestral-latest`,
+  `GLM-5.3-Flash`, `minimax-m2.7`), y el default de OpenRouter
+  (`nemotron-3-super-120b-a12b:free`) también había desaparecido.
+- LLM7 es el único proveedor que funciona **sin clave** (el que usa la suite y
+  el que prueba un usuario recién instalado). Con el default muerto, el primer
+  mensaje fallaba si el catálogo remoto no llegaba a cargar.
+- El `/models` de LLM7 marca cada modelo con `tier`: de 89 modelos solo **3**
+  son `turbo` (acceso gratis). Sin volver a medirlo, la lista fija invitaba a
+  elegir modelos que dan 403.
+
+### Qué se hizo
+
+- Se consultó `/v1/models` de LLM7 y `/api/v1/models` de OpenRouter (ambos
+  públicos) y se probó un chat real contra los tres `turbo` de LLM7 con
+  `Bearer unused`: `gemma4:31b` respondió en ~0,6 s, `gpt-oss:20b` en ~0,7 s.
+  `gemma4:31b` pasa a default por ser el más nuevo (256k de contexto, visión,
+  `reasoning: false`).
+- Groq, Mistral y Google responden 401/403 sin clave, y el Worker de NVIDIA ya
+  no existe (`Error 1042`), así que **no se tocaron**: quedan con la
+  verificación del 2026-09-26 y así se dice en el documento, en vez de fingir
+  que están al día.
+- La cuota anónima de LLM7 es por IP y 24 h: tras varias llamadas devuelve
+  `429 free token allowance has been reached`. Los tests no la consumen porque
+  mockean `fetch`.
+
+### Verificación
+
+- `node scripts/check-docs.mjs`: documentación sincronizada.
+- `node check-syntax.mjs`: 21/21 ficheros OK.
+- Suite completa: **244 tests** (237 HTTP + 7 file://), 244 ✅ 0 ❌.
+- `node scripts/bump-version.mjs`: `APP_VERSION` 55 → 56, `BUILD_TIME`
+  20261210-211213, `ASSETS` con los mismos 23 ficheros.
+
+---
+
 ## [2026-12-09] — AGENTS.md se parte por áreas y la documentación se autoverifica
 
 | Cambio | Detalle |

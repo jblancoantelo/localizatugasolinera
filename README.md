@@ -106,7 +106,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 - Botón **Cancelar** para abortar mensaje en curso (AbortController)
 - Botón **✎ Editar** en mensajes enviados para corregir y reenviar
 - **Respuesta formateada**: el Markdown que devuelve el modelo (negrita, cursiva, títulos, listas, tablas, código y saltos de línea) se convierte a HTML con `renderAiMarkdown()`, en vez de pintarse tal cual y amontonarse en un bloque. El texto original se guarda en `data-raw` — así el historial que se reenvía al modelo y la edición recuperan el Markdown, no el HTML— y lo que teclea el usuario se escapa para que una etiqueta no se inyecte
-- **Marca de agua en cada respuesta**: bajo el mensaje del asistente se muestra el modelo usado y el tiempo que tardó (`⏱ codestral-latest · 1,2 s`), sin entrar en lo que se reenvía al modelo
+- **Marca de agua en cada respuesta**: bajo el mensaje del asistente se muestra el modelo usado y el tiempo que tardó (`⏱ gemma4:31b · 0,6 s`), sin entrar en lo que se reenvía al modelo
 - **Pestañas de IA ocultables**: en Config → IA → "Pestañas" hay un checkbox por proveedor; por defecto están los 7 y los que desmarques dejan de aparecer en la pestaña IA (su chat y sus claves se conservan). Siempre debe quedar al menos una
 - **Historial por pestaña**: cada conversación se guarda en `localStorage` con una clave propia (`gasolineras_ai_chat_<proveedor>`) al enviar, recibir o editar un mensaje, así que al recargar la app se restaura con su Markdown y el botón ✎. El botón 🗑 de cada panel borra **solo** la de ese proveedor (también es borrable desde Config → Caché → `localStorage`); los errores, los avisos y el mensaje de bienvenida no se guardan
 - Modelos gratuitos por proveedor (sin coste de API)

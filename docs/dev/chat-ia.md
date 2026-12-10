@@ -53,7 +53,7 @@ Sin cuenta de Cloudflare **este proveedor no se puede usar** (su CORS solo permi
 - `keyOptional: true` + `anonymousKey: 'unused'`: sin clave se manda `Bearer unused` y se accede anónimo (500k tokens/24 h, 1 req/s, 10/min, 60/h). Con token gratuito de `dash.llm7.io` son 1M/día. Trae un token por defecto cifrado en `AI_ENCRYPTED_KEYS` como el resto, pero **no** aparece en `AI_KEY_PREFIXES`: su token no tiene prefijo reconocible, así que no se valida el formato (cualquier valor no vacío vale, que es como funciona su modo anónimo).
 - `listModelsNoAuth: true` → su `GET /v1/models` solo admite `If-None-Match` y `Content-Type` en el preflight; mandar `Authorization` hace fallar la petición con `ERR_FAILED`. El catálogo es público, así que se pide sin cabecera. Su `POST /chat/completions` sí admite `authorization`.
 - `parseModels()` filtra por `tier === 'turbo'` (los `pro` devuelven 403 sin suscripción) y quita `DeepSeek-V4-Flash-0731`, que figura como turbo pero devuelve 401 incluso con clave válida (`unavailable`).
-- `max_tokens: 1024`: `GLM-5.3-Flash` y `minimax-m2.7` son *reasoning* y con pocos tokens devuelven `content` vacío.
+- `max_tokens: 1024`: el tope está para acotar coste y latencia. Con los modelos `reasoning` (los `gpt-oss` de Groq) un tope bajo devuelve `content` vacío, así que no se usan como default. Los tres `turbo` de LLM7 declaran `reasoning: false` (ver [`chat-ia-modelos.md`](./chat-ia-modelos.md)).
 
 **Validación de formato por proveedor** (`AI_KEY_PREFIXES` + `isAiKeyFormatValid()`):
 

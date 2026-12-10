@@ -54,7 +54,7 @@ const AI_PROVIDERS = {
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
     listModelsUrl: 'https://openrouter.ai/api/v1/models',
     defaultModel: 'nvidia/nemotron-3-ultra-550b-a55b:free',
-    models: ['nvidia/nemotron-3-ultra-550b-a55b:free', 'nvidia/nemotron-3-super-120b-a12b:free'],
+    models: ['nvidia/nemotron-3-ultra-550b-a55b:free', 'nvidia/nemotron-3.5-lightning:free', 'google/gemma-4-31b-it:free'],
     // OpenRouter lista TODOS los modelos (miles, casi todos de pago): quedarnos
     // solo con los :free evita volcar el desplegable con 3000 entradas
     async parseModels(data) {
@@ -88,23 +88,24 @@ const AI_PROVIDERS = {
     // El GET de /v1/models solo admite las cabeceras "If-None-Match" y
     // "Content-Type" en su preflight: si se manda Authorization el navegador
     // lo rechaza y el catalogo falla con ERR_FAILED. El endpoint es publico,
-    // asi que se pide sin cabecera (da los 64 modelos) y la clave solo se usa
+    // asi que se pide sin cabecera (da ~89 modelos) y la clave solo se usa
     // para el chat, cuyo POST si admite "authorization".
     listModelsNoAuth: true,
-    defaultModel: 'codestral-latest',
-    // Verificados uno a uno contra la API el 2026-09-27 (con "unused").
-    // codestral-latest es el default porque no es "reasoning" y responde en
-    // el acto; GLM-5.3-Flash y minimax-m2.7 razonan antes y se quedan sin
-    // tokens si la pregunta es larga.
-    models: ['codestral-latest', 'GLM-5.3-Flash', 'minimax-m2.7', 'mistral-Nemo-Instruct-2407'],
+    defaultModel: 'gemma4:31b',
+    // Verificados uno a uno contra la API el 2026-12-10 (con "unused"): /models
+    // solo marca 3 como `turbo`, que es el unico tier accesible sin suscripcion.
+    // gemma4:31b es el default porque no es "reasoning", responde en ~0,6 s y
+    // tiene 256k de contexto; los 3 son no-reasoning en su metadata.
+    models: ['gemma4:31b', 'gpt-oss:20b', 'mistral-Nemo-Instruct-2407'],
     // DeepSeek-V4-Flash-0731 aparece como "turbo" pero devuelve 401
     // "invalid_api_key" aunque la clave sea valida, asi que se filtra.
     unavailable: ['DeepSeek-V4-Flash-0731'],
     // /models marca cada modelo con `tier`. Solo los "turbo" son accesibles
     // sin pagar: los "pro" (claude, gpt-5.5, gemini-3.8-flash-high, kimi-k3...)
     // responden 403 sin la suscripcion de $12 o saldo. Sin este filtro el
-    // desplegable se llena de 59 modelos que no funcionan. El descarte de audio
-    // e imagen lo hace despues isAiModelChatCandidate(), commun a todos.
+    // desplegable se llena de decenas de modelos que no funcionan (el
+    // 2026-12-10 habia 89 en total y solo 3 turbo). El descarte de audio
+    // e imagen lo hace despues isAiModelChatCandidate(), comun a todos.
     async parseModels(data) {
       return (data.data || [])
         .filter(m => String(m.tier || '').toLowerCase() === 'turbo')
@@ -118,7 +119,7 @@ const AI_PROVIDERS = {
       });
       if (!res.ok) throw await aiHttpError(res);
       const data = await res.json();
-      return aiModelReply(model, data, 'Codestral Latest');
+      return aiModelReply(model, data, 'Gemma 4 31B');
     }
   },
   // NVIDIA NIM (build.nvidia.com) es el unico de la lista con catalogo grande

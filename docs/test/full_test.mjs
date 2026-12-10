@@ -1281,10 +1281,10 @@ async function testAiChat(page) {
   });
   log('IA', 'refreshAiModels() descarga el catálogo de LLM7 (5 ids → 2: sin pro, sin 401, sin audio)',
     refresh1.ok && refresh1.models.length === 2 && refresh1.calls === 1, JSON.stringify(refresh1.models));
-  log('IA', 'El desplegable une catálogo remoto + lista fija (4 → 5)',
+  log('IA', 'El desplegable une catálogo remoto + lista fija (3 → 5)',
     refresh1.options.length === 5, refresh1.options.length + ' opciones');
   log('IA', 'El modelo seleccionado se conserva tras refrescar',
-    refresh1.selected === 'codestral-latest', refresh1.selected);
+    refresh1.selected === 'gemma4:31b', refresh1.selected);
   log('IA', 'El contador de modelos se actualiza', /2 modelos/.test(refresh1.status), refresh1.status);
 
   // --- La caché se persiste y se reutiliza sin volver a pedirla ---
@@ -1309,13 +1309,13 @@ async function testAiChat(page) {
   await setMock('ok', [{ id: 'minimax-m2.7', tier: 'turbo' }]);
   const missing = await page.evaluate(async () => {
     document.getElementById('iaMessagesLlm7').innerHTML = '';
-    document.getElementById('iaModelLlm7').value = 'GLM-5.3-Flash';
+    document.getElementById('iaModelLlm7').value = 'gpt-oss:20b';
     const r = await refreshAiModels('llm7', { force: true });
-    const opt = [...document.getElementById('iaModelLlm7').options].find(o => o.value === 'GLM-5.3-Flash');
+    const opt = [...document.getElementById('iaModelLlm7').options].find(o => o.value === 'gpt-oss:20b');
     return { missing: r.missing, label: opt ? opt.textContent : null, selected: document.getElementById('iaModelLlm7').value };
   });
   log('IA', 'Detecta el modelo desaparecido sin cambiar la selección',
-    missing.missing === 'GLM-5.3-Flash' && missing.selected === 'GLM-5.3-Flash', 'missing=' + missing.missing);
+    missing.missing === 'gpt-oss:20b' && missing.selected === 'gpt-oss:20b', 'missing=' + missing.missing);
   log('IA', 'Marca la opción con "⚠️ no disponible"',
     /⚠️ no disponible/.test(missing.label || ''), missing.label);
 
@@ -1340,7 +1340,7 @@ async function testAiChat(page) {
 
   const warnBox = await page.evaluate(() => {
     document.getElementById('iaMessagesLlm7').innerHTML = '';
-    warnAiModelUnavailable('llm7', 'GLM-5.3-Flash', 'El catálogo de llm7 ya no lo incluye.');
+    warnAiModelUnavailable('llm7', 'gpt-oss:20b', 'El catálogo de llm7 ya no lo incluye.');
     const warn = document.querySelector('#iaMessagesLlm7 .ia-msg.warn');
     return { existe: !!warn, tieneBoton: !!(warn && warn.querySelector('.ia-warn-btn')), texto: warn ? warn.textContent.slice(0, 60) : '' };
   });
@@ -1798,8 +1798,8 @@ async function testAiChat(page) {
   });
   log('IA', 'El desplegable sale en orden alfabetico (lista fija + catálogo remoto)',
     ordenAlf.ordenado, ordenAlf.etiquetas.join(' | '));
-  log('IA', 'Sin selección previa se mantiene el default, no la primera opción alfabética',
-    ordenAlf.valor === 'codestral-latest', ordenAlf.valor);
+  log('IA', 'Sin selección previa se mantiene el default de la lista fija',
+    ordenAlf.valor === 'gemma4:31b', ordenAlf.valor);
 
   // --- Se guarda y se recupera el ultimo modelo enviado por proveedor ---
   const guardadoModelo = await page.evaluate(async () => {
@@ -1811,7 +1811,7 @@ async function testAiChat(page) {
     const realSend = AI_PROVIDERS.llm7.send;
     AI_PROVIDERS.llm7.send = async () => 'respuesta';
     msgs.innerHTML = '';
-    sel.value = 'minimax-m2.7';
+    sel.value = 'gpt-oss:20b';
     input.value = 'hola';
     await handleAiSend('llm7', sel, input, msgs, btn);
     const guardado = loadAiLastModels();
@@ -1823,13 +1823,13 @@ async function testAiChat(page) {
     return guardado;
   });
   log('IA', 'Al enviar se guarda el modelo elegido como el último de su proveedor',
-    guardadoModelo.llm7 === 'minimax-m2.7', JSON.stringify(guardadoModelo));
+    guardadoModelo.llm7 === 'gpt-oss:20b', JSON.stringify(guardadoModelo));
 
   const restauradoModelo = await page.evaluate(() => {
     const sel = document.getElementById('iaModelLlm7');
     const guardado = { html: sel.innerHTML, valor: sel.value, raw: localStorage.getItem(AI_LAST_MODEL_KEY) };
     const poner = () => { sel.value = ''; };
-    saveAiLastModel('llm7', 'minimax-m2.7');
+    saveAiLastModel('llm7', 'gpt-oss:20b');
     poner(); populateAiModelSelect('llm7', null);
     const conUltimo = sel.value;
     // Si el ultimo modelo ya no esta en la lista, se vuelve al default
@@ -1847,10 +1847,10 @@ async function testAiChat(page) {
     return { conUltimo, sinOpcion, conRemoto };
   });
   log('IA', 'Al arrancar se restaura el último modelo usado por cada proveedor',
-    restauradoModelo.conUltimo === 'minimax-m2.7' && restauradoModelo.conRemoto === 'llama-4-maverick',
+    restauradoModelo.conUltimo === 'gpt-oss:20b' && restauradoModelo.conRemoto === 'llama-4-maverick',
     'fija=' + restauradoModelo.conUltimo + ' | remoto=' + restauradoModelo.conRemoto);
   log('IA', 'Si el último modelo desapareció de la lista se vuelve al default',
-    restauradoModelo.sinOpcion === 'codestral-latest', restauradoModelo.sinOpcion);
+    restauradoModelo.sinOpcion === 'gemma4:31b', restauradoModelo.sinOpcion);
 
   // --- El Markdown del LLM se formatea en el chat (no se amontona en un bloque) ---
   // Los modelos devuelven **negrita**, saltos de línea, listas y tablas. Antes
@@ -1929,7 +1929,7 @@ async function testAiChat(page) {
       return 'Listo **ok**';
     };
     msgs.innerHTML = '';
-    sel.value = 'codestral-latest';
+    sel.value = 'gemma4:31b';
     input.value = 'hola';
     await handleAiSend('llm7', sel, input, msgs, btn);
     const div = msgs.querySelector('.ia-msg.assistant');
@@ -1939,7 +1939,7 @@ async function testAiChat(page) {
     const seg = /([0-9]+[,.][0-9]+)\s*s/.exec(texto);
     const r = {
       existe: !!meta,
-      modelo: /codestral-latest/.test(texto),
+      modelo: /gemma4:31b/.test(texto),
       tiempo: (!!mseg && +mseg[1] >= 100) || (!!seg && parseFloat(seg[1].replace(',', '.')) >= 0.1),
       medida: texto.split('·')[1] ? texto.split('·')[1].trim() : '',
       alFinal: !!meta && div.lastElementChild === meta,
@@ -1969,7 +1969,7 @@ async function testAiChat(page) {
     for (const p of Object.keys(AI_PROVIDERS)) reales[p] = AI_PROVIDERS[p].send;
     window.isAiProviderReady = () => true;
     saveAiHiddenProviders(['mistral']);        // oculto: no debe recibir la consulta
-    saveAiLastModel('llm7', 'minimax-m2.7');   // se respeta el último modelo de cada proveedor
+    saveAiLastModel('llm7', 'gpt-oss:20b');   // se respeta el último modelo de cada proveedor
 
     const llamadas = [];
     for (const p of Object.keys(AI_PROVIDERS)) {
@@ -2002,7 +2002,7 @@ async function testAiChat(page) {
       respuestas: asistentes.length,
       metas: metas.length,
       metaGeneral: metas.length > 0 && metas.every(t => t.includes('·') && /([0-9]+) ms|[0-9]+,[0-9] s/.test(t)),
-      metaLlm7: metas.some(t => /LLM7\.io/.test(t) && /minimax-m2\.7/.test(t)),
+      metaLlm7: metas.some(t => /LLM7\.io/.test(t) && /gpt-oss:20b/.test(t)),
       sinLoading: !msgs.querySelector('.ia-msg.loading'),
       inputLibre: !input.disabled && !btn.disabled && input.value === '',
       tabVisible: !document.querySelector('.ia-provider-tab[data-iaprovider="general"]').classList.contains('ia-hidden'),
@@ -2022,7 +2022,7 @@ async function testAiChat(page) {
     g.llamadas === 6 && g.ocultoFuera && g.paralelo && g.mismaConsulta,
     `llamadas:${g.llamadas} ocultoFuera:${g.ocultoFuera} paralelo:${g.paralelo} (${g.duracion} ms) mismoContexto:${g.mismaConsulta}`);
   log('IA', 'Cada respuesta lleva proveedor · modelo · tiempo (el último modelo de cada uno)',
-    g.respuestas === 6 && g.metas === 6 && g.metaGeneral && g.metaLlm7 && g.ultimoModelo === 'minimax-m2.7',
+    g.respuestas === 6 && g.metas === 6 && g.metaGeneral && g.metaLlm7 && g.ultimoModelo === 'gpt-oss:20b',
     `respuestas:${g.respuestas} metaLlm7:${g.metaLlm7} modelo:${g.ultimoModelo}`);
   log('IA', 'General es la primera pestaña, nunca se oculta y no tiene casilla en Config',
     g.tabVisible && !g.casillaConfig, `visible:${g.tabVisible} casilla:${g.casillaConfig}`);
