@@ -51,15 +51,27 @@ En `controls.js`, `setActiveTab()` cierra automáticamente:
 
 Orden actual de grupos:
 
-1. Provincia
-2. Localidad
-3. Combustible
-4. Marca
-5. Mapa (tipo mapa + separador + 🔍 search toggle)
-6. ✕ Limpiar filtros
+1. Acciones (favoritos ☆, notificaciones 🔔, comparador 🧮, geolocalización 📍 y km)
+2. Combustible
+3. Provincia
+4. Localidad
+5. Marca
+6. Mapa (tipo de mapa + separador + 🔍 buscar + 🔄 refrescar + ✕ limpiar filtros)
 7. (actions-group con leyenda de precios)
 
+Las tres acciones del grupo Mapa van juntas a propósito: con el ✕ en un
+`filter-group` propio se reservaba su `min-width`, empujaba la leyenda a otra
+fila en pantallas estrechas y el toolbar ganaba una línea de más.
+
 Los emoji de los grupos van en `<span class="filter-ico">` y el texto en `<span class="label-text">`: en móvil el texto se oculta (`.filter-group-label .label-text { display: none }`) y el icono se agranda a 1 rem sin afectar al texto de escritorio.
+
+En móvil (`.toolbar-groups` con `flex-wrap: wrap`) los grupos se separan con
+`row-gap`/`column-gap` para que las filas no parezcan un bloque apelotonado, y
+`.price-legend` usa `flex-wrap: nowrap` para que la leyenda verde/amarillo/rojo
+no se parta por dentro. El grupo del mapa (`.map-group`) no crece (`flex: 0 1
+auto`): así la leyenda entra a su derecha en la misma fila. El combo `#mapStyle`
+se recorta a 100 px en ≤480 px y a 90 px en ≤360 px para mantener 3 filas incluso
+en móviles muy estrechos.
 
 ### Search toggle (🔍)
 

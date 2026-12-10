@@ -11,6 +11,37 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-10] — Toolbar móvil: refrescar y limpiar filtros pegados
+
+| Cambio | Detalle |
+|--------|---------|
+| `index.html` | El botón ✕ `#resetFiltersBtn` deja de ser un `filter-group` propio y pasa al grupo del mapa, justo detrás de 🔍 `#searchToggleBtn` y 🔄 `#refreshBtn` |
+| `css/styles.css` | `row-gap` en `.toolbar-groups` al activarse el salto de línea (≤1024 px) y `row-gap`/`column-gap` en móvil (≤768 px); `.map-group` ya no se estira (antes se comía la fila y la leyenda caía sola), combo del mapa a 100 px (≤480 px) y apretado extra a 90 px con leyenda a 0.55 rem (≤360 px); `.price-legend` no se parte (`flex-wrap: nowrap`) |
+| `sw.js`, `manifest.json` | `APP_VERSION` 56 → 57 y `?v=57` en los iconos (lo hace `bump-version.mjs`) |
+
+### Por qué hacía falta
+
+- Con el ✕ en su propia columna, el grupo se reservaba su `min-width` y
+  empujaba a la leyenda verde/amarillo/rojo a una fila nueva en pantallas
+  estrechas, dejando el toolbar con una línea de más.
+- Los grupos se tocaban entre sí cuando el `flex-wrap` partía el toolbar en
+  varias filas: sin separación vertical las filas parecían un único bloque
+  apelotonado.
+
+### Qué se hizo
+
+- Se movió el botón de limpiar filtros al mismo grupo que refrescar, de forma
+  que las tres acciones quedan contiguas y dejan de ocupar una columna propia.
+- El grupo del mapa deja de estirarse a todo el ancho de su fila (`.map-group`
+  con `flex: 0 1 auto`): con su ancho natural la leyenda entra a su derecha.
+- En ≤480 px el combo del mapa baja a 100 px y en ≤360 px a 90 px (con botones
+  y leyenda algo más compactos), de modo que la leyenda comparte la última
+  fila incluso en móviles muy estrechos; el toolbar queda en 3 filas en vez
+  de 4.
+- Se añadió separación entre filas (y entre columnas en móvil) y se impidió
+  que la leyenda se parta por dentro, para que ocupe una sola línea.
+- Verificado con la suite completa (244 tests) y `check-syntax.mjs`.
+
 ## [2026-12-10] — Refresco del catálogo de modelos: LLM7 y OpenRouter
 
 | Cambio | Detalle |
