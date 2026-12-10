@@ -71,6 +71,14 @@ function showDetail(id) {
   const isFav = s.favorites.includes(d.IDEESS);
   document.getElementById('detailBrand').innerHTML = `<span class="fav-btn${isFav ? ' on' : ''}" data-id="${d.IDEESS}">${isFav ? '★' : '☆'}</span> ${d.Rótulo || ''}`;
   document.getElementById('detailAddr').textContent = [d.Dirección, d.Localidad, d.Provincia].filter(Boolean).join(', ');
+  const route = stationRouteUrl(d.Latitud, d['Longitud (WGS84)']);
+  const routeEl = document.getElementById('detailRoute');
+  if (route) {
+    routeEl.href = route;
+    routeEl.style.display = '';
+  } else {
+    routeEl.style.display = 'none';
+  }
   document.getElementById('detailFuels').innerHTML = items.join('');
   document.getElementById('detailPanel').classList.add('show');
   const lastTab = window._lastDetailTab || 'info';

@@ -461,6 +461,19 @@ async function testHTTP(browser, server) {
   });
   log('Popup', 'Volver a Información funciona', activeTab3 === 'info');
 
+  // Enlace "Cómo llegar": URL de Google Maps con las coordenadas de la estación
+  // y sin `origin`, para que Google use la posición actual del dispositivo.
+  const popupRoute = await page.evaluate(() => {
+    const a = document.querySelector('.leaflet-popup-content .popup-route');
+    if (!a) return null;
+    return { href: a.getAttribute('href'), target: a.getAttribute('target') };
+  });
+  log('Popup', 'Enlace Cómo llegar con coordenadas',
+    !!popupRoute &&
+      /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=-?\d+\.\d+,-?\d+\.\d+&travelmode=driving$/.test(popupRoute.href) &&
+      popupRoute.target === '_blank',
+    popupRoute ? popupRoute.href : 'sin enlace');
+
   // La gráfica no debe pintarse mientras el popup/mapa están ocultos (dibujaría
   // con el tamaño de respaldo y se vería cortada al volver): se guarda la serie
   // y se repinta en cuanto vuelve a ser visible.
@@ -508,6 +521,19 @@ async function testHTTP(browser, server) {
   log('Popup', 'Click en fila de la tabla no abre el popup con el mapa oculto',
     !!rowToMap && rowToMap.openedInTable === false && !!rowToMap.id,
     rowToMap ? `popup:${rowToMap.openedInTable} id:${rowToMap.id}` : 'sin filas');
+
+  // La ficha de la estación repite el enlace de ruta (es donde el usuario mira
+  // la estación desde la tabla, sin abrir el mapa).
+  const detailRoute = await page.evaluate(() => {
+    switchDetailTab('info');
+    const a = document.getElementById('detailRoute');
+    if (!a) return null;
+    return { href: a.getAttribute('href'), visible: a.offsetParent !== null, display: a.style.display };
+  });
+  log('Detalle', 'Enlace Cómo llegar en la ficha',
+    !!detailRoute && detailRoute.display !== 'none' && detailRoute.visible &&
+      /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=-?\d+\.\d+,-?\d+\.\d+&travelmode=driving$/.test(detailRoute.href),
+    detailRoute ? detailRoute.href : 'sin enlace');
 
   await page.evaluate(() => setActiveTab('tab-map'));
   await sleep(800);

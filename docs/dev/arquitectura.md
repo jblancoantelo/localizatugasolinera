@@ -8,6 +8,17 @@ en [`AGENTS.md`](../../AGENTS.md); aquí va el detalle.
 - **Mapa único**: una instancia Leaflet reutilizada entre tabs vía CSS `display: none` / `block`.
 - **Vistas del mapa**: 10 vistas definidas en `TILE_CONFIGS` (`js/map.js`) con **varios proveedores por vista** (`urls`). Si el primero no carga (4 `tileerror` sin ningún tile OK) se pasa al siguiente, y `TILE_URL_PREFERRED` recuerda el que funcionó en la sesión. El orden del `<select id="mapStyle">` es **alfabético** por etiqueta (test A-Z), pero la vista por defecto la marca el `<option selected>` (`satellite`), no la posición. Las URLs de CARTO llevan `?key=` obligatoria: sin ella devuelven una marca de agua con status 200 que no dispara `tileerror`.
 
+### Ruta al punto (🧭 Cómo llegar)
+
+`stationRouteUrl(lat, lng)` (`js/helpers.js`) monta
+`https://www.google.com/maps/dir/?api=1&destination=lat,lng&travelmode=driving`.
+**No se pasa `origin`**: Google Maps usa la posición actual del dispositivo, así
+que la app no pide permiso de geolocalización ni depende de `STATE.userLat`, y
+el enlace es universal (abre la app en Android/iOS y el mapa web en escritorio).
+Se usa en `popupHtml()` (`js/map.js`, clase `.popup-route`) y en `showDetail()`
+(`js/table.js`, nodo `#detailRoute`). Si la estación no tiene coordenadas
+válidas devuelve `null` y el enlace se oculta.
+
 ### Gráficas (canvas) — `js/chart-core.js` compartido
 
 Hay **dos** gráficas (panel de detalle y popup del mapa) y las dos usan las mismas primitivas de `js/chart-core.js`, cargado **antes** que `chart-engine.js` en `index.html`:

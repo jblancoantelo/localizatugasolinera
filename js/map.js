@@ -110,10 +110,15 @@ function popupHtml(d) {
   const isFav = STATE.favorites.includes(d.IDEESS);
   const star = `<span class="fav-btn${isFav ? ' on' : ''}" data-id="${d.IDEESS}">${isFav ? '★' : '☆'}</span> `;
   const fuelsHtml = items.length ? `<div class="popup-fuels">${items.join('<br>')}</div>` : '';
+  const route = stationRouteUrl(d.Latitud, d['Longitud (WGS84)']);
+  const routeHtml = route
+    ? `<a class="popup-route" href="${route}" target="_blank" rel="noopener noreferrer">🧭 Cómo llegar</a>`
+    : '';
   return `<div class="popup-container">
   <div class="popup-tab-content" data-ptab-content="info">
     <strong>${star}${d.Rótulo||''}</strong>
     <div class="popup-addr">${d.Dirección||''}, ${d.Localidad||''}</div>
+    ${routeHtml}
     ${fuelsHtml}
   </div>
   <div class="popup-tab-content" data-ptab-content="history" style="display:none" data-id="${d.IDEESS}">

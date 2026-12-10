@@ -49,6 +49,17 @@ function dist(lat1,lon1,lat2,lon2) {
   return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
 }
 
+// URL de ruta hasta una estación en Google Maps. Sin `origin` Google usa la
+// posición actual del dispositivo, así que no hay que pedir geolocalización.
+// Devuelve null si las coordenadas no son válidas.
+function stationRouteUrl(lat, lng) {
+  const la = parseFloat(norm(lat));
+  const lo = parseFloat(norm(lng));
+  if (isNaN(la) || isNaN(lo)) return null;
+  return 'https://www.google.com/maps/dir/?api=1&destination=' +
+    la.toFixed(6) + ',' + lo.toFixed(6) + '&travelmode=driving';
+}
+
 function getFuelPrice(st, key) { return parsePrice(st[key]); }
 
 function getFirstFuelPrice(st) {

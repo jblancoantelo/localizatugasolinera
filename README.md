@@ -27,6 +27,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 - Si el proveedor de una vista no devuelve tiles (host bloqueado o caído) se cambia solo al proveedor de respaldo en vez de dejar el mapa en gris
 - Marcadores coloreados por precio
 - Popup con datos de la estación e histórico de precios
+- Enlace **🧭 Cómo llegar** en el popup (y en la ficha de la tabla): abre Google Maps con la ruta en coche desde tu posición actual, sin pedir permiso de geolocalización
 - Posicionamiento manual (clic derecho) y geolocalización automática
 - Filtro de distancia radial desde tu ubicación
 
@@ -132,7 +133,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 ```powershell
 npm install                # playwright + web-push
 
-npm test                   # 244 tests (237 HTTP + 7 file://) - suite completa
+npm test                   # 246 tests (239 HTTP + 7 file://) - suite completa
 node check-syntax.mjs      # sintaxis de todo el JS (incluye el <script> inline del HTML)
 npm run bump               # regenera ASSETS de sw.js + incrementa APP_VERSION y BUILD_TIME
 npm run sync-assets        # solo regenera la lista ASSETS de sw.js
@@ -184,7 +185,7 @@ npm run check-docs         # valida que AGENTS.md y docs/dev/*.md no se han desi
 | Notificaciones | Web Push API + Periodic Background Sync |
 | Service Worker | Cache-first + Network-first híbrido, precaché generado por script |
 | Chat IA | Pestaña **General** (misma pregunta a todos los proveedores visibles, en paralelo) + 7 proveedores (Groq, Mistral, OpenRouter, LLM7.io, NVIDIA vía Worker, Google Gemini, Chrome Built-in AI) |
-| Tests | Playwright (244 tests, servidor HTTP inline) |
+| Tests | Playwright (246 tests, servidor HTTP inline) |
 | Desarrollo | [OpenCode](https://opencode.ai) con modelos DeepSeek (libres) |
 
 ---

@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 244 tests: 237 contra HTTP + 7 contra `file://`
+- Ejecuta 246 tests: 239 contra HTTP + 7 contra `file://`
 - Empieza por la sección 17 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -70,6 +70,7 @@ node docs/test/full_test.mjs
 | 4.4 | Click en fila → detail | ✅ | — | Bottom sheet `#detailPanel` se abre |
 | 4.5 | Contenido del detail | ✅ | — | `#detailBrand` contiene nombre + estrella favorito |
 | 4.6 | Cerrar detail | ✅ | — | Click ✕ cierra panel, selectedId se limpia |
+| 4.7 | Enlace Cómo llegar | ✅ | — | `#detailRoute` apunta a `google.com/maps/dir` con las coordenadas de la estación |
 
 ### 5. Histórico de precios (detail panel)
 
@@ -133,6 +134,7 @@ node docs/test/full_test.mjs
 | 11.8 | Gráfica oculta y repintado | ✅ | — | Oculta (popup cerrado / otra pestaña) no pinta con tamaño de respaldo y `redrawPopupCharts()` la repinta al tamaño real |
 | 11.9 | Click en fila desde la tabla | ✅ | — | Con el mapa oculto (`tab-table`) no se abre el popup; `STATE.selectedId` se conserva |
 | 11.10 | Tabla → Mapa | ✅ | — | Al volver a `tab-map` el popup se abre ya medido (sin texto fuera del fondo blanco) |
+| 11.11 | Enlace Cómo llegar | ✅ | — | `.popup-route` apunta a `google.com/maps/dir?…&destination=lat,lng&travelmode=driving` y abre en pestaña nueva |
 
 ### 12. Persistencia tras F5
 
@@ -145,7 +147,7 @@ node docs/test/full_test.mjs
 
 ## Resultados actuales
 
-**244 tests — 244 ✅ 0 ❌**
+**246 tests — 246 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -158,14 +160,14 @@ node docs/test/full_test.mjs
 | Filtros | 1 ✅ | — |
 | Tabs (clase+panel+btn) | 1 ✅ | 1 ✅ |
 | Tabla | 3 ✅ | — |
-| Detail | 3 ✅ | — |
+| Detail | 4 ✅ | — |
 | Histórico | 4 ✅ | — |
 | Ambos | 2 ✅ | — |
 | Config | 4 ✅ | 1 ✅ |
 | Mapa | 9 ✅ | — |
 | Geo | 1 ✅ | — |
 | Búsqueda | 1 ✅ | 1 ✅ |
-| Popup | 11 ✅ | — |
+| Popup | 12 ✅ | — |
 | Persistencia | 6 ✅ | — |
 | Caché (limpiar caché borra de verdad) | 1 ✅ | — |
 | Push Notifications | 8 ✅ | — |
@@ -175,7 +177,7 @@ node docs/test/full_test.mjs
 | Build (sección 17) | 5 ✅ | — |
 | Comparador de litros (sección 18) | 7 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 15 ✅ | — |
-| **Total** | **237 ✅** | **7 ✅** |
+| **Total** | **239 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 

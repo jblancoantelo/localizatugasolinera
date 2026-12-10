@@ -11,6 +11,34 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-10] — Enlace «Cómo llegar» en popup y ficha
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/helpers.js` | Nueva `stationRouteUrl(lat, lng)`: URL de Google Maps `dir/?api=1&destination=lat,lng&travelmode=driving`, sin `origin` (Google usa la posición actual) y `null` si las coordenadas no son válidas |
+| `js/map.js` | `popupHtml()` pinta `.popup-route` («🧭 Cómo llegar») bajo la dirección, con `target="_blank"` |
+| `js/table.js`, `index.html` | La ficha de la estación añade `#detailRoute`; `showDetail()` actualiza su `href` y lo oculta si faltan coordenadas |
+| `css/styles.css` | Estilos `.popup-route` y `.detail-panel .detail-route` (píldora azul, mismo lenguaje visual que los controles del popup) |
+| `docs/test/full_test.mjs` | Tests «Enlace Cómo llegar con coordenadas» (popup) y «Enlace Cómo llegar en la ficha»; la suite pasa a **246 tests** (239 HTTP + 7 `file://`) |
+| `sw.js`, `manifest.json` | `APP_VERSION` 58 → 59 y `?v=59` en los iconos (lo hace `bump-version.mjs`) |
+
+### Por qué hacía falta
+
+- La app servía para *encontrar* la gasolinera barata, pero no para **ir**. Había
+  que copiar la dirección a mano y abrir otra app.
+
+### Qué se hizo
+
+- El popup del mapa y la ficha de la tabla llevan un enlace directo a la ruta en
+  coche de Google Maps. Se usan las coordenadas de la estación en vez de la
+  dirección: es más fiable con direcciones del Ministerio incompletas o
+  repetidas.
+- Deliberadamente **sin `origin`**: Google Maps resuelve la posición actual por
+  su cuenta, así que no se pide permiso de geolocalización ni se depende de que
+  el usuario haya pulsado 📍 antes. La URL es un universal link: app en
+  Android/iOS, mapa web en escritorio.
+- Verificado con `check-syntax.mjs` y la suite completa.
+
 ## [2026-12-10] — Filtro de combustible jerárquico
 
 | Cambio | Detalle |
