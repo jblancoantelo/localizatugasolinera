@@ -11,7 +11,8 @@
     "bump": "node scripts/bump-version.mjs",
     "sync-assets": "node scripts/sync-sw-assets.mjs",
     "check-assets": "node scripts/sync-sw-assets.mjs --check",
-    "check-cla": "node scripts/check-cla.mjs"
+    "check-cla": "node scripts/check-cla.mjs",
+    "check-docs": "node scripts/check-docs.mjs"
   },
   "repository": {
     "type": "git",

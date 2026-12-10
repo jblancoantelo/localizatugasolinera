@@ -6,7 +6,7 @@ que saber **siempre**; el detalle de cada área vive en `docs/dev/` y se lee
 
 ## Workflow obligatorio
 
-1. **Antes de commit, incrementar APP_VERSION**:
+1. **Antes de commit, incrementar APP_VERSION** (solo si cambian `index.html`, `manifest.json`, `sw.js` o un asset de `css/`, `js/` o `icons/`; un commit de **solo documentación** no toca la versión, porque forzaría una actualización del SW en todos los clientes sin motivo):
    ```powershell
    node scripts/bump-version.mjs
    ```
@@ -77,8 +77,8 @@ Romper cualquiera de estas ya ha costado un commit o un bug en producción.
 | `sw.js`, `ASSETS`, `APP_VERSION`, manifest, precaché | [`docs/dev/build-assets.md`](./docs/dev/build-assets.md) |
 | "esto ya se intentó y falló" | [`docs/dev/trampas.md`](./docs/dev/trampas.md) |
 | licencia, CLA, cabeceras SPDX | [`docs/dev/licencia-cla.md`](./docs/dev/licencia-cla.md) |
-| push: flujos, config, VAPID, checklist | [`docs/dev/push.md`](./docs/dev/push.md) |
-| push: log de eventos, problemas conocidos | [`docs/PUSH_NOTIFICATIONS.md`](./docs/PUSH_NOTIFICATIONS.md) |
+| añadir un combustible, un proveedor de IA, una tarjeta de Config o un test | [`docs/dev/playbooks.md`](./docs/dev/playbooks.md) |
+| push: flujos, config, VAPID, log, checklist, problemas | [`docs/PUSH_NOTIFICATIONS.md`](./docs/PUSH_NOTIFICATIONS.md) |
 | API del Ministerio (endpoints, campos, errores) | [`docs/API.md`](./docs/API.md) |
 | tests: secciones y contadores | [`docs/test/TEST_PLAN.md`](./docs/test/TEST_PLAN.md) |
 | ideas futuras y descartadas | [`docs/ROADMAP.md`](./docs/ROADMAP.md) |
@@ -86,7 +86,7 @@ Romper cualquiera de estas ya ha costado un commit o un bug en producción.
 | por qué de cada cambio | [`docs/CHANGELOG.md`](./docs/CHANGELOG.md) |
 
 Si cambias comportamiento en un área, actualiza **su** documento además de
-`README`/`CHANGELOG`/`TEST_PLAN`.
+`README.md`, `docs/CHANGELOG.md` y `docs/test/TEST_PLAN.md`.
 
 ## Módulos compartidos cliente ↔ Service Worker
 
@@ -111,6 +111,7 @@ npm run bump                  # sync de ASSETS + APP_VERSION + BUILD_TIME
 npm run sync-assets           # solo ASSETS
 npm run check-assets          # verifica ASSETS sin escribir
 npm run check-cla -- --list   # lista las firmas del CLA
+npm run check-docs            # docs vs código (símbolos, rutas, enlaces, cifras)
 ```
 
 Servidor manual para depurar en el navegador:
@@ -124,7 +125,7 @@ node -e "const h=require('http'),fs=require('fs');h.createServer((q,r)=>{let p=q
 | Archivo | Propósito |
 |---------|-----------|
 | `index.html` | Toolbar + content + tabs + bottom sheet |
-| `css/styles.css` | ~430 líneas responsive |
+| `css/styles.css` | Hoja única de estilos responsive |
 | `js/state.js` | STATE global + definiciones combustibles |
 | `js/helpers.js` | Funciones auxiliares (precios, distancia, descuentos, `comparePrices()`, `formatLogTime()`) |
 | `js/db.js` | IndexedDB compartido (cliente + SW): cache, favoritos, config |
@@ -144,5 +145,6 @@ node -e "const h=require('http'),fs=require('fs');h.createServer((q,r)=>{let p=q
 | `scripts/bump-version.mjs` | Regenera `ASSETS` e incrementa `APP_VERSION` + `BUILD_TIME` |
 | `scripts/sync-sw-assets.mjs` | Genera el bloque `ASSETS` de `sw.js` desde `index.html` + `manifest.json` |
 | `check-syntax.mjs` | Comprueba la sintaxis de todo el JS del repo y del `<script>` inline del HTML |
+| `scripts/check-docs.mjs` | Detecta deriva doc↔código: símbolos, rutas, enlaces, comandos y cifras |
 | `workers/nvidia-proxy.js` | Cloudflare Worker del proxy de NVIDIA (CORS + secreto `NVIDIA_API_KEY`) |
 | `workers/wrangler.toml` | Nombre del Worker, entrypoint y `ALLOWED_ORIGIN` opcional |

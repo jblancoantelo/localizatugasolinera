@@ -23,6 +23,23 @@ Sin backend ni servidor push externo. El chequeo de precios lo ejecuta el Servic
 6. Click en notificación → clients.openWindow + postMessage → app abre con detalle
 ```
 
+### Suscripción y clic en la notificación
+
+```
+1. 🔔 en la toolbar → subscribeUserToPush() (js/push-notifications.js)
+2. La PushSubscription se guarda en localStorage
+3. registerPeriodicSync('check-favorite-prices', { minInterval: checkInterval horas })
+4. La config (checkInterval, priceFallDays, cacheTtl) se copia al store `config`
+   para que el SW la lea sin depender del cliente
+...
+5. notificationclick → clients.openWindow(scopePath)
+   + postMessage('open-favorite', favoriteId)
+6. main.js recibe el mensaje → setActiveTab('tab-table') + showDetail(stationId)
+```
+
+El intervalo de `periodicSync` y el del `setInterval` de respaldo son el mismo
+`checkInterval` de Config, así que cambiar las horas en la UI afecta a los dos.
+
 ### Arquitectura del log
 
 ```
@@ -101,6 +118,21 @@ Hardcodeada en `push-notifications.js`. Clave privada no necesaria (no hay backe
 | `checkInterval` | 1-24h | 8 | Horas entre chequeos |
 | `priceFallDays` | 0-90d | 3 | Días de histórico a comparar |
 | `cacheTtl` | 0-∞ | 12 | Horas de validez de caché tras actualizar |
+
+En Config: toggle enable/disable, los tres campos anteriores y un estado
+`✓` verde / `✗` rojo de la suscripción (`#pushNotifStatus`).
+
+### Checklist de la suscripción
+
+- [ ] Botón 🔔 visible en toolbar
+- [ ] Service Worker registrado
+- [ ] Suscripción en localStorage al click 🔔
+- [ ] Config inputs actualizan `STATE` + localStorage + IndexedDB
+- [ ] periodicSync registrado (`getTags` incluye `check-favorite-prices`)
+- [ ] `Notification.permission === 'granted'`
+- [ ] Favoritos guardados en IndexedDB (`dbGetAll('favorites')`)
+- [ ] Notificación aparece cuando el precio cae X días
+- [ ] Clic en la notificación abre la app + el detalle de la estación
 
 ## Push Log — Registro de actividad
 

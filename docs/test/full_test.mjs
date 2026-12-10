@@ -6,6 +6,7 @@ import http from 'http';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { checkDocs } from '../../scripts/check-docs.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -2799,6 +2800,13 @@ function testBuild() {
   log('Build', 'Los iconos del manifest llevan la ?v= de APP_VERSION (fuerza la re-descarga)',
     manifest.icons.length > 0 && sinVersion.length === 0,
     sinVersion.length ? 'sin versionar: ' + sinVersion.map(i => i.src).join(', ') : '?v=' + version);
+
+  // La documentación está partida en AGENTS.md + docs/dev/*.md. Este test impide
+  // que un refactor la deje citando funciones o cifras que ya no existen.
+  const docs = checkDocs(ROOT);
+  log('Build', 'La documentación sigue sincronizada con el código (símbolos, rutas, comandos y cifras)',
+    docs.errors.length === 0,
+    docs.errors.length ? docs.errors.slice(0, 3).join(' · ') : `${docs.docs} documentos, ${docs.symbols} símbolos`);
 }
 
 async function main() {

@@ -61,7 +61,9 @@ node check-syntax.mjs             # sintaxis de todo el JS
 ## 3. Reglas que no se pueden romper
 
 Antes de tocar nada, lee [`AGENTS.md`](./AGENTS.md): es la referencia real de
-convenios. Los puntos que más fallan en las PRs:
+convenios. El detalle de cada área (chat IA, histórico, almacenamiento, mapa,
+build, push…) está en [`docs/dev/`](./docs/dev/), y el índice de `AGENTS.md` dice
+cuál toca leer antes de cambiar cada cosa. Los puntos que más fallan en las PRs:
 
 - **Sintaxis:** `node check-syntax.mjs` en verde.
 - **Tests:** `node docs/test/full_test.mjs` completo en verde. Una PR con tests

@@ -26,3 +26,24 @@ Compila cada fichero de `js/`, `sw.js`, el Worker y los scripts; los que usan
 sintaxis de módulo se validan con `node --check` sobre una copia temporal.
 También valida los `<script>` **inline** de `index.html` (donde se registra el
 SW), que ningún test alcanza.
+
+## `check-docs.mjs` — red anti-deriva de la documentación
+
+`npm run check-docs` (y el test "Build > La documentación sigue sincronizada…"
+de la sección 17) valida que `AGENTS.md` y `docs/dev/*.md` no mienten:
+
+- **Símbolos**: toda constante en mayúsculas, función y clave `gasolineras_*`
+  citada en backticks existe en el código. Las excepciones deliberadas
+  (anti-ejemplos, cosas eliminadas) van en `ALLOWED_SYMBOLS`.
+- **Rutas**: los ficheros citados existen (se resuelven desde la raíz, desde el
+  propio doc o por nombre). Los directorios acaban en `/`.
+- **Enlaces**: los enlaces relativos entre documentos no están rotos.
+- **Comandos**: los scripts de `npm` citados existen en `package.json`.
+- **Cifras**: los valores volátiles (días de histórico, TTL del catálogo de
+  modelos, tamaño de los rings, tarjetas de Config, paneles de IA, iconos del
+  manifest, vistas del mapa, peticiones en paralelo, mensajes por proveedor) se
+  leen del código y se exigen literalmente en el documento que los declara.
+
+Al cambiar una de esas cifras en el código, el test falla hasta que se
+actualiza el documento. Es la diferencia entre documentación y documentación
+que sigue siendo cierta.

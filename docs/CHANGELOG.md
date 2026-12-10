@@ -11,6 +11,58 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-09] — AGENTS.md se parte por áreas y la documentación se autoverifica
+
+| Cambio | Detalle |
+|--------|---------|
+| `AGENTS.md` | Pasa de 55,5k a ~11k caracteres (−80 %): workflow, reglas de oro, índice de documentación, módulos compartidos con el SW, comandos y tabla de archivos clave. El detalle se mueve, sin resumir, a `docs/dev/` |
+| `docs/dev/*.md` (9) | `arquitectura`, `chat-ia`, `chat-ia-modelos`, `historico-cache`, `storage-db`, `build-assets`, `trampas`, `licencia-cla` y `playbooks`: cada uno se lee solo si se toca esa área |
+| `docs/dev/playbooks.md` | Guías de "añadir X": un combustible, un proveedor de IA, una tarjeta de Config y un test |
+| `scripts/check-docs.mjs` (nuevo) | Detecta deriva doc↔código: símbolos documentados que ya no existen, rutas y enlaces rotos, `npm run` sin script y cifras desfasadas (días de histórico, TTL, rings, tarjetas, paneles, iconos, vistas, paralelismo) |
+| `package.json` | Nuevo script `npm run check-docs` |
+| `docs/test/full_test.mjs` | Sección 17 suma el test que ejecuta `checkDocs()`; la suite pasa a **244 tests** (237 HTTP + 7 file://) |
+| `docs/PUSH_NOTIFICATIONS.md` | Absorbe `docs/dev/push.md` (flujos, config, checklist) y queda como única verdad del push; un solo puntero en `AGENTS.md` |
+| `README.md` | Comando `check-docs`, contador a 244 y fuera el número de líneas de `styles.css` (nunca se actualizaba) |
+| `CONTRIBUTING.md` | Apunta a `docs/dev/` como detalle por área, además de `AGENTS.md` |
+| `docs/test/TEST_PLAN.md` | Sección 17 con 5 tests, totales a **244 (237 + 7)** y arreglado el enlace roto a `PUSH_NOTIFICATIONS_QUICK_START.md` |
+
+### Por qué hacía falta
+
+- `AGENTS.md` se inyectaba entero en cada petición al agente (~14.000 tokens) y
+  era el 80 % contexto irrelevante para el cambio en curso.
+- Al partirlo en nueve documentos aparecía el riesgo contrario: nueve documentos
+  que se quedan mentirosos en silencio. Los números volátiles (`~430 líneas`,
+  contadores, tamaños de ring) ya estaban desfasados.
+- `docs/dev/push.md` y `docs/PUSH_NOTIFICATIONS.md` contaban lo mismo con dos
+  redacciones; en el siguiente cambio de push una se habría quedado atrás.
+
+### Qué se hizo
+
+- El corte fue **cortar y pegar**: cada frase movida se conserva literalmente.
+  Un auditor comparó `0122f6d:AGENTS.md` contra `AGENTS.md` + `docs/dev/*.md`:
+  670 spans de código, 286 identificadores y 15 números con unidad, sin
+  pérdidas. Solo se fusionaron duplicados (dos bloques de comandos, dos bullets
+  de "Reset filtros") y se distribuyeron las "Decisiones técnicas clave" por su área.
+- La regla de `bump` se afinó: un commit de **solo documentación** no sube
+  `APP_VERSION`, porque forzaría una actualización del SW en todos los clientes
+  sin motivo.
+- El push se unificó en `docs/PUSH_NOTIFICATIONS.md` con la checklist de
+  suscripción que vivía en el documento de área.
+- `check-docs.mjs` se apoya en `ALLOWED_SYMBOLS`/`ALLOWED_PATHS` para los
+  anti-ejemplos (`dbClear`, `docs/mejoras-petrol.md`, `tabMap`…), de modo que
+  documentar algo eliminado sigue siendo posible sin romper el test.
+
+### Verificación
+
+- `node scripts/check-docs.mjs`: 10 documentos (AGENTS.md + 9 de área), 478
+  símbolos únicos, rutas, enlaces, comandos y cifras OK.
+- `node check-syntax.mjs`: 21/21 ficheros OK.
+- Suite completa: **244 tests** (237 HTTP + 7 file://), 244 ✅ 0 ❌.
+- Sin cambios en `index.html`, `manifest.json` ni `sw.js`: **no** se ejecutó
+  `npm run bump`.
+
+---
+
 ## [2026-12-09] — La API del Ministerio cambia de dominio
 
 | Cambio | Detalle |

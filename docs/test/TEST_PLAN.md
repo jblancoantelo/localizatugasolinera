@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 243 tests: 236 contra HTTP + 7 contra `file://`
+- Ejecuta 244 tests: 237 contra HTTP + 7 contra `file://`
 - Empieza por la sección 17 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -145,7 +145,7 @@ node docs/test/full_test.mjs
 
 ## Resultados actuales
 
-**243 tests — 243 ✅ 0 ❌**
+**244 tests — 244 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -172,10 +172,10 @@ node docs/test/full_test.mjs
 | Helpers (norm/parsePrice/comparePrices) | 14 ✅ | — |
 | Chat IA (sección 15) | 127 ✅ | — |
 | Ring logs (sección 16) | 7 ✅ | — |
-| Build (sección 17) | 4 ✅ | — |
+| Build (sección 17) | 5 ✅ | — |
 | Comparador de litros (sección 18) | 7 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 15 ✅ | — |
-| **Total** | **236 ✅** | **7 ✅** |
+| **Total** | **237 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 
@@ -310,7 +310,7 @@ Los dos logs de actividad comparten `createRingLog(max)` de `js/storage.js`
 
 ## 17. Build (automatizado, sin navegador)
 
-Lee los ficheros del disco antes de lanzar Chromium (4 tests):
+Lee los ficheros del disco antes de lanzar Chromium (5 tests):
 
 - La lista `ASSETS` de `sw.js` cubre **todo** lo que referencian `index.html` y
   `manifest.json` (los `src`/`href` del HTML y el `"src"` de los iconos del JSON,
@@ -323,6 +323,12 @@ Lee los ficheros del disco antes de lanzar Chromium (4 tests):
 - Los iconos del `manifest.json` llevan `?v=<APP_VERSION>`: sin la query Chrome
   (sobre todo Android) reutiliza el bitmap del icono cacheado por URL y el
   lanzador se queda con la imagen antigua. Lo escribe `bump-version.mjs`
+- **La documentación sigue sincronizada con el código**: `checkDocs()` (de
+  `scripts/check-docs.mjs`) valida que los símbolos citados en `AGENTS.md` y
+  `docs/dev/*.md` existen, que las rutas y enlaces no están rotos, que los
+  comandos `npm run` tienen script y que las cifras declaradas (días de
+  histórico, TTL, rings, tarjetas, paneles…) cuadran. Es la red que impide que
+  el split de documentación se pudra en silencio
 
 ## 18. Comparador de precios por litros (automatizado)
 
@@ -404,7 +410,7 @@ No automatizado en `full_test.mjs` (requiere el módulo real de IA). Verificado 
 **Notas**:
 - Tests 14.1-14.10 automatizados en `full_test.mjs`
 - 14.9 se evalua inyectando lógica en page context (no requiere notificación real)
-- Para testing manual sin esperar X horas, ver [PUSH_NOTIFICATIONS_QUICK_START.md](./PUSH_NOTIFICATIONS_QUICK_START.md)
+- Para testing manual sin esperar X horas, ver [PUSH_NOTIFICATIONS.md](./PUSH_NOTIFICATIONS.md)
 
 ## Bugs conocidos y fixes aplicados
 
