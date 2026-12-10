@@ -65,6 +65,15 @@ fila en pantallas estrechas y el toolbar ganaba una línea de más.
 
 Los emoji de los grupos van en `<span class="filter-ico">` y el texto en `<span class="label-text">`: en móvil el texto se oculta (`.filter-group-label .label-text { display: none }`) y el icono se agranda a 1 rem sin afectar al texto de escritorio.
 
+El filtro `#fuelFilter` es **jerárquico**. `populateFuelFilter()` (`js/api.js`)
+pinta un `<optgroup>` por cada entrada de `FUEL_GROUPS` (Gasolina, Gasóleo) con
+una opción «todas» (su `value` es el nombre del grupo) y, debajo, cada subtipo
+disponible en los datos (95/98 E5/E10, A/Premium/B…) como opción propia. Los
+combustibles sueltos (GLP, AdBlue, Hidrógeno) van en un `optgroup` «Otros».
+Elegir un subtipo filtra como combustible individual (`FUEL_KEYS[nombre]`);
+elegir la opción de grupo mantiene el comportamiento de `FUEL_GROUPS`.
+
+
 En móvil (`.toolbar-groups` con `flex-wrap: wrap`) los grupos se separan con
 `row-gap`/`column-gap` para que las filas no parezcan un bloque apelotonado, y
 `.price-legend` usa `flex-wrap: nowrap` para que la leyenda verde/amarillo/rojo

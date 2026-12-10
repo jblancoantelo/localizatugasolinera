@@ -10,7 +10,8 @@ es una lista, se genera desde una sola fuente**; casi nunca hay que editar
    es el campo tal cual lo devuelve la API del Ministerio (ojo: `Gasoleo A` sin
    tilde, `Gases licuados del petroleo`…).
 2. Si debe agruparse en el selector de histórico (Gasolina / Gasóleo),
-   añadirlo también a `FUEL_GROUPS`.
+   añadirlo también a `FUEL_GROUPS`; el filtro de la toolbar lo colgará como
+   `<optgroup>` con una opción «todas» y el subtipo como opción propia.
 3. **No** hay que tocar `index.html` ni los `<option>`: el filtro de la toolbar
    (`populateFuelFilter()` en `js/api.js`) se construye desde los datos, y los
    combos de histórico, tabla, popup del mapa y chat IA iteran `FUEL_NAMES`,

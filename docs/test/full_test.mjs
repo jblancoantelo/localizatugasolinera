@@ -135,7 +135,8 @@ async function testHTTP(browser, server) {
   if (total === 0) { await ctx.close(); return; }
 
   const fuelOpts = await page.locator('#fuelFilter option').count();
-  log('Filtros', `Combustible: ${fuelOpts - 1} opciones`, fuelOpts > 1);
+  const fuelGroups = await page.locator('#fuelFilter optgroup').count();
+  log('Filtros', `Combustible: ${fuelOpts - 1} opciones en ${fuelGroups} grupos`, fuelOpts > 1 && fuelGroups >= 2);
 
   // --- Cross-check: Tab CSS class + panel visibility ---
   const TAB_DEFS = [

@@ -49,7 +49,7 @@ node docs/test/full_test.mjs
 | 2.1 | Carga de provincias | ✅ | — | Selector poblado con 52 provincias desde API |
 | 2.2 | Seleccionar provincia | ✅ | — | fetchProvinceData() carga estaciones de la provincia |
 | 2.3 | Datos visibles | ✅ | — | STATE.data con estaciones (ej: 155 en Albacete) |
-| 2.4 | Filtro combustible poblado | ✅ | — | fuelFilter con opciones de combustibles disponibles |
+| 2.4 | Filtro combustible poblado y jerárquico | ✅ | — | `#fuelFilter` con `<optgroup>` (Gasolina / Gasóleo / Otros): cada grupo tiene su opción «todas» y sus subtipos (95/98, A/Premium/B…) seleccionables por separado |
 
 ### 3. Tabs — clase CSS + panel + botón activo
 

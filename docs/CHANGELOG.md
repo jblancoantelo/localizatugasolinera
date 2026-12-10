@@ -11,6 +11,32 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-10] — Filtro de combustible jerárquico
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/api.js` | `populateFuelFilter()` pinta un `<optgroup>` por grupo (`Gasolina`, `Gasóleo`) con una opción «todas» (value = nombre del grupo) y cada subtipo disponible como opción propia (95/98 E5/E10, A/Premium/B…); los combustibles sueltos van en `<optgroup>` «Otros» |
+| `index.html` | `#fuelFilter` de 100 → 130 px para que el subtipo elegido se lea sin recortes |
+| `docs/test/full_test.mjs` | El test de filtros comprueba también que hay ≥2 `<optgroup>` y lo refleja en el mensaje |
+| `docs/test/TEST_PLAN.md`, `docs/dev/arquitectura.md`, `docs/dev/playbooks.md`, `README.md` | Documentada la jerarquía del selector y cómo se cuelga un combustible nuevo |
+| `sw.js`, `manifest.json` | `APP_VERSION` 57 → 58 y `?v=58` en los iconos (lo hace `bump-version.mjs`) |
+
+### Por qué hacía falta
+
+- El selector mezclaba en una sola lista los grupos (`Gasolina`, `Gasóleo`) y
+  los combustibles sueltos, así que no había forma de elegir **95 o 98** (ni
+  A, Premium…) sin perder la vista agrupada.
+
+### Qué se hizo
+
+- Los grupos pasan a ser `<optgroup>`: dentro de Gasolina se puede escoger
+  «Gasolina (todas)», «Gasolina 95 E5» o «Gasolina 98 E5», y lo mismo en
+  Gasóleo y en Otros (GLP, AdBlue, Hidrógeno).
+- La opción de grupo conserva como `value` el nombre del grupo, de modo que
+  `FUEL_GROUPS[...]` en filtros, precios, histórico, comparador y chat IA sigue
+  funcionando sin cambios.
+- Verificado con `check-syntax.mjs` y la suite completa.
+
 ## [2026-12-10] — Toolbar móvil: refrescar y limpiar filtros pegados
 
 | Cambio | Detalle |

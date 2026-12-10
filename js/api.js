@@ -96,16 +96,35 @@ function populateFuelFilter(data) {
   });
   const sel = document.getElementById('fuelFilter');
   sel.innerHTML = '<option value="">Combustible</option>';
+  // Jerárquico: cada grupo (Gasolina, Gasóleo) se pinta como un <optgroup> con
+  // una opción "todas" más sus subtipos (95/98, A/Premium/B…) seleccionables
+  // por separado. El valor de la opción de grupo sigue siendo el nombre del
+  // grupo, así que el resto del código (FUEL_GROUPS[...]) no cambia.
   for (const [gname, members] of Object.entries(FUEL_GROUPS)) {
-    if (members.some(m => fset.has(m))) {
-      const o = document.createElement('option'); o.value = gname; o.textContent = gname;
-      sel.appendChild(o);
-    }
+    const avail = members.filter(m => fset.has(m));
+    if (!avail.length) continue;
+    const og = document.createElement('optgroup');
+    og.label = gname;
+    const all = document.createElement('option');
+    all.value = gname;
+    all.textContent = gname + ' (todas)';
+    og.appendChild(all);
+    avail.forEach(m => {
+      const o = document.createElement('option'); o.value = m; o.textContent = m;
+      og.appendChild(o);
+    });
+    sel.appendChild(og);
   }
-  Array.from(fset).filter(f => !GROUP_MEMBERS.has(f)).sort().forEach(f => {
-    const o = document.createElement('option'); o.value = f; o.textContent = f;
-    sel.appendChild(o);
-  });
+  const others = Array.from(fset).filter(f => !GROUP_MEMBERS.has(f)).sort();
+  if (others.length) {
+    const og = document.createElement('optgroup');
+    og.label = 'Otros';
+    others.forEach(f => {
+      const o = document.createElement('option'); o.value = f; o.textContent = f;
+      og.appendChild(o);
+    });
+    sel.appendChild(og);
+  }
 }
 
 function setLoading(active) {
