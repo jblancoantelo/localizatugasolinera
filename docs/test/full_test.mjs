@@ -466,13 +466,25 @@ async function testHTTP(browser, server) {
   const popupRoute = await page.evaluate(() => {
     const a = document.querySelector('.leaflet-popup-content .popup-route');
     if (!a) return null;
-    return { href: a.getAttribute('href'), target: a.getAttribute('target'), inHead: !!a.closest('.popup-head') };
+    const close = document.querySelector('.leaflet-container a.leaflet-popup-close-button');
+    const ar = a.getBoundingClientRect();
+    const cr = close ? close.getBoundingClientRect() : null;
+    return {
+      href: a.getAttribute('href'),
+      target: a.getAttribute('target'),
+      inHead: !!a.closest('.popup-head'),
+      closeFont: close ? parseFloat(getComputedStyle(close).fontSize) : 0,
+      gap: cr ? Math.round(cr.left - ar.right) : -1
+    };
   });
   log('Popup', 'Enlace Cómo llegar con coordenadas',
     !!popupRoute && popupRoute.inHead &&
       /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=-?\d+\.\d+,-?\d+\.\d+&travelmode=driving$/.test(popupRoute.href) &&
       popupRoute.target === '_blank',
     popupRoute ? popupRoute.href : 'sin enlace');
+  log('Popup', 'La ✕ es mayor y no toca el botón Cómo llegar',
+    !!popupRoute && popupRoute.closeFont >= 20 && popupRoute.gap >= 8,
+    popupRoute ? `✕ ${popupRoute.closeFont}px, hueco ${popupRoute.gap}px` : 'sin popup');
 
   // Los combustibles del popup se pintan igual que en la ficha: mismo punto
   // (tamaño, forma y color por la clase .dot g/o/r) y el nombre en negrita.

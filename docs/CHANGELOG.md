@@ -11,6 +11,23 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-11] — Popup: ✕ más grande y separada de «Cómo llegar»
+
+| Cambio | Detalle |
+|--------|---------|
+| `css/styles.css` | `.leaflet-container a.leaflet-popup-close-button` pasa de 18 a 26 px con glifo de 24 px (y hover oscuro); `.popup-route` lleva `margin-right: 24px` para dejar hueco con la ✕; `.popup-head strong` anula el `margin-bottom` del popup |
+| `docs/test/full_test.mjs` | Nuevo test que mide el tamaño de la ✕ (≥20 px) y el hueco con el pill (≥8 px); la suite pasa a **248 tests** (241 HTTP + 7 `file://`) |
+| `sw.js`, `manifest.json` | `APP_VERSION` 62 → 63 y `?v=63` en los iconos (lo hace `bump-version.mjs`) |
+
+### Por qué hacía falta
+
+- La ✕ de Leaflet (18 px) quedaba justo encima del botón «Cómo llegar» y era fácil pulsar una cosa por otra, sobre todo en móvil.
+
+### Qué se hizo
+
+- Se agranda la ✕ y se aplica un margen derecho al pill para que entre ambos quede un hueco de ~13 px. La cabecera (nombre + botón) sigue en una sola línea.
+- Verificado con `check-syntax.mjs` y la suite completa (**248 tests**).
+
 ## [2026-12-11] — Popup y ficha con los combustibles iguales
 
 | Cambio | Detalle |

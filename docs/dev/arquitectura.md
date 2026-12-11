@@ -7,6 +7,7 @@ en [`AGENTS.md`](../../AGENTS.md); aquí va el detalle.
 
 - **Mapa único**: una instancia Leaflet reutilizada entre tabs vía CSS `display: none` / `block`.
 - **Vistas del mapa**: 10 vistas definidas en `TILE_CONFIGS` (`js/map.js`) con **varios proveedores por vista** (`urls`). Si el primero no carga (4 `tileerror` sin ningún tile OK) se pasa al siguiente, y `TILE_URL_PREFERRED` recuerda el que funcionó en la sesión. El orden del `<select id="mapStyle">` es **alfabético** por etiqueta (test A-Z), pero la vista por defecto la marca el `<option selected>` (`satellite`), no la posición. Las URLs de CARTO llevan `?key=` obligatoria: sin ella devuelven una marca de agua con status 200 que no dispara `tileerror`.
+- **Cerrar del popup**: la ✕ de Leaflet (18 px) se agranda a 26 px con glifo de 24 px (`.leaflet-container a.leaflet-popup-close-button`) y `.popup-route` lleva `margin-right: 24px` para dejar hueco entre ambos. Ya no compiten por el mismo píxel en móvil.
 - **Combustibles del popup = combustibles de la ficha**: `popupHtml()` y `allFuelsHtml()` emiten el mismo marcado (`<span class="dot g|o|r"></span>` + nombre), y `.popup-fuels` copia la rejilla de `.detail-panel .fuels` (dos columnas, nombre en negrita con `:nth-child(odd)`), con la segunda columna `minmax(0, 1fr)` para que el popup no se desborde. El punto es el mismo `.dot` global (7 px), no un círculo inline. Test: «Combustibles con el mismo punto y nombre en negrita que la tabla».
 
 ### Ruta al punto (🧭 Cómo llegar)
