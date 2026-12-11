@@ -470,7 +470,8 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
   text-decoration: none;
 }
 .popup-route:hover { background: #d2e3fc; }
-.popup-fuels { font-size: 0.78rem; line-height: 1.5; }
+.popup-fuels { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.05rem 0.6rem; font-size: 0.75rem; }
+.popup-fuels span:nth-child(odd) { font-weight: 600; }
 .popup-tabs { display: flex; margin-top: 6px; border-top: 1px solid #eee; }
 .popup-tab { flex: 1; text-align: center; padding: 4px 2px; cursor: pointer; font-size: 0.68rem; color: #888; border: none; background: none; transition: all 0.15s; border-radius: 0; }
 .popup-tab.active { color: #1a73e8; font-weight: 600; border-bottom: 2px solid #1a73e8; }

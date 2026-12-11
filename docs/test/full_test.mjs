@@ -474,6 +474,32 @@ async function testHTTP(browser, server) {
       popupRoute.target === '_blank',
     popupRoute ? popupRoute.href : 'sin enlace');
 
+  // Los combustibles del popup se pintan igual que en la ficha: mismo punto
+  // (tamaño, forma y color por la clase .dot g/o/r) y el nombre en negrita.
+  const fuelsLook = await page.evaluate(() => {
+    const wrap = document.querySelector('.leaflet-popup-content .popup-fuels');
+    if (!wrap) return null;
+    const row = wrap.querySelector('span');
+    const dot = wrap.querySelector('.dot');
+    if (!row || !dot) return null;
+    const probe = document.createElement('span');
+    probe.className = dot.className;
+    document.body.appendChild(probe);
+    const pd = getComputedStyle(dot), qd = getComputedStyle(probe);
+    const same = ['width', 'height', 'borderRadius', 'backgroundColor'].every(k => pd[k] === qd[k]);
+    probe.remove();
+    return {
+      same,
+      weight: getComputedStyle(row).fontWeight,
+      cols: getComputedStyle(wrap).gridTemplateColumns,
+      rows: wrap.children.length
+    };
+  });
+  log('Popup', 'Combustibles con el mismo punto y nombre en negrita que la tabla',
+    !!fuelsLook && fuelsLook.same && Number(fuelsLook.weight) >= 600 &&
+      fuelsLook.cols.split(' ').length === 2 && fuelsLook.rows >= 4,
+    fuelsLook ? `punto:${fuelsLook.same} peso:${fuelsLook.weight} cols:${fuelsLook.cols} celdas:${fuelsLook.rows}` : 'sin combustibles');
+
   // La gráfica no debe pintarse mientras el popup/mapa están ocultos (dibujaría
   // con el tamaño de respaldo y se vería cortada al volver): se guarda la serie
   // y se repinta en cuanto vuelve a ser visible.

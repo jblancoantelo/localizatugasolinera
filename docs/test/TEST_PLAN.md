@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 246 tests: 239 contra HTTP + 7 contra `file://`
+- Ejecuta 247 tests: 240 contra HTTP + 7 contra `file://`
 - Empieza por la sección 17 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -135,6 +135,7 @@ node docs/test/full_test.mjs
 | 11.9 | Click en fila desde la tabla | ✅ | — | Con el mapa oculto (`tab-table`) no se abre el popup; `STATE.selectedId` se conserva |
 | 11.10 | Tabla → Mapa | ✅ | — | Al volver a `tab-map` el popup se abre ya medido (sin texto fuera del fondo blanco) |
 | 11.11 | Enlace Cómo llegar | ✅ | — | `.popup-route` apunta a `google.com/maps/dir?…&destination=lat,lng&travelmode=driving` y abre en pestaña nueva |
+| 11.12 | Combustibles iguales a la ficha | ✅ | — | El `.dot` del popup mide y se ve igual que el de la tabla y el nombre va en negrita en dos columnas |
 
 ### 12. Persistencia tras F5
 
@@ -147,7 +148,7 @@ node docs/test/full_test.mjs
 
 ## Resultados actuales
 
-**246 tests — 246 ✅ 0 ❌**
+**247 tests — 247 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -167,7 +168,7 @@ node docs/test/full_test.mjs
 | Mapa | 9 ✅ | — |
 | Geo | 1 ✅ | — |
 | Búsqueda | 1 ✅ | 1 ✅ |
-| Popup | 12 ✅ | — |
+| Popup | 13 ✅ | — |
 | Persistencia | 6 ✅ | — |
 | Caché (limpiar caché borra de verdad) | 1 ✅ | — |
 | Push Notifications | 8 ✅ | — |
@@ -177,7 +178,7 @@ node docs/test/full_test.mjs
 | Build (sección 17) | 5 ✅ | — |
 | Comparador de litros (sección 18) | 7 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 15 ✅ | — |
-| **Total** | **239 ✅** | **7 ✅** |
+| **Total** | **240 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 

@@ -11,6 +11,24 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-11] — Popup y ficha con los combustibles iguales
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/map.js` | `popupHtml()` deja de pintar un círculo inline de 9 px y pasa a usar el mismo marcado que `allFuelsHtml()`: `<span class="dot g\|o\|r"></span>` + nombre, sin `:` |
+| `css/styles.css` | `.popup-fuels` copia la rejilla de `.detail-panel .fuels` (dos columnas, `gap: 0.05rem 0.6rem`, 0.75 rem), con la segunda columna `minmax(0, 1fr)` para no desbordar el popup, y pone el nombre en negrita con `:nth-child(odd)` |
+| `docs/test/full_test.mjs` | Nuevo test que mide el `.dot` del popup contra uno de la misma clase y comprueba el peso 600 y las dos columnas; la suite pasa a **247 tests** (240 HTTP + 7 `file://`) |
+| `sw.js`, `manifest.json` | `APP_VERSION` 61 → 62 y `?v=62` en los iconos (lo hace `bump-version.mjs`) |
+
+### Por qué hacía falta
+
+- El popup usaba su propio círculo (9 px, borde gris) y una lista con `nombre: precio`, mientras la ficha usaba el `.dot` de 7 px y dos columnas con el nombre en negrita. Al cambiar entre mapa y tabla, los mismos combustibles se veían distintos.
+
+### Qué se hizo
+
+- Una sola fuente visual: la clase `.dot` global y la misma rejilla en las dos vistas. Ahora el color (verde/naranja/rojo por percentiles), el tamaño, la forma y la negrita coinciden.
+- Verificado con `check-syntax.mjs` y la suite completa (**247 tests**).
+
 ## [2026-12-11] — «Cómo llegar» junto al nombre de la estación
 
 | Cambio | Detalle |

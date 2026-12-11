@@ -104,12 +104,12 @@ function popupHtml(d) {
     const display = getFuelPriceDisplay(d, key);
     if (display !== null) {
       const dv = getDiscountedFuelPrice(d, key);
-      items.push(`<span style="display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid #999;background:${fuelColorHex(dv)};margin-right:3px"></span> ${name}: ${display}`);
+      items.push(`<span><span class="dot ${fuelColor(dv)}"></span> ${name}</span><span>${display}</span>`);
     }
   }
   const isFav = STATE.favorites.includes(d.IDEESS);
   const star = `<span class="fav-btn${isFav ? ' on' : ''}" data-id="${d.IDEESS}">${isFav ? '★' : '☆'}</span> `;
-  const fuelsHtml = items.length ? `<div class="popup-fuels">${items.join('<br>')}</div>` : '';
+  const fuelsHtml = items.length ? `<div class="popup-fuels">${items.join('')}</div>` : '';
   const route = stationRouteUrl(d.Latitud, d['Longitud (WGS84)']);
   const routeHtml = route
     ? `<a class="popup-route" href="${route}" target="_blank" rel="noopener noreferrer">🧭 Cómo llegar</a>`
