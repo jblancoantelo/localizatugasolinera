@@ -11,6 +11,30 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-11] — «Cómo llegar» junto al nombre de la estación
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/map.js` | El popup envuelve el nombre y el botón en `.popup-head` (flex): el nombre se queda a la izquierda y `.popup-route` a la derecha, en la misma línea; el enlace deja de ir bajo la dirección |
+| `index.html` | La ficha agrupa `#detailBrand` y `#detailRoute` en `.detail-head` (flex), con el botón a la derecha del nombre |
+| `css/styles.css` | `.popup-head`/`.detail-head` con `justify-content: space-between`; el nombre encoge y el botón no se parte (`white-space: nowrap`); fuera los márgenes que lo separaban de la dirección |
+| `sw.js`, `manifest.json` | `APP_VERSION` 59 → 60 y `?v=60` en los iconos (lo hace `bump-version.mjs`) |
+
+### Por qué hacía falta
+
+- Con el enlace bajo la dirección, en el popup robaba una línea de más y
+  separaba el nombre de los precios; en la ficha alargaba la cabecera. El
+  botón es una acción de la estación, así que su sitio natural es al lado del
+  nombre.
+
+### Qué se hizo
+
+- Se mantiene la lógica intacta (`stationRouteUrl()` y `showDetail()`), solo
+  cambia la estructura del encabezado y el CSS. Se usa flexbox en vez de
+  posicionamiento absoluto para que un nombre largo se parta y el botón siga
+  visible en móvil.
+- Verificado con `check-syntax.mjs` y la suite completa (**246 tests**).
+
 ## [2026-12-10] — Enlace «Cómo llegar» en popup y ficha
 
 | Cambio | Detalle |

@@ -15,9 +15,11 @@ en [`AGENTS.md`](../../AGENTS.md); aquí va el detalle.
 **No se pasa `origin`**: Google Maps usa la posición actual del dispositivo, así
 que la app no pide permiso de geolocalización ni depende de `STATE.userLat`, y
 el enlace es universal (abre la app en Android/iOS y el mapa web en escritorio).
-Se usa en `popupHtml()` (`js/map.js`, clase `.popup-route`) y en `showDetail()`
-(`js/table.js`, nodo `#detailRoute`). Si la estación no tiene coordenadas
-válidas devuelve `null` y el enlace se oculta.
+Se usa en `popupHtml()` (`js/map.js`, `.popup-route` dentro de `.popup-head`)
+y en `showDetail()` (`js/table.js`, `#detailRoute` dentro de `.detail-head`).
+En ambas vistas el botón va en la misma línea que el nombre, alineado a la
+derecha. Si la estación no tiene coordenadas válidas devuelve `null` y el
+enlace se oculta.
 
 ### Gráficas (canvas) — `js/chart-core.js` compartido
 

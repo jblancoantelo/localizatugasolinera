@@ -410,10 +410,12 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 .detail-panel .handle { width: 32px; height: 3px; background: #ddd; border-radius: 2px; margin: 0 auto 0.4rem; }
 .detail-panel h3 { font-size: 0.82rem; margin-bottom: 0.1rem; }
+.detail-panel .detail-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.detail-panel .detail-head h3 { flex: 1 1 auto; min-width: 0; margin: 0 0 0.1rem; }
 .detail-panel .addr { font-size: 0.72rem; color: #666; margin-bottom: 0.3rem; }
 .detail-panel .detail-route {
-  display: inline-block; margin: 0 0 0.45rem; padding: 0.2rem 0.55rem;
-  font-size: 0.7rem; font-weight: 600;
+  flex: 0 0 auto; margin: 0 0 0.1rem; padding: 0.15rem 0.5rem;
+  font-size: 0.68rem; font-weight: 600; white-space: nowrap;
   color: #1a73e8; background: #e8f0fe; border-radius: 999px;
   text-decoration: none;
 }
@@ -459,9 +461,11 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 /* === Map popup tabs === */
 .popup-container { min-width: 260px; }
 .popup-addr { font-size: 0.72rem; color: #666; margin: 0 0 6px; }
+.popup-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; margin-bottom: 2px; }
+.popup-head strong { flex: 1 1 auto; min-width: 0; }
 .popup-route {
-  display: inline-block; margin: 0 0 6px; padding: 2px 8px;
-  font-size: 0.72rem; font-weight: 600;
+  flex: 0 0 auto; margin: 0; padding: 2px 8px;
+  font-size: 0.68rem; font-weight: 600; white-space: nowrap;
   color: #1a73e8; background: #e8f0fe; border-radius: 999px;
   text-decoration: none;
 }

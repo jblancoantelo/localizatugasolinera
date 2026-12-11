@@ -466,10 +466,10 @@ async function testHTTP(browser, server) {
   const popupRoute = await page.evaluate(() => {
     const a = document.querySelector('.leaflet-popup-content .popup-route');
     if (!a) return null;
-    return { href: a.getAttribute('href'), target: a.getAttribute('target') };
+    return { href: a.getAttribute('href'), target: a.getAttribute('target'), inHead: !!a.closest('.popup-head') };
   });
   log('Popup', 'Enlace Cómo llegar con coordenadas',
-    !!popupRoute &&
+    !!popupRoute && popupRoute.inHead &&
       /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=-?\d+\.\d+,-?\d+\.\d+&travelmode=driving$/.test(popupRoute.href) &&
       popupRoute.target === '_blank',
     popupRoute ? popupRoute.href : 'sin enlace');
@@ -528,10 +528,15 @@ async function testHTTP(browser, server) {
     switchDetailTab('info');
     const a = document.getElementById('detailRoute');
     if (!a) return null;
-    return { href: a.getAttribute('href'), visible: a.offsetParent !== null, display: a.style.display };
+    return {
+      href: a.getAttribute('href'),
+      visible: a.offsetParent !== null,
+      display: a.style.display,
+      inHead: !!a.closest('.detail-head')
+    };
   });
   log('Detalle', 'Enlace Cómo llegar en la ficha',
-    !!detailRoute && detailRoute.display !== 'none' && detailRoute.visible &&
+    !!detailRoute && detailRoute.display !== 'none' && detailRoute.visible && detailRoute.inHead &&
       /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=-?\d+\.\d+,-?\d+\.\d+&travelmode=driving$/.test(detailRoute.href),
     detailRoute ? detailRoute.href : 'sin enlace');
 

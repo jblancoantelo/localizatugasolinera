@@ -116,9 +116,11 @@ function popupHtml(d) {
     : '';
   return `<div class="popup-container">
   <div class="popup-tab-content" data-ptab-content="info">
-    <strong>${star}${d.Rótulo||''}</strong>
+    <div class="popup-head">
+      <strong>${star}${d.Rótulo||''}</strong>
+      ${routeHtml}
+    </div>
     <div class="popup-addr">${d.Dirección||''}, ${d.Localidad||''}</div>
-    ${routeHtml}
     ${fuelsHtml}
   </div>
   <div class="popup-tab-content" data-ptab-content="history" style="display:none" data-id="${d.IDEESS}">
