@@ -64,7 +64,7 @@ function renderApiLog() {
   }
   // El ring guarda de más antiguo a más reciente; la UI muestra al revés.
   el.innerHTML = entries.slice().reverse().map(l =>
-    `<div style="margin-bottom:0.1rem">${l.time} <span style="color:${l.ok ? '#2e7d32' : '#c62828'}">${l.ms}</span> ${l.url}</div>`
+    `<div style="margin-bottom:0.1rem">${escapeHtml(l.time)} <span style="color:${l.ok ? '#2e7d32' : '#c62828'}">${escapeHtml(l.ms)}</span> ${escapeHtml(l.url)}</div>`
   ).join('');
 }
 

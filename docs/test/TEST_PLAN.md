@@ -19,8 +19,8 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 248 tests: 241 contra HTTP + 7 contra `file://`
-- Empieza por la sección 17 (build), que lee ficheros del disco sin abrir el navegador
+- Ejecuta 255 tests: 248 contra HTTP + 7 contra `file://`
+- Empieza por la sección 18 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
 
@@ -147,9 +147,21 @@ node docs/test/full_test.mjs
 | 12.3 | Cambiar TTL de caché a 24 h | ✅ | — | Se guarda `cacheTtl: 24` en `gasolineras_state` (localStorage) |
 | 12.4 | Recargar tras cambiar el TTL | ✅ | — | El input, `STATE.cacheTtl` y el `push_config` de IndexedDB siguen en 24 h |
 
+### 17. Seguridad de la presentación (XSS, SRI y secretos)
+
+| # | Acción | HTTP | file:// | Resultado esperado |
+|---|--------|------|---------|-------------------|
+| 17.1 | `escapeHtml()` con etiquetas, comillas, `&`, `null` y `undefined` | ✅ | — | Escapa los cinco caracteres y devuelve `''` con nulos |
+| 17.2 | `popupHtml()` con `Rótulo`/`Dirección`/`Localidad` maliciosos | ✅ | — | No crea nodos `img` ni `b`; el texto queda escapado |
+| 17.3 | `doSort()` con una estación maliciosa | ✅ | — | Las dos tablas escapan marca, localidad y dirección |
+| 17.4 | Logs de push y API con HTML | ✅ | — | Los visores no inyectan nodos y muestran el texto literal |
+| 17.5 | Envío a Gemini y listado de modelos | ✅ | — | La clave va en `x-goog-api-key`; nunca aparece `?key=` en la URL |
+| 17.6 | Carga de Leaflet | ✅ | — | CSS y JS con `integrity` SHA-256, `crossorigin` y `defer` en el JS |
+| 17.7 | `offline.html` | ✅ | — | Sin `href="javascript:"`; reintenta con un botón |
+
 ## Resultados actuales
 
-**248 tests — 248 ✅ 0 ❌**
+**255 tests — 255 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -176,8 +188,9 @@ node docs/test/full_test.mjs
 | Helpers (norm/parsePrice/comparePrices) | 14 ✅ | — |
 | Chat IA (sección 15) | 127 ✅ | — |
 | Ring logs (sección 16) | 7 ✅ | — |
-| Build (sección 17) | 5 ✅ | — |
-| Comparador de litros (sección 18) | 7 ✅ | — |
+| Seguridad (sección 17) | 7 ✅ | — |
+| Build (sección 18) | 5 ✅ | — |
+| Comparador de litros (sección 19) | 7 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 15 ✅ | — |
 | **Total** | **241 ✅** | **7 ✅** |
 

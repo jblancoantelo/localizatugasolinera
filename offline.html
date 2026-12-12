@@ -34,7 +34,8 @@ p { color: #666; line-height: 1.6; margin-bottom: 1.5rem; }
   <div class="icon">⛽</div>
   <h1>Sin conexión</h1>
   <p>No tienes conexión a Internet en este momento. Los datos mostrados pueden no estar actualizados.</p>
-  <a class="btn" href="javascript:location.reload()">Reintentar</a>
+  <button class="btn" id="retryBtn" type="button">Reintentar</button>
 </div>
+<script>document.getElementById('retryBtn').addEventListener('click', function () { location.reload(); });</script>
 </body>
 </html>

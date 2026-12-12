@@ -172,9 +172,11 @@ const AI_PROVIDERS = {
     defaultModel: 'gemini-3.8-flash',
     models: ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.7-flash'],
     async send(apiKey, model, messages, signal) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+      // La clave va en cabecera (x-goog-api-key), no en la URL: las query
+      // strings acaban en historiales, proxies y logs.
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
       const contents = messages.map(m => ({ parts: [{ text: m.content }] }));
-      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents }), signal });
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }, body: JSON.stringify({ contents }), signal });
       if (!res.ok) throw await aiHttpError(res);
       const data = await res.json();
       return data.candidates?.[0]?.content?.parts?.[0]?.text || '(sin respuesta)';
@@ -607,10 +609,11 @@ async function fetchAiModels(provider, apiKey, signal) {
   // Worker al reenviar). El resto usa su /models con la clave del usuario.
   const base = config.viaProxy ? aiProviderUrl(provider, config.listModelsUrl) : config.listModelsUrl;
   const url = provider === 'google'
-    ? `${base}?key=${encodeURIComponent(apiKey)}&pageSize=200`
+    ? `${base}?pageSize=200`
     : base;
   const headers = { 'Accept': 'application/json' };
-  if (provider !== 'google' && !config.viaProxy && !config.listModelsNoAuth) headers['Authorization'] = 'Bearer ' + apiKey;
+  if (provider === 'google') headers['x-goog-api-key'] = apiKey;
+  else if (!config.viaProxy && !config.listModelsNoAuth) headers['Authorization'] = 'Bearer ' + apiKey;
   let res;
   try {
     res = await fetch(url, { headers, signal });
@@ -769,7 +772,7 @@ function initAiModelRefreshButtons() {
       } else if (res.reason === 'nokey') {
         addAiMessage(messagesEl, '⚠️ ' + aiProviderNotReadyMessage(provider), 'warn');
       } else {
-        addAiMessage(messagesEl, '❌ No se pudo actualizar el catálogo: ' + ((res.error && res.error.message) || res.reason), 'error');
+        addAiMessage(messagesEl, '❌ No se pudo actualizar el catálogo: ' + escapeAiHtml((res.error && res.error.message) || res.reason), 'error');
       }
     });
   }
@@ -782,8 +785,8 @@ function warnAiModelUnavailable(provider, model, detail, onRefreshed) {
   const div = document.createElement('div');
   div.className = 'ia-msg warn';
   const label = provider.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-  div.innerHTML = '⚠️ <b>El modelo <code>' + model + '</code> ya no está disponible en ' + label + '.</b>'
-    + (detail ? '<br><span class="ia-warn-detail">' + detail + '</span>' : '')
+  div.innerHTML = '⚠️ <b>El modelo <code>' + escapeAiHtml(model) + '</code> ya no está disponible en ' + label + '.</b>'
+    + (detail ? '<br><span class="ia-warn-detail">' + escapeAiHtml(detail) + '</span>' : '')
     + '<br><button class="ia-warn-btn">🔄 Ver los modelos disponibles ahora</button>';
   const btn = div.querySelector('.ia-warn-btn');
   btn.addEventListener('click', async () => {
@@ -796,7 +799,7 @@ function warnAiModelUnavailable(provider, model, detail, onRefreshed) {
       addAiMessage(messagesEl, '📋 Hay <b>' + res.models.length + '</b> modelos disponibles en ' + label + '. El desplegable de arriba ya está actualizado — elige uno y vuelve a enviar tu mensaje.', 'info');
       if (typeof onRefreshed === 'function') onRefreshed(res);
     } else {
-      addAiMessage(messagesEl, '❌ No se pudo consultar el catálogo: ' + ((res.error && res.error.message) || res.reason || 'sin conexión'), 'error');
+      addAiMessage(messagesEl, '❌ No se pudo consultar el catálogo: ' + escapeAiHtml((res.error && res.error.message) || res.reason || 'sin conexión'), 'error');
       btn.remove();
     }
   });
@@ -1812,10 +1815,10 @@ async function handleAiSend(provider, modelSelect, input, messagesEl, sendBtn) {
     // Si el fallo es por el modelo (retirado, no disponible para esta cuenta o
     // inexistente) no basta con mostrar el error: se ofrece el catalogo nuevo.
     if (AI_MODEL_ERROR_RE.test(err.message || '')) {
-      addAiMessage(messagesEl, '❌ Error: ' + err.message, 'error');
+      addAiMessage(messagesEl, '❌ Error: ' + escapeAiHtml(err.message), 'error');
       warnAiModelUnavailable(provider, model, err.message);
     } else {
-      addAiMessage(messagesEl, '❌ Error: ' + err.message, 'error');
+      addAiMessage(messagesEl, '❌ Error: ' + escapeAiHtml(err.message), 'error');
     }
     updateAiStatus(provider, '❌ Error');
   } finally {
@@ -1912,8 +1915,7 @@ async function handleAiGeneralSend(input, messagesEl, sendBtn) {
 // pasan por aquí: solo assistant y user.
 // ===========================================================================
 function escapeAiHtml(s) {
-  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  return escapeHtml(s);
 }
 
 // Formato en línea. El contenido ya viene escapado, así que cualquier etiqueta

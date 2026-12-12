@@ -53,7 +53,7 @@ function cacheExpiryText(expiresMs, ttlHours) {
 }
 
 function cacheEscapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  return escapeHtml(s);
 }
 
 // Recalcula la etiqueta de caducidad de la barra inferior a partir de la caché

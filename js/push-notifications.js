@@ -55,10 +55,13 @@ async function subscribeUserToPush() {
       const p256dh = subscription.getKey('p256dh');
       const auth = subscription.getKey('auth');
       if (p256dh) p256dhStr = Array.from(new Uint8Array(p256dh)).slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('') + '…';
-      if (auth) authStr = Array.from(new Uint8Array(auth)).map(b => b.toString(16).padStart(2, '0')).join('');
+      // El secreto auth NUNCA se registra entero: con endpoint + auth + p256dh
+      // cualquiera podría enviar notificaciones a este navegador. El endpoint es
+      // una URL-capacidad, así que también se recorta.
+      if (auth) authStr = Array.from(new Uint8Array(auth)).slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('') + '…';
     } catch(e) {}
-    logPushEvent('Subscribe', 'éxito — endpoint: ' + subscription.endpoint + ' | p256dh: ' + p256dhStr + ' | auth: ' + authStr + ' | userVisibleOnly: true');
-    console.log('User subscribed to push notifications:', subscription);
+    logPushEvent('Subscribe', 'éxito — endpoint: ' + subscription.endpoint.slice(0, 48) + '… | p256dh: ' + p256dhStr + ' | auth: ' + authStr + ' | userVisibleOnly: true');
+    console.log('User subscribed to push notifications (endpoint y claves omitidos del log)');
     return true;
   } catch (error) {
     logPushEvent('Subscribe', 'error: ' + error.message);
@@ -130,7 +133,7 @@ function renderPushLog() {
     return;
   }
   el.innerHTML = PUSH_LOG_RING.all().slice().reverse().map(l =>
-    `<div style="margin-bottom:0.1rem">${l.time} <b>${l.event}</b> ${l.detail}</div>`
+    `<div style="margin-bottom:0.1rem">${escapeHtml(l.time)} <b>${escapeHtml(l.event)}</b> ${escapeHtml(l.detail)}</div>`
   ).join('');
 }
 

@@ -108,7 +108,8 @@ function popupHtml(d) {
     }
   }
   const isFav = STATE.favorites.includes(d.IDEESS);
-  const star = `<span class="fav-btn${isFav ? ' on' : ''}" data-id="${d.IDEESS}">${isFav ? '★' : '☆'}</span> `;
+  const siteId = escapeHtml(d.IDEESS);
+  const star = `<span class="fav-btn${isFav ? ' on' : ''}" data-id="${siteId}">${isFav ? '★' : '☆'}</span> `;
   const fuelsHtml = items.length ? `<div class="popup-fuels">${items.join('')}</div>` : '';
   const route = stationRouteUrl(d.Latitud, d['Longitud (WGS84)']);
   const routeHtml = route
@@ -117,13 +118,13 @@ function popupHtml(d) {
   return `<div class="popup-container">
   <div class="popup-tab-content" data-ptab-content="info">
     <div class="popup-head">
-      <strong>${star}${d.Rótulo||''}</strong>
+      <strong>${star}${escapeHtml(d.Rótulo||'')}</strong>
       ${routeHtml}
     </div>
-    <div class="popup-addr">${d.Dirección||''}, ${d.Localidad||''}</div>
+    <div class="popup-addr">${escapeHtml(d.Dirección||'')}, ${escapeHtml(d.Localidad||'')}</div>
     ${fuelsHtml}
   </div>
-  <div class="popup-tab-content" data-ptab-content="history" style="display:none" data-id="${d.IDEESS}">
+  <div class="popup-tab-content" data-ptab-content="history" style="display:none" data-id="${siteId}">
     <div style="display:flex;gap:4px;margin-bottom:6px">
       <select class="popup-history-fuel"></select>
       <select class="popup-history-days">

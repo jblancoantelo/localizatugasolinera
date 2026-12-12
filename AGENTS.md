@@ -64,6 +64,7 @@ Romper cualquiera de estas ya ha costado un commit o un bug en producción.
 - **Service Worker**: todo lo que importa con `importScripts` debe estar en `ASSETS`.
 - **Histórico**: nunca `fetch` directo → `historyRequest()`; fechas `dd-mm-aaaa` → `sortHistoryDates()`, nunca `sort()`; la caché `hist_` es inmutable.
 - **IA**: los modelos caducan; verifica contra `/models` antes de tocar la lista.
+- **HTML generado**: cualquier dato externo (API del Ministerio, localStorage, mensaje de error de un proveedor o del proxy) entra en `innerHTML` **solo** a través de `escapeHtml()` (`js/helpers.js`). `cmpEsc()`, `cacheEscapeHtml()` y `escapeAiHtml()` delegan en ella: no añadir copias nuevas.
 
 ## Índice de documentación
 

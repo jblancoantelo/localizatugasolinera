@@ -11,6 +11,34 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-12] — Endurecimiento de la presentación: XSS, SRI y secretos en los logs
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/helpers.js` | Nuevo `escapeHtml()`: escapa `& < > " '` y tolera `null`/`undefined`. Es la única implementación; `cmpEsc()` (`compare.js`), `cacheEscapeHtml()` (`storage.js`) y `escapeAiHtml()` (`ai-chat.js`) pasan a delegar en ella |
+| `js/map.js`, `js/table.js`, `js/controls.js` | `Rótulo`, `Dirección`, `Localidad`, `IDEESS` y la lista de marcas se escapan antes de entrar en `innerHTML` (popup, las dos tablas y la cabecera de la ficha) |
+| `js/push-notifications.js` | El log de push registra solo los 48 primeros caracteres del endpoint y 8 bytes de `auth`; el `console.log` ya no vuelca la suscripción completa; `renderPushLog()` escapa tiempo, evento y detalle |
+| `js/api.js` | `renderApiLog()` escapa la URL de cada llamada |
+| `js/ai-chat.js` | Los errores del proveedor/proxy y el aviso de modelo retirado pasan por `escapeAiHtml()`; la clave de Gemini viaja en `x-goog-api-key`, nunca en `?key=` (ni en `generateContent` ni en el listado de modelos) |
+| `index.html` | Leaflet 1.9.4 con `integrity` SHA-256 (hashes verificados contra unpkg), `crossorigin="anonymous"` y `defer` en el JS |
+| `offline.html` | El botón «Reintentar» deja de usar `href="javascript:"` y llama a `location.reload()` desde un listener |
+| `docs/test/full_test.mjs` | Nueva sección 17 (7 tests): escapado en helpers, popup, tablas, logs, clave de Gemini, SRI de Leaflet y `offline.html`; la suite pasa a **255 tests** (248 HTTP + 7 `file://`) |
+| `sw.js`, `manifest.json` | `APP_VERSION` 63 → 64 y `?v=64` en los iconos (lo hace `bump-version.mjs`) |
+
+### Por qué hacía falta
+
+- Varios campos que llegan de la API del Ministerio se pintaban con `innerHTML` sin escapar. El riesgo real es moderado (la API es oficial y va por HTTPS), pero el patrón era frágil: un `<img onerror=…>` en un rótulo ejecutaría JavaScript.
+- El log de push guardaba el endpoint completo y el secreto `auth` entero en localStorage (visible en Config). Con endpoint + `auth` + `p256dh` cualquiera puede enviar notificaciones a ese navegador.
+- La clave de Gemini iba como `?key=` en la URL; las query strings acaban en historiales, proxies y logs.
+- Leaflet se cargaba desde unpkg sin `integrity`: un compromiso de la cadena de suministro ejecutaría código ajeno.
+
+### Qué se hizo
+
+- Un solo `escapeHtml()` compartido (y los tres alias locales delegando) aplicado a todos los puntos donde entra dato externo. `compare.js` y `storage.js` ya escapaban con sus propias copias: ahora comparten la implementación.
+- Secretos de push recortados en el log y en consola; la clave de Google en cabecera; SRI verificado con los hashes reales de unpkg; `offline.html` sin URLs `javascript:`.
+- Queda fuera, como estaba previsto: CSP (necesita refactor de scripts/estilos en línea), restringir la clave de CARTO en su panel y guardar solo un flag de push en localStorage.
+- Verificado con `check-syntax.mjs` y la suite completa (**255 tests**).
+
 ## [2026-12-11] — Popup: ✕ más grande y separada de «Cómo llegar»
 
 | Cambio | Detalle |
