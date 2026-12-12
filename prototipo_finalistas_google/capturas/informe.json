@@ -1,0 +1,498 @@
+{
+  "fecha": "2026-12-12T10:57:42.130Z",
+  "total": 98,
+  "ok": 98,
+  "fail": 0,
+  "checks": [
+    {
+      "scope": "01-pulso · mv · arranca",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "01-pulso · mv · consola limpia",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "01-pulso · mv · filtro provincia (Zaragoza)",
+      "ok": true,
+      "detail": "6 est."
+    },
+    {
+      "scope": "01-pulso · mv · grupo Gasolina",
+      "ok": true,
+      "detail": "13 est."
+    },
+    {
+      "scope": "01-pulso · mv · 10 estilos de mapa",
+      "ok": true,
+      "detail": "10 estilos"
+    },
+    {
+      "scope": "01-pulso · mv · popup del mapa",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "01-pulso · mv · gráfica popup 7d",
+      "ok": true,
+      "detail": "7 de 7 días con datos · último punto hoy en vivo"
+    },
+    {
+      "scope": "01-pulso · mv · comparador favoritas (🧮)",
+      "ok": true,
+      "detail": "5 tarjetas"
+    },
+    {
+      "scope": "01-pulso · mv · comparador recalcula litros (25→50)",
+      "ok": true,
+      "detail": "34,38 € → 68,75 €"
+    },
+    {
+      "scope": "01-pulso · mv · comparador desvío + multi-serie",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "01-pulso · mv · IA 8 pestañas",
+      "ok": true,
+      "detail": "8 pestañas"
+    },
+    {
+      "scope": "01-pulso · mv · IA responde con marca de agua",
+      "ok": true,
+      "detail": "2 respuestas"
+    },
+    {
+      "scope": "01-pulso · mv · Config 7 tarjetas acordeón",
+      "ok": true,
+      "detail": "7 tarjetas"
+    },
+    {
+      "scope": "01-pulso · mv · Config Abrir todas",
+      "ok": true,
+      "detail": "7 abiertas"
+    },
+    {
+      "scope": "01-pulso · mv · persistencia F5",
+      "ok": true,
+      "detail": "compareLiters=50"
+    },
+    {
+      "scope": "01-pulso · mv · sin errores JS en flujo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "01-pulso · pc · arranca",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "01-pulso · pc · consola limpia",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "01-pulso · pc · filtro provincia (Zaragoza)",
+      "ok": true,
+      "detail": "6 est."
+    },
+    {
+      "scope": "01-pulso · pc · grupo Gasolina",
+      "ok": true,
+      "detail": "13 est."
+    },
+    {
+      "scope": "01-pulso · pc · 10 estilos de mapa",
+      "ok": true,
+      "detail": "10 estilos"
+    },
+    {
+      "scope": "01-pulso · pc · popup del mapa",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "01-pulso · pc · gráfica popup 7d",
+      "ok": true,
+      "detail": "7 de 7 días con datos · último punto hoy en vivo"
+    },
+    {
+      "scope": "01-pulso · pc · comparador favoritas (🧮)",
+      "ok": true,
+      "detail": "5 tarjetas"
+    },
+    {
+      "scope": "01-pulso · pc · comparador recalcula litros (25→50)",
+      "ok": true,
+      "detail": "34,38 € → 68,75 €"
+    },
+    {
+      "scope": "01-pulso · pc · comparador desvío + multi-serie",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "01-pulso · pc · IA 8 pestañas",
+      "ok": true,
+      "detail": "8 pestañas"
+    },
+    {
+      "scope": "01-pulso · pc · IA responde con marca de agua",
+      "ok": true,
+      "detail": "2 respuestas"
+    },
+    {
+      "scope": "01-pulso · pc · Config 7 tarjetas acordeón",
+      "ok": true,
+      "detail": "7 tarjetas"
+    },
+    {
+      "scope": "01-pulso · pc · Config Abrir todas",
+      "ok": true,
+      "detail": "7 abiertas"
+    },
+    {
+      "scope": "01-pulso · pc · persistencia F5",
+      "ok": true,
+      "detail": "compareLiters=50"
+    },
+    {
+      "scope": "01-pulso · pc · sin errores JS en flujo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "02-torre · mv · arranca",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "02-torre · mv · consola limpia",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "02-torre · mv · filtro provincia (Zaragoza)",
+      "ok": true,
+      "detail": "6 est."
+    },
+    {
+      "scope": "02-torre · mv · grupo Gasolina",
+      "ok": true,
+      "detail": "13 est."
+    },
+    {
+      "scope": "02-torre · mv · 10 estilos de mapa",
+      "ok": true,
+      "detail": "10 estilos"
+    },
+    {
+      "scope": "02-torre · mv · popup del mapa",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "02-torre · mv · gráfica popup 7d",
+      "ok": true,
+      "detail": "7 de 7 días con datos · último punto hoy en vivo"
+    },
+    {
+      "scope": "02-torre · mv · comparador favoritas (🧮)",
+      "ok": true,
+      "detail": "5 tarjetas"
+    },
+    {
+      "scope": "02-torre · mv · comparador recalcula litros (25→50)",
+      "ok": true,
+      "detail": "34,38 € → 68,75 €"
+    },
+    {
+      "scope": "02-torre · mv · comparador desvío + multi-serie",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "02-torre · mv · IA 8 pestañas",
+      "ok": true,
+      "detail": "8 pestañas"
+    },
+    {
+      "scope": "02-torre · mv · IA responde con marca de agua",
+      "ok": true,
+      "detail": "2 respuestas"
+    },
+    {
+      "scope": "02-torre · mv · Config 7 tarjetas acordeón",
+      "ok": true,
+      "detail": "7 tarjetas"
+    },
+    {
+      "scope": "02-torre · mv · Config Abrir todas",
+      "ok": true,
+      "detail": "7 abiertas"
+    },
+    {
+      "scope": "02-torre · mv · persistencia F5",
+      "ok": true,
+      "detail": "compareLiters=50"
+    },
+    {
+      "scope": "02-torre · mv · sin errores JS en flujo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "02-torre · pc · arranca",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "02-torre · pc · consola limpia",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "02-torre · pc · filtro provincia (Zaragoza)",
+      "ok": true,
+      "detail": "6 est."
+    },
+    {
+      "scope": "02-torre · pc · grupo Gasolina",
+      "ok": true,
+      "detail": "13 est."
+    },
+    {
+      "scope": "02-torre · pc · 10 estilos de mapa",
+      "ok": true,
+      "detail": "10 estilos"
+    },
+    {
+      "scope": "02-torre · pc · popup del mapa",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "02-torre · pc · gráfica popup 7d",
+      "ok": true,
+      "detail": "7 de 7 días con datos · último punto hoy en vivo"
+    },
+    {
+      "scope": "02-torre · pc · comparador favoritas (🧮)",
+      "ok": true,
+      "detail": "5 tarjetas"
+    },
+    {
+      "scope": "02-torre · pc · comparador recalcula litros (25→50)",
+      "ok": true,
+      "detail": "34,38 € → 68,75 €"
+    },
+    {
+      "scope": "02-torre · pc · comparador desvío + multi-serie",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "02-torre · pc · IA 8 pestañas",
+      "ok": true,
+      "detail": "8 pestañas"
+    },
+    {
+      "scope": "02-torre · pc · IA responde con marca de agua",
+      "ok": true,
+      "detail": "2 respuestas"
+    },
+    {
+      "scope": "02-torre · pc · Config 7 tarjetas acordeón",
+      "ok": true,
+      "detail": "7 tarjetas"
+    },
+    {
+      "scope": "02-torre · pc · Config Abrir todas",
+      "ok": true,
+      "detail": "7 abiertas"
+    },
+    {
+      "scope": "02-torre · pc · persistencia F5",
+      "ok": true,
+      "detail": "compareLiters=50"
+    },
+    {
+      "scope": "02-torre · pc · sin errores JS en flujo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "03-evo · mv · arranca",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "03-evo · mv · consola limpia",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "03-evo · mv · filtro provincia (Zaragoza)",
+      "ok": true,
+      "detail": "6 est."
+    },
+    {
+      "scope": "03-evo · mv · grupo Gasolina",
+      "ok": true,
+      "detail": "13 est."
+    },
+    {
+      "scope": "03-evo · mv · 10 estilos de mapa",
+      "ok": true,
+      "detail": "10 estilos"
+    },
+    {
+      "scope": "03-evo · mv · popup del mapa",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "03-evo · mv · gráfica popup 7d",
+      "ok": true,
+      "detail": "7 de 7 días con datos · último punto hoy en vivo"
+    },
+    {
+      "scope": "03-evo · mv · comparador favoritas (🧮)",
+      "ok": true,
+      "detail": "5 tarjetas"
+    },
+    {
+      "scope": "03-evo · mv · comparador recalcula litros (25→50)",
+      "ok": true,
+      "detail": "34,38 € → 68,75 €"
+    },
+    {
+      "scope": "03-evo · mv · comparador desvío + multi-serie",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "03-evo · mv · IA 8 pestañas",
+      "ok": true,
+      "detail": "8 pestañas"
+    },
+    {
+      "scope": "03-evo · mv · IA responde con marca de agua",
+      "ok": true,
+      "detail": "2 respuestas"
+    },
+    {
+      "scope": "03-evo · mv · Config 7 tarjetas acordeón",
+      "ok": true,
+      "detail": "7 tarjetas"
+    },
+    {
+      "scope": "03-evo · mv · Config Abrir todas",
+      "ok": true,
+      "detail": "7 abiertas"
+    },
+    {
+      "scope": "03-evo · mv · persistencia F5",
+      "ok": true,
+      "detail": "compareLiters=50"
+    },
+    {
+      "scope": "03-evo · mv · sin errores JS en flujo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "03-evo · pc · arranca",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "03-evo · pc · consola limpia",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "03-evo · pc · filtro provincia (Zaragoza)",
+      "ok": true,
+      "detail": "6 est."
+    },
+    {
+      "scope": "03-evo · pc · grupo Gasolina",
+      "ok": true,
+      "detail": "13 est."
+    },
+    {
+      "scope": "03-evo · pc · 10 estilos de mapa",
+      "ok": true,
+      "detail": "10 estilos"
+    },
+    {
+      "scope": "03-evo · pc · popup del mapa",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "03-evo · pc · gráfica popup 7d",
+      "ok": true,
+      "detail": "7 de 7 días con datos · último punto hoy en vivo"
+    },
+    {
+      "scope": "03-evo · pc · comparador favoritas (🧮)",
+      "ok": true,
+      "detail": "5 tarjetas"
+    },
+    {
+      "scope": "03-evo · pc · comparador recalcula litros (25→50)",
+      "ok": true,
+      "detail": "34,38 € → 68,75 €"
+    },
+    {
+      "scope": "03-evo · pc · comparador desvío + multi-serie",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "03-evo · pc · IA 8 pestañas",
+      "ok": true,
+      "detail": "8 pestañas"
+    },
+    {
+      "scope": "03-evo · pc · IA responde con marca de agua",
+      "ok": true,
+      "detail": "2 respuestas"
+    },
+    {
+      "scope": "03-evo · pc · Config 7 tarjetas acordeón",
+      "ok": true,
+      "detail": "7 tarjetas"
+    },
+    {
+      "scope": "03-evo · pc · Config Abrir todas",
+      "ok": true,
+      "detail": "7 abiertas"
+    },
+    {
+      "scope": "03-evo · pc · persistencia F5",
+      "ok": true,
+      "detail": "compareLiters=50"
+    },
+    {
+      "scope": "03-evo · pc · sin errores JS en flujo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "file:// · arranca sin servidor",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "scope": "file:// · sin pageerror",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

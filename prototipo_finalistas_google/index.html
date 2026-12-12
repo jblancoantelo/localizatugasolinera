@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (C) 2026 Juan Blanco Antelo — Localiza tu Gasolinera -->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Finalistas Google · Síntesis Completa — Gasolineras</title>
+<style>
+  :root{--bg:#eef2f6;--surface:#fff;--surface2:#f4f7fa;--line:#dde4ed;--fg:#0d1620;--fg2:#526375;--brand:#0b62d6;--brandsoft:#e6f0fe;--ok:#0c7c4e;--okbg:#e4f7ee;--r:16px}
+  @media(prefers-color-scheme:dark){:root{--bg:#0b1118;--surface:#151f2b;--surface2:#1b2736;--line:#273545;--fg:#eaf0f6;--fg2:#a5b6c7;--brand:#4d9bff;--brandsoft:#152942;--ok:#3ddc97;--okbg:#0f2c21}}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;background:var(--bg);color:var(--fg);padding:28px 16px 64px;line-height:1.5}
+  .wrap{max-width:1120px;margin:0 auto}
+  h1{font-size:clamp(1.5rem,3.5vw,2.1rem);letter-spacing:-.02em}
+  .sub{color:var(--fg2);margin-top:8px;max-width:78ch}
+  .pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .pill{padding:4px 10px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.75rem;font-weight:700}
+  .pill.ok{background:var(--okbg);color:var(--ok);border-color:transparent}
+  .pill.brand{background:var(--brandsoft);color:var(--brand);border-color:transparent}
+  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:22px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:10px}
+  .tag{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:3px 9px;border-radius:99px;width:fit-content;background:var(--brandsoft);color:var(--brand)}
+  .card h2{font-size:1.15rem}
+  .card p{font-size:.86rem;color:var(--fg2)}
+  .card ul{padding-left:18px;font-size:.82rem;display:grid;gap:3px}
+  .go{margin-top:auto;display:block;text-align:center;padding:11px;border-radius:12px;background:var(--brand);color:#fff;font-weight:800;text-decoration:none}
+  section{margin-top:32px}
+  section h2{font-size:1.1rem;margin-bottom:8px}
+  .tbl-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+  table{width:100%;border-collapse:collapse;font-size:.83rem;min-width:600px}
+  th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left}
+  th{background:var(--surface2);font-size:.72rem;text-transform:uppercase;color:var(--fg2)}
+  td.ok{color:var(--ok);font-weight:800;text-align:center;width:72px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Finalistas Google · Lo mejor de todos los prototipos + 100 % paridad actual</h1>
+    <p class="sub">Nueva síntesis funcional que reúne los hallazgos de <b>los 8 talleres anteriores</b> y cubre las <b>funcionalidades actuales de <code>main</code></b> (incluyendo los 10 combustibles + 2 grupos, el comparador de favoritas por litros 🧮, histórico inmutable con huecos y hoy en vivo, Config en acordeón y Chat IA completo).</p>
+    <div class="pills">
+      <span class="pill ok">32 / 32 funciones de la app</span>
+      <span class="pill brand">+8 patrones UX de los talleres</span>
+      <span class="pill">32 estaciones · 6 provincias</span>
+      <span class="pill">10 combustibles + 2 grupos</span>
+      <span class="pill">100 % offline (file://)</span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <span class="tag">01 · Móvil · Una mano</span>
+      <h2>Pulso &amp; Mapa Vivo</h2>
+      <p>Mapa a pantalla completa con carrusel inferior sincronizado, hoja arrastrable (peek / media / completa), hero de la más barata con sparkline y barra Material 3.</p>
+      <ul>
+        <li>Popup de mapa con Info + Histórico 7d</li>
+        <li>FABs rápidos: GPS, Favoritas, 🧮 Litros, 🚗 Conducción</li>
+        <li>Ventana de compra (<code>🟢 Ahora</code> / <code>⏳ Espera</code>)</li>
+      </ul>
+      <a class="go" href="finalista-01-pulso-mapa.html">Abrir Pulso &amp; Mapa Vivo →</a>
+    </div>
+
+    <div class="card">
+      <span class="tag">02 · Escritorio · 3 columnas</span>
+      <h2>Torre de Control Pro</h2>
+      <p>Pensada para monitores anchos: raíl de filtros + KPIs, área central con Split/Tabla/Comparador/Trayecto/IA/Config e inspector derecho con Ficha/Insights.</p>
+      <ul>
+        <li>Paleta de comandos (<code>Ctrl+K</code>)</li>
+        <li>Tabla 5 columnas con sort dual y paginación</li>
+        <li>Degrada a tablet y móvil con barra inferior</li>
+      </ul>
+      <a class="go" href="finalista-02-torre-control.html">Abrir Torre de Control Pro →</a>
+    </div>
+
+    <div class="card">
+      <span class="tag">03 · Continuidad · Menor riesgo</span>
+      <h2>Una App Evolucionada</h2>
+      <p>Conserva las pestañas <code>tab-map / tab-table / tab-both / tab-ia / tab-config</code> y la toolbar actual, añadiendo todos los módulos nuevos sin romper el modelo mental.</p>
+      <ul>
+        <li>Toolbar responsive con iconos y toggle 🔍 / 🔄</li>
+        <li>Doble comparador: 🧮 Favoritas y ⚖️ Desvío real</li>
+        <li>Planificador 7d + Trayecto en ruta + 🚗 AMOLED</li>
+      </ul>
+      <a class="go" href="finalista-03-evolucion-app.html">Abrir Una App Evolucionada →</a>
+    </div>
+  </div>
+
+  <section>
+    <h2>Qué toma de cada taller</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Taller</th><th>Mejor aportación integrada</th></tr></thead>
+        <tbody>
+          <tr><td><b>prototipo_finalistas</b></td><td>Arquitectura multi-shell compartida + persistencia unificada tras F5</td></tr>
+          <tr><td><b>deepseekv4.1flashfree</b></td><td>Comparador con desvío real, previsión 7d y base de paridad funcional</td></tr>
+          <tr><td><b>bigpickle (1–11)</b></td><td>Torre de 3 columnas, coste total, ruta inteligente, asistente y paleta <code>⌘K</code></td></tr>
+          <tr><td><b>glm5.3flash (v01–v08)</b></td><td>Hero con sparkline, píldora Material 3, gráficas multi-serie y modo noche AMOLED</td></tr>
+          <tr><td><b>musespark1.3free (P1–P6)</b></td><td>Carrusel sincronizado en mapa, popup con gráfica y planificador de trayecto</td></tr>
+          <tr><td><b>mimov2.6flashfree (C1–C6)</b></td><td>Semáforo de ventana de compra (P25/P80) y lectura en voz alta en conducción</td></tr>
+          <tr><td><b>nemotron3.5 (120B y free)</b></td><td>Zona del pulgar, safe areas, comparador 🧮 y responsive unificado</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Paridad con la app actual (32/32)</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Funcionalidad de la app real</th><th>Pulso</th><th>Torre</th><th>Evolución</th></tr></thead>
+        <tbody>
+          <tr><td>10 combustibles + 2 grupos (Gasolina / Gasóleo)</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td></tr>
+          <tr><td>Provincia, Localidad en cascada, Marca multi-selección, Distancia km, Búsqueda 🔍</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td></tr>
+          <tr><td>Estado sin provincia + Limpiar filtros sin re-fetch</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td></tr>
+          <tr><td>Mapa con 10 estilos (A–Z, Satélite por defecto), radio y punto manual</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td></tr>
+          <tr><td>Popup del mapa con pestañas Info / Histórico + gráfica 7d</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td></tr>
+          <tr><td>Tabla 5 columnas (Marca, Precio, Distancia, Localidad, Calle) + sort dual + paginación</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td></tr>
+          <tr><td>Histórico 7–180 días, hoy en vivo, huecos y nota «N de M días con datos»</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td></tr>
+          <tr><td>Comparador de favoritas por litros (🧮) con persistencia</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td></tr>
+          <tr><td>Refresco manual (🔄) y aviso de API caída (503)</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td></tr>
+          <tr><td>Chat IA: General en paralelo + 7 proveedores, 5 prompts, Markdown, ✎, cancelar, historial</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td></tr>
+          <tr><td>Config en acordeón: Descuentos, Caché detallada (.cache-prov), Logs, Push, IA (tabs), Update</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+</body>
+</html>
