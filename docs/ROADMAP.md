@@ -62,3 +62,19 @@ la documentación de histórico. Cambio mediano → rama corta + PR.
 Alternativa mínima: reutilizar el snapshot de `prov_<provincia>` como fallback
 del punto de hoy cuando `STATE.data` esté vacío. Arregla el caso offline de hoy
 pero no rellena ayer si el histórico falla.
+
+## Descartado
+
+- **App Android nativa** (12/12/2026). Se evaluó durante semanas una app Kotlin
+  con Compose, MapLibre, Room y WorkManager, con paridad estricta y sin IA. Se
+  descartó por el doble mantenimiento con un solo desarrollador: no añade
+  ninguna función sobre la PWA salvo presencia en Play y alertas fiables, y
+  Play se consigue igual con un TWA. El análisis completo, las mediciones y el
+  plan por fases quedan en [`decision-android.md`](./dev/decision-android.md).
+- **TWA para entrar en Play**. Viable en días y sin duplicar código, pero la
+  experiencia sigue siendo web y no arregla las alertas; queda como la vía
+  barata si Play se vuelve imprescindible. Exige publicar el fichero de enlaces
+  de activos en la raíz del origen, no en la ruta del proyecto.
+- **Emisor de Web Push propio** (Worker más cron). Daría alertas sin APK, pero
+  reintroduce un servidor y la custodia de claves VAPID. Descartado mientras las
+  alertas no sean el núcleo del producto.

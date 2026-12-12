@@ -82,6 +82,7 @@ Romper cualquiera de estas ya ha costado un commit o un bug en producción.
 | API del Ministerio (endpoints, campos, errores) | [`docs/API.md`](./docs/API.md) |
 | tests: secciones y contadores | [`docs/test/TEST_PLAN.md`](./docs/test/TEST_PLAN.md) |
 | ideas futuras y descartadas | [`docs/ROADMAP.md`](./docs/ROADMAP.md) |
+| por qué se descartó la app Android (PWA frente a TWA y nativo) | [`docs/dev/decision-android.md`](./docs/dev/decision-android.md) |
 | visión general, funcionalidades y stack | [`README.md`](./README.md) |
 | por qué de cada cambio | [`docs/CHANGELOG.md`](./docs/CHANGELOG.md) |
 
