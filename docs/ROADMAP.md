@@ -63,6 +63,87 @@ Alternativa mínima: reutilizar el snapshot de `prov_<provincia>` como fallback
 del punto de hoy cuando `STATE.data` esté vacío. Arregla el caso offline de hoy
 pero no rellena ayer si el histórico falla.
 
+## Plan de mejoras pendientes (MoSCoW)
+
+Lista heredada del antiguo plan de mejoras, revisada el 19/07/2026 y actualizada
+el 12/10/2026. El identificador (`T-xx` técnico, `F-xx` funcional) se mantiene
+para poder referenciarlo. Lo ya entregado (**T-01** parcial, **T-05**, **T-06**)
+vive en [`CHANGELOG.md`](./CHANGELOG.md); aquí solo queda lo que sigue abierto.
+
+### P1 — Must (calidad crítica, bugs potenciales)
+
+| ID | Mejora | Archivos afectados | Esfuerzo |
+|----|--------|--------------------|----------|
+| T-02 | tests unitarios para `comparePrices()`, `parsePrice()`, `getDiscountedPrice()` | `tests/unit/helpers.test.mjs` (nuevo) | 3 h |
+| T-03 | log de errores IndexedDB no silencioso | `js/db.js`, `js/logger.js` | 1 h |
+| T-04 | estado offline real (servir datos cacheados en vez de `offline.html`) | `sw.js` | 2 h |
+
+- **T-01 (a medias)**: `scripts/sync-sw-assets.mjs` + `scripts/bump-version.mjs`
+  ya regeneran `ASSETS` y suben `APP_VERSION`/`BUILD_TIME`, con test que falla si
+  se desincroniza. Falta derivar la versión de un hash de los assets: hoy es un
+  entero que incrementa el script.
+- **T-02**: cubrir con `node:test` + `assert` los casos límite de precios
+  (`"1,459"`, vacío, `null`, descuento mayor que el precio), `formatLogTime()` y
+  los grupos de `FUEL_GROUPS`.
+- **T-03**: los `catch` de IndexedDB resuelven `null` sin dejar rastro; pasa a un
+  `js/logger.js` con niveles (`logError(context, error)`), compartido por
+  `db.js`, `api.js`, `storage.js`.
+- **T-04**: cuando la API falla y no hay respuesta en caché, el SW cae a
+  `offline.html` aunque haya datos en IndexedDB. La idea es cachear también la
+  respuesta de la API y mostrar esos datos antes que la página offline.
+
+### P2 — Should (mantenibilidad)
+
+| ID | Mejora | Archivos afectados | Esfuerzo | Dependencias |
+|----|--------|--------------------|----------|-------------|
+| T-07 | sustituir `window._historyCache` (y `window._aiHistoryCache`) por caché formal en `db.js` | `js/table.js`, `js/map.js`, `js/db.js`, `js/ai-chat.js` | 2 h | T-06 ✅ |
+| T-08 | mover constantes duplicadas a `js/constants.js` | `js/state.js`, `sw.js`, `js/api.js`, `js/db.js`, `js/storage.js`, `js/push-notifications.js` | 1 h | T-10 |
+| T-09 | gestión de errores centralizada (`logger.js`) | `js/logger.js` (nuevo), todos los `.js` | 3 h | — |
+
+- **T-07**: el chat de IA ya no usa solo `window._historyCache`, también
+  `window._aiHistoryCache` para ampliar el rango sin repetir descargas. Migrar
+  ambas a una caché con el rango como parte de la clave (conviven peticiones de
+  7 a 180 días) o, mejor, a un único caché con el rango máximo cargado recortado
+  en memoria, como ya hace `buildAiHistoryLines()`.
+- **T-08**: `APP_VERSION`, `API_BASE`, nombres de caché, claves de localStorage,
+  `DB_NAME`/`DB_VERSION` viven repetidos en varios ficheros; concentrarlos en
+  `js/constants.js` cargado con `importScripts` en el SW.
+- **T-09**: ver T-03; el logger acaba siendo el punto único de errores.
+
+### P3 — Could (features de UX con alta visibilidad)
+
+| ID | Mejora | Archivos afectados | Esfuerzo | Dependencias |
+|----|--------|--------------------|----------|-------------|
+| F-01 | mostrar horario en detail panel y popup | `js/table.js`, `js/map.js`, `index.html`, `css/styles.css` | 30 min | — |
+| F-02 | filtro por código postal | `index.html`, `js/controls.js` | 1 h | — |
+| F-03 | compartir estación (Web Share API + copia al portapapeles) | `js/table.js`, `js/map.js`, `index.html` | 1 h | — |
+| F-04 | calculadora de coste de repostaje | `js/table.js`, `index.html`, `css/styles.css` | 1 h | — |
+| F-05 | indicador de tendencia en tabla (▲/▼ 7 d) | `js/table.js`, `js/controls.js`, `css/styles.css` | 3 h | T-06 ✅ |
+| F-06 | filtro 24 h (solo gasolineras abiertas 24 h) | `index.html`, `js/controls.js` | 1 h | — |
+| F-07 | modo oscuro (variables CSS + `prefers-color-scheme` + toggle en Config) | `css/styles.css`, `index.html` | 3 h | — |
+| F-08 | clustering de marcadores (Leaflet.markercluster por CDN) | `js/map.js`, `index.html` | 4 h | — |
+
+### P4 — Won't (siguiente iteración)
+
+| ID | Mejora | Esfuerzo | Notas |
+|----|--------|----------|-------|
+| T-10 | ES Modules + build step (esbuild) | 12 h | Requiere reestructurar todo el JS |
+| T-11 | dividir `main.js` en 3 archivos | 6 h | Más fácil tras T-10 |
+| T-12 | `STATE` reactivo con `Proxy` | 8 h | Tras T-10 y T-11 |
+| T-13 | dividir `storage.js` en 3 archivos | 3 h | Tras T-10 |
+| T-14 | exportación CSV | 2 h | — |
+| F-09 | comparativa entre provincias | 6 h | Requiere caché multi-provincia |
+| F-10 | más baratos por localidad | 2 h | — |
+| F-11 | detail panel arrastrable | 4 h | — |
+| F-12 | autocompletado en la búsqueda | 1 h | — |
+
+### Orden de implementación recomendado
+
+1. **Quick wins** (~4,5 h): F-01, F-02, F-03, F-04, F-06 y cerrar T-01.
+2. **Refactor técnico** (~15 h): T-08 → T-09/T-03 → T-07 → T-04.
+3. **UX** (~14 h): F-05, F-07, F-08.
+4. **Arquitectura** (~35 h): T-10 → T-11, T-12, T-13.
+
 ## Descartado
 
 - **App Android nativa** (12/12/2026). Se evaluó durante semanas una app Kotlin
