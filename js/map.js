@@ -128,7 +128,7 @@ function popupHtml(d) {
     <div style="display:flex;gap:4px;margin-bottom:6px">
       <select class="popup-history-fuel"></select>
       <select class="popup-history-days">
-        ${HISTORY_DAYS_OPTIONS.map(d => `<option value="${d}"${d === HISTORY_DAYS_MIN ? ' selected' : ''}>${d}d</option>`).join('')}
+        ${HISTORY_DAYS_OPTIONS.map(d => `<option value="${d}"${d === clampHistoryDays(STATE.historyDays) ? ' selected' : ''}>${d}d</option>`).join('')}
       </select>
     </div>
     <div class="popup-chart-wrap">
@@ -427,7 +427,7 @@ async function loadPopupChartForFuel(container, station, fuelName) {
   const metaEl = wrap.querySelector('.popup-history-meta');
   const s = STATE;
   const daysEl = container.querySelector('.popup-history-days');
-  const days = clampHistoryDays(daysEl ? daysEl.value : HISTORY_DAYS_MIN);
+  const days = clampHistoryDays(daysEl ? daysEl.value : STATE.historyDays);
   loadingEl.style.display = 'flex';
   errorEl.style.display = 'none';
   if (metaEl) metaEl.textContent = '';

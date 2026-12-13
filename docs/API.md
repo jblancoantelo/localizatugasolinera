@@ -627,5 +627,7 @@ Mismas variantes de filtro que estaciones terrestres:
 - En las respuestas **sin filtro de producto** aparecen todos los precios (ej: `Precio Gasolina 95 E5`, `Precio Gasoleo A`, etc.).
 - Campos vacíos se devuelven como string vacío `""`.
 - Los `Listados/Municipios/` (todos los municipios) es un endpoint muy pesado (~3 MB).
+- En el cliente, `apiFetch()` (`js/api.js`) corta a los **30 s** con `AbortSignal.timeout`; el fallback de `historyRequest()` en el SW usa el mismo límite. Así una conexión que no cierra el socket no deja la app en «Cargando…».
+- El Service Worker **solo cachea respuestas `res.ok`** de este host: un 5xx/404 no se guarda como si fuera un listado válido.
 - No hay paginación ni filtros por nombre/marca.
 - La fecha de los endpoints de histórico va en la ruta con guiones (`dd-mm-aaaa`). Es el único punto donde el formato se separa del resto de la API, que usa `dd/mm/aaaa hh:mm:ss` en el campo `Fecha` de la respuesta.

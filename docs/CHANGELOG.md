@@ -11,6 +11,37 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-13] — Corrección de bugs: IA, tabla «Ambos», SW y suscripción push
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/ai-chat.js` | `getAiContext()` resuelve las favoritas con la estación real (datos cargados, caché o API de su provincia) y ya no lee `f.Rótulo`/`getFuelPrice(f)` del registro `{id, provinceName, provinceId, brand}`. Gemini envía sus turnos como `role: "model"` y el contexto en `systemInstruction`. Chrome Nano migra a `LanguageModel`/`availability()`/`create({ initialPrompts })` con `aiChromeNanoApi()` y mantiene la API antigua como último recurso. `readAiMessages()` solo devuelve `.ia-msg.user`/`.assistant` |
+| `js/table.js` | La vista «Ambos» pinta `pageItems` (no el array completo) y comparte la paginación con la tabla. `showDetail()` compara `IDEESS` como string |
+| `js/controls.js`, `js/helpers.js` | La búsqueda usa `matchStationSearch()` + `normalizeStr()` (insensible a tildes y tolerante a campos vacíos). `getDiscount()` compara la marca sin distinguir mayúsculas |
+| `js/map.js` | El combo de días del popup arranca con `STATE.historyDays` (14) en vez de `HISTORY_DAYS_MIN` (7) |
+| `js/api.js`, `js/history.js` | `apiFetch()` y el fallback del SW cortan a los 30 s con `AbortSignal.timeout` |
+| `sw.js` | Solo cachea respuestas de la API con `res.ok`; la caché pasa a `gasolineras-v5` para descartar entradas malas anteriores |
+| `js/push-notifications.js`, `js/main.js` | `readBrowserPushSubscription()` reconcilia localStorage con `pushManager.getSubscription()` al arrancar y al suscribir. `open-favorite` carga la provincia de la favorita antes de abrir su ficha |
+| `index.html` | `priceFallDays` nace en 14 días (mínimo 2), coherente con `STATE` y el SW |
+| `docs/test/full_test.mjs` | Nueva sección 20 con 13 tests; la suite pasa a **268 tests** (261 HTTP + 7 `file://`) |
+| `sw.js`, `manifest.json` | `APP_VERSION` 64 → 65 y `?v=65` en los iconos (lo hace `bump-version.mjs`) |
+
+### Por qué hacía falta
+
+- La IA recibía los favoritos como registros sin precios, así que no podía comparar ni citar sus tarifas.
+- La vista «Ambos» ignoraba la paginación y podía pintar cientos de filas de golpe.
+- El SW guardaba también los 5xx de la API: al volver el servicio, la app seguía sirviendo el error cacheado.
+- El aviso de suscripción push se creía a localStorage aunque el navegador hubiera revocado el permiso.
+- Gemini no distinguía sus respuestas del contexto y Chrome Nano usaba una API retirada; la clave de Google ya va en cabecera desde la release anterior.
+- El popup y el modal usaban ventanas de histórico distintas, y la búsqueda no encontraba «Alcalá» escribiendo «alcala».
+
+### Qué se hizo
+
+- Resolución de favoritas con la misma estrategia que el comparador de litros; roles y `systemInstruction` para Gemini; `LanguageModel` para Chrome Nano; historial de IA limitado a turnos reales.
+- Paginación compartida, búsqueda normalizada, descuentos insensibles a mayúsculas, `STATE.historyDays` como valor único y timeout de 30 s en todas las peticiones al Ministerio.
+- Reconciliación de la suscripción push contra el navegador y apertura de favoritas de otras provincias desde la notificación.
+- Verificado con `check-syntax.mjs` y la suite completa (**268 tests**).
+
 ## [2026-12-12] — Endurecimiento de la presentación: XSS, SRI y secretos en los logs
 
 | Cambio | Detalle |

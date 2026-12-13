@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 255 tests: 248 contra HTTP + 7 contra `file://`
+- Ejecuta 268 tests: 261 contra HTTP + 7 contra `file://`
 - Empieza por la sección 18 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -159,9 +159,27 @@ node docs/test/full_test.mjs
 | 17.6 | Carga de Leaflet | ✅ | — | CSS y JS con `integrity` SHA-256, `crossorigin` y `defer` en el JS |
 | 17.7 | `offline.html` | ✅ | — | Sin `href="javascript:"`; reintenta con un botón |
 
+### 18. Correcciones de bugs (#17)
+
+| # | Acción | HTTP | file:// | Resultado esperado |
+|---|--------|------|---------|-------------------|
+| 18.1 | Contexto de IA con una favorita cargada | ✅ | — | Incluye sus precios reales, no «(sin precios)» |
+| 18.2 | Vista «Ambos» con 5 filas y 2 por página | ✅ | — | Pinta 2 filas en la pág. 1 y 1 en la 3 |
+| 18.3 | Respuesta 5xx de la API en el SW | ✅ | — | Solo se cachea si `res.ok` |
+| 18.4 | Suscripción push | ✅ | — | Se lee del navegador (`getSubscription`), no solo de localStorage |
+| 18.5 | Chrome Built-in AI | ✅ | — | Usa `LanguageModel` + `initialPrompts`, sin la API retirada |
+| 18.6 | Envío a Gemini con system + assistant | ✅ | — | Roles `user,model,user` y `systemInstruction` aparte |
+| 18.7 | Histórico del popup con `STATE.historyDays = 30` | ✅ | — | La opción de 30 días aparece seleccionada |
+| 18.8 | Campo «caída de precio» | ✅ | — | Nace en 14 días con mínimo 2 |
+| 18.9 | Búsqueda «alcala» sobre «Alcalá» | ✅ | — | Coincide; campos vacíos no rompen |
+| 18.10 | Descuento guardado como «Repsol» sobre «repsol» | ✅ | — | Se aplica igual |
+| 18.11 | `open-favorite` de una favorita de Lugo | ✅ | — | Carga Lugo, abre la ficha y activa la tabla |
+| 18.12 | `readAiMessages()` con error/info/warn | ✅ | — | Solo devuelve turnos `user`/`assistant` |
+| 18.13 | `apiFetch()` | ✅ | — | Envía un `AbortSignal` con timeout de 30 s |
+
 ## Resultados actuales
 
-**255 tests — 255 ✅ 0 ❌**
+**268 tests — 268 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -189,10 +207,11 @@ node docs/test/full_test.mjs
 | Chat IA (sección 15) | 127 ✅ | — |
 | Ring logs (sección 16) | 7 ✅ | — |
 | Seguridad (sección 17) | 7 ✅ | — |
+| Correcciones de bugs (#17) | 13 ✅ | — |
 | Build (sección 18) | 5 ✅ | — |
 | Comparador de litros (sección 19) | 7 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 15 ✅ | — |
-| **Total** | **241 ✅** | **7 ✅** |
+| **Total** | **261 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 

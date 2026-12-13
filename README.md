@@ -64,7 +64,8 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 - **Periodic Background Sync** (Android) con fallback `setInterval` (escritorio)
 - Dos modos de alerta: **bajada de precio** y **subida de precio**
 - Dos modos de detección: **promedio histórico** y **tendencia consecutiva**
-- Notificaciones interactivas: al hacer clic abre la app y muestra el detalle de la estación
+- Notificaciones interactivas: al hacer clic abre la app, carga la provincia de la favorita si hace falta y muestra su detalle
+- La suscripción se reconcilia con la del navegador (`pushManager.getSubscription()`): si se revoca desde Chrome, la app deja de mostrarse como suscrita
 - Panel de configuración: intervalo (1-24h), días de ventana (2-90), modo de cálculo
 - Botón de prueba para verificar el funcionamiento sin esperar horas
 - Log de actividad con todos los eventos en la UI de configuración
@@ -102,7 +103,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 - **LLM7.io funciona sin clave**: sin API Key accede en modo anónimo (500k tokens/24 h). Además incluye un token por defecto cifrado (como el resto de proveedores) y admite una clave gratuita de `dash.llm7.io` (1M/día)
 - **NVIDIA NIM vía Cloudflare Worker**: su API solo habilita el origen `build.nvidia.com`, así que la llamada directa desde el navegador es imposible. Se incluye `workers/nvidia-proxy.js`, que reenvía `/v1/chat/completions` y `/v1/models` con la clave guardada como secreto del Worker (`wrangler secret put NVIDIA_API_KEY`); en Config solo se pega la URL, con **🔎 Probar** para comprobar si es la buena (no gasta tokens) y **↺ Usar la predefinida** para volver a la de por defecto
 - **Catálogo de modelos automático**: los modelos gratuitos rotan con frecuencia, así que el desplegable se descarga de la API de cada proveedor (caché 24 h, botón 🔄 para refrescar) y avisa si el modelo elegido ya no está disponible. Los modelos salen **en orden alfabético** (mezclando catálogo remoto y lista fija) y cada proveedor **recuerda el último modelo con el que se le envió un mensaje**, aunque cambies de pestaña o recargues la app
-- **Contexto automático**: cada mensaje incluye los datos actuales de la app (provincia, gasolineras, precios, favoritos) y el `IDEESS` de cada estación
+- **Contexto automático**: cada mensaje incluye los datos actuales de la app (provincia, gasolineras, precios y favoritos con sus precios reales, resolviendo su provincia si no está cargada) y el `IDEESS` de cada estación
 - **Histórico para la IA**: si la pregunta pide evolución, tendencia, nombra una marca concreta o trae un rango ("en 60 días", "3 meses"), se cargan esos días del Ministerio —los mismos 7/14/21/30/60/90/180 que el combo del modal, reutilizando su caché— y se le pasan las medias de la provincia, la serie de precios con fecha de hasta 12 gasolineras (con mín/máx/variación) y las mayores subidas y bajadas
 - Botón **Cancelar** para abortar mensaje en curso (AbortController)
 - Botón **✎ Editar** en mensajes enviados para corregir y reenviar
@@ -118,7 +119,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 - **Caché de datos**: tabs IndexedDB / localStorage con resumen de entradas y tamaño, datos vivos con su caducidad, histórico por provincia/fecha con borrado individual y retención de 180 días (cada provincia se muestra como una tarjeta con sus fechas)
 - **Histórico inmutable**: los días ya publicados no se vuelven a descargar; los que faltan se marcan y se reintentan (**🔄** junto a 🔍 para forzar la actualización)
 - **Aviso de API caída**: indicador rojo junto a la expiración de la barra inferior si el Ministerio responde 5xx o no hay red
-- **Paginación**: número de filas por página en la vista tabla (0 = todas)
+- **Paginación**: número de filas por página en las dos tablas (tabla y vista Ambos; 0 = todas)
 - **Registro de actividad**: tabs API / Push
 - **Notificaciones push**: activación, intervalo, días, modo de detección
 - **IA (una tarjeta con tres pestañas, mismo diseño que Caché de datos)**:
@@ -133,7 +134,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 ```powershell
 npm install                # playwright + web-push
 
-npm test                   # 255 tests (248 HTTP + 7 file://) - suite completa
+npm test                   # 268 tests (261 HTTP + 7 file://) - suite completa
 node check-syntax.mjs      # sintaxis de todo el JS (incluye el <script> inline del HTML)
 npm run bump               # regenera ASSETS de sw.js + incrementa APP_VERSION y BUILD_TIME
 npm run sync-assets        # solo regenera la lista ASSETS de sw.js
@@ -185,7 +186,7 @@ npm run check-docs         # valida que AGENTS.md y docs/dev/*.md no se han desi
 | Notificaciones | Web Push API + Periodic Background Sync |
 | Service Worker | Cache-first + Network-first híbrido, precaché generado por script |
 | Chat IA | Pestaña **General** (misma pregunta a todos los proveedores visibles, en paralelo) + 7 proveedores (Groq, Mistral, OpenRouter, LLM7.io, NVIDIA vía Worker, Google Gemini, Chrome Built-in AI) |
-| Tests | Playwright (255 tests, servidor HTTP inline) |
+| Tests | Playwright (268 tests, servidor HTTP inline) |
 | Desarrollo | [OpenCode](https://opencode.ai) con modelos DeepSeek (libres) |
 
 ---

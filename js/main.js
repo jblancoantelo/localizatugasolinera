@@ -328,7 +328,22 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   async function trySubscribe() {
-    if (isPushSubscribed()) {
+    const browser = await readBrowserPushSubscription();
+    const stored = isPushSubscribed();
+    let subscribed = stored;
+    if (browser.known) {
+      subscribed = !!browser.sub;
+      try {
+        if (browser.sub) localStorage.setItem(PUSH_SUBSCRIPTION_KEY, JSON.stringify(browser.sub));
+        else localStorage.removeItem(PUSH_SUBSCRIPTION_KEY);
+      } catch (e) {}
+      if (subscribed !== stored) {
+        logPushEvent('AutoSubscribe', subscribed
+          ? 'el navegador tenía suscripción; espejo de localStorage recuperado'
+          : 'localStorage decía suscrito pero el navegador la revocó: espejo limpiado');
+      }
+    }
+    if (subscribed) {
       logPushEvent('AutoSubscribe', 'ya suscrito — activando sin llamar a la API');
       console.log('[Push] Ya suscrito, activando sin llamar a la API');
       document.getElementById('pushNotifBtn').classList.add('active');
@@ -610,6 +625,25 @@ document.addEventListener('DOMContentLoaded', () => {
   const ttlEl = document.getElementById('cacheTtl');
   if (ttlEl) ttlEl.value = STATE.cacheTtl;
 
+  // Reconciliación con el navegador: localStorage es solo un espejo y puede
+  // estar desfasado (suscripción revocada desde Chrome, o perdida al limpiar
+  // los datos del sitio). No bloquea el arranque ni toca nada si no se puede
+  // saber (file://, sin registro de SW).
+  readBrowserPushSubscription().then(res => {
+    if (!res.known) return;
+    const stored = isPushSubscribed();
+    if (!!res.sub === stored) return;
+    try {
+      if (res.sub) localStorage.setItem(PUSH_SUBSCRIPTION_KEY, JSON.stringify(res.sub));
+      else localStorage.removeItem(PUSH_SUBSCRIPTION_KEY);
+    } catch (e) {}
+    document.getElementById('pushNotifBtn')?.classList.toggle('active', !!res.sub);
+    logPushEvent('Estado inicial', res.sub
+      ? 'suscripción del navegador recuperada (localStorage estaba vacío)'
+      : 'suscripción revocada en el navegador: aviso limpiado');
+    if (res.sub) registerPeriodicSync();
+  }).catch(() => {});
+
   // Start periodic sync + initial check if already subscribed
   if (sub) {
     registerPeriodicSync().then(() => {
@@ -631,10 +665,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Handle postMessage from Service Worker
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.addEventListener('message', event => {
+    navigator.serviceWorker.addEventListener('message', async event => {
       if (event.data.type === 'open-favorite') {
+        const id = String(event.data.favoriteId || '');
+        if (!id) return;
+        // La favorita puede ser de otra provincia: sin cargarla, showDetail()
+        // no encuentra la estación y el aviso de la notificación no hace nada.
+        if (!STATE.data.some(d => String(d.IDEESS) === id)) {
+          try {
+            const favs = await dbGetAllFavorites();
+            const fav = favs.find(f => String(f.id) === id);
+            if (fav && fav.provinceName && fav.provinceName !== STATE.selectedProv) {
+              const ok = await fetchProvinceData(fav.provinceName);
+              if (!ok) return;
+            }
+          } catch (e) {}
+        }
         setActiveTab('tab-table');
-        showDetail(event.data.favoriteId);
+        showDetail(id);
       }
       if (event.data.type === 'push-log') {
         logPushEvent(event.data.event, event.data.detail);

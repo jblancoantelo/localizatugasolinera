@@ -63,9 +63,9 @@ function allFuelsHtml(d) {
 
 function showDetail(id) {
   const s = STATE;
-  const d = s.data.find(x => x.IDEESS === id);
+  const d = s.data.find(x => String(x.IDEESS) === String(id));
   if (!d) return;
-  s.selectedId = id;
+  s.selectedId = d.IDEESS;
   const items = allFuelsHtml(d);
   if (!items.length) return;
   const isFav = s.favorites.includes(d.IDEESS);
@@ -211,7 +211,7 @@ function doSort() {
     return `<tr class="${sel}${cheap}" data-id="${escapeHtml(d.IDEESS)}"><td>${star}${dot}${escapeHtml(d.Rótulo||'')}${cheapBadge}</td><td>${priceStr}</td><td>${distStr}</td><td>${escapeHtml(d.Localidad||'')}</td><td>${escapeHtml(d.Dirección||'')}</td></tr>`;
   }).join('');
 
-  document.querySelector('#tableBothBody').innerHTML = arr.map(d => {
+  document.querySelector('#tableBothBody').innerHTML = pageItems.map(d => {
     const p = getSelectedFuelPrice(d);
     const distStr = d._dist!==null ? d._dist.toFixed(1)+' km' : '';
     const isFav = s.favorites.includes(d.IDEESS);

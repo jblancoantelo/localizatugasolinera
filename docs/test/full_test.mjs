@@ -856,6 +856,8 @@ async function testHTTP(browser, server) {
 
   await testSecurity(page);
 
+  await testBugs(page);
+
   await testAiChat(page);
 
   await testHistoryCache(page);
@@ -2907,6 +2909,212 @@ async function testSecurity(page) {
     && /^sha256-/.test(assets.cssIntegrity || '') && !!assets.cssCross, JSON.stringify(assets));
   log('Seguridad', 'offline.html ya no usa href="javascript:" y reintenta con un botón',
     assets.offlineSinJsUrl && assets.offlineBoton);
+}
+
+// ============================================================================
+// 20. Correcciones de bugs (#17) — IA, tabla, SW y push
+// ============================================================================
+async function testBugs(page) {
+  console.log('\n## 🐞 Correcciones de bugs');
+
+  // --- IA: los favoritos se resuelven con la estación real, no con el registro ---
+  const favCtx = await page.evaluate(async () => {
+    const prev = { data: STATE.data, prov: STATE.selectedProv, favs: STATE.favorites };
+    STATE.selectedProv = 'TestProv';
+    STATE.data = [{ IDEESS: '777', 'Rótulo': 'Repsol', 'Localidad': 'Madrid', 'Dirección': 'C/ X', 'Precio Gasolina 95 E5': '1,455' }];
+    await dbDelete('favorites', '777');
+    await dbAddFavorite({ id: '777', provinceName: 'TestProv', provinceId: '99', brand: 'Repsol' });
+    const ctx = await getAiContext('hola');
+    await dbDelete('favorites', '777');
+    STATE.data = prev.data; STATE.selectedProv = prev.prov; STATE.favorites = prev.favs;
+    const bloque = ctx.slice(ctx.indexOf('=== FAVORITOS'));
+    return {
+      tiene: ctx.includes('=== FAVORITOS'),
+      precio: /Gasolina 95.*1,455/.test(bloque),
+      sinDatos: bloque.includes('(sin datos')
+    };
+  });
+  log('Bugs', 'La IA recibe los precios de las favoritas (no "(sin precios)")',
+    favCtx.tiene && favCtx.precio && !favCtx.sinDatos, JSON.stringify(favCtx));
+
+  // --- Tabla "Ambos": pagina igual que la tabla normal ---
+  const both = await page.evaluate(() => {
+    const prev = { filtered: STATE.filtered, page: STATE.page, pageSize: STATE.pageSize, sel: STATE.selectedId };
+    STATE.filtered = Array.from({ length: 5 }, (_, i) => ({
+      IDEESS: String(900 + i), 'Rótulo': 'M' + i, Localidad: 'L', 'Dirección': 'D',
+      'Precio Gasolina 95 E5': '1,500', _dist: i
+    }));
+    STATE.pageSize = 2; STATE.page = 1; STATE.selectedId = null;
+    doSort();
+    const n1 = document.querySelectorAll('#tableBothBody tr').length;
+    STATE.page = 3;
+    doSort();
+    const n3 = document.querySelectorAll('#tableBothBody tr').length;
+    const info = document.getElementById('pageInfo').textContent;
+    STATE.filtered = prev.filtered; STATE.page = prev.page; STATE.pageSize = prev.pageSize; STATE.selectedId = prev.sel;
+    doSort();
+    return { n1, n3, info };
+  });
+  log('Bugs', 'La tabla "Ambos" respeta la paginación (2 + 1 filas en 3 páginas)',
+    both.n1 === 2 && both.n3 === 1 && /Pág\. 3 de 3/.test(both.info), JSON.stringify(both));
+
+  // --- SW: solo cachea respuestas correctas de la API ---
+  const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const apiBlock = swSrc.slice(swSrc.indexOf('if (url.hostname === API_HOST)'), swSrc.indexOf('if (ASSETS.includes'));
+  log('Bugs', 'El SW no cachea respuestas de error de la API (solo res.ok)',
+    /if \(res\.ok\)/.test(apiBlock) && !/then\(res => \{\s*const clone/.test(apiBlock),
+    'guard=' + /if \(res\.ok\)/.test(apiBlock));
+
+  // --- Push: la suscripción real del navegador es la fuente de verdad ---
+  const push = await page.evaluate(async () => {
+    const r = await readBrowserPushSubscription();
+    return { fn: typeof readBrowserPushSubscription === 'function', known: typeof r.known, sub: r.sub };
+  });
+  log('Bugs', 'La suscripción push se lee del navegador, no solo de localStorage',
+    push.fn && push.known === 'boolean' && (push.sub === null || typeof push.sub === 'object'),
+    'known=' + push.known + ' sub=' + (push.sub ? 'sí' : 'no'));
+
+  // --- IA: Chrome Nano usa LanguageModel/initialPrompts y Gemini distingue roles ---
+  const aiSrc = fs.readFileSync(path.join(ROOT, 'js', 'ai-chat.js'), 'utf8');
+  const nano = await page.evaluate(() => ({
+    helper: typeof aiChromeNanoApi === 'function',
+    api: aiChromeNanoApi()
+  }));
+  log('Bugs', 'Chrome Nano usa la API vigente (LanguageModel + initialPrompts)',
+    nano.helper && !/canCreateTextSession/.test(aiSrc) && /initialPrompts/.test(aiSrc) && /LanguageModel/.test(aiSrc),
+    'helper=' + nano.helper + ' api=' + (nano.api ? 'presente' : 'null'));
+
+  const gemini = await page.evaluate(async () => {
+    const real = window.fetch;
+    let body = null;
+    window.fetch = async (url, opts) => {
+      body = JSON.parse(opts.body);
+      return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'ok' }] } }] }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } });
+    };
+    try {
+      await AI_PROVIDERS.google.send('k', 'm', [
+        { role: 'system', content: 'SYS' },
+        { role: 'user', content: 'u1' },
+        { role: 'assistant', content: 'a1' },
+        { role: 'user', content: 'u2' }
+      ]);
+    } finally { window.fetch = real; }
+    return {
+      roles: (body.contents || []).map(c => c.role).join(','),
+      system: body.systemInstruction && body.systemInstruction.parts[0].text,
+      respuesta: (body.contents || [])[1] && body.contents[1].parts[0].text
+    };
+  });
+  log('Bugs', 'Gemini recibe role "model" para sus respuestas y el sistema aparte',
+    gemini.roles === 'user,model,user' && gemini.system === 'SYS' && gemini.respuesta === 'a1', JSON.stringify(gemini));
+
+  // --- Histórico: el popup arranca con los días guardados, no con el mínimo ---
+  const popupDays = await page.evaluate(() => {
+    const prev = STATE.historyDays;
+    STATE.historyDays = 30;
+    const html = popupHtml({ IDEESS: '1', 'Rótulo': 'X', 'Dirección': 'D', 'Localidad': 'L' });
+    STATE.historyDays = prev;
+    return { sel30: /<option value="30" selected>/.test(html), sel7: /<option value="7" selected>/.test(html) };
+  });
+  log('Bugs', 'El histórico del popup usa STATE.historyDays (30), no el mínimo (7)',
+    popupDays.sel30 && !popupDays.sel7, JSON.stringify(popupDays));
+
+  // --- Config: el campo de caída de precio nace con el valor real (14) ---
+  const fallDays = await page.evaluate(() => ({
+    attr: document.getElementById('priceFallDays').getAttribute('value'),
+    min: document.getElementById('priceFallDays').getAttribute('min'),
+    valor: document.getElementById('priceFallDays').value
+  }));
+  log('Bugs', 'priceFallDays nace en 14 días (coherente con STATE y el SW)',
+    fallDays.attr === '14' && fallDays.min === '2' && fallDays.valor === '14', JSON.stringify(fallDays));
+
+  // --- Búsqueda insensible a tildes (y sin romper con campos vacíos) ---
+  const search = await page.evaluate(() => ({
+    acento: matchStationSearch({ Localidad: 'Alcalá de Henares' }, 'alcala'),
+    marca: matchStationSearch({ Rótulo: 'Repsol' }, 'repsol'),
+    vacio: matchStationSearch({ Localidad: 'Madrid' }, ''),
+    roto: matchStationSearch({}, 'x'),
+    normalizeNull: normalizeStr(null)
+  }));
+  log('Bugs', 'La búsqueda normaliza tildes y tolera campos vacíos',
+    search.acento && search.marca && search.vacio && !search.roto && search.normalizeNull === '',
+    JSON.stringify(search));
+
+  // --- Descuentos: la marca no distingue mayúsculas ---
+  const discount = await page.evaluate(() => {
+    const prev = STATE.discounts;
+    STATE.discounts = { 'Repsol': 5 };
+    const res = { exacto: getDiscount({ 'Rótulo': 'Repsol' }), otro: getDiscount({ 'Rótulo': 'repsol' }), nada: getDiscount({ 'Rótulo': 'Cepsa' }) };
+    STATE.discounts = prev;
+    return res;
+  });
+  log('Bugs', 'El descuento se aplica sin distinguir mayúsculas',
+    discount.exacto === 5 && discount.otro === 5 && discount.nada === 0, JSON.stringify(discount));
+
+  // --- open-favorite: carga la provincia de la favorita si no está abierta ---
+  const openFav = await page.evaluate(async () => {
+    const realFetchProv = window.fetchProvinceData;
+    const realShowDetail = window.showDetail;
+    let provincia = null, detalle = null;
+    window.fetchProvinceData = async (name) => { provincia = name; return true; };
+    window.showDetail = (id) => { detalle = id; };
+    await dbDelete('favorites', 'farm-999');
+    await dbAddFavorite({ id: 'farm-999', provinceName: 'Lugo', provinceId: '27', brand: 'Repsol' });
+    try {
+      navigator.serviceWorker.dispatchEvent(new MessageEvent('message', {
+        data: { type: 'open-favorite', favoriteId: 'farm-999' }
+      }));
+      await new Promise(r => setTimeout(r, 150));
+    } finally {
+      window.fetchProvinceData = realFetchProv;
+      window.showDetail = realShowDetail;
+      await dbDelete('favorites', 'farm-999');
+    }
+    return {
+      provincia, detalle,
+      tab: document.querySelector('.bottom-tab.active')?.dataset.tab
+    };
+  });
+  log('Bugs', 'open-favorite carga la provincia de la favorita antes de abrir la ficha',
+    openFav.provincia === 'Lugo' && openFav.detalle === 'farm-999' && openFav.tab === 'tab-table',
+    JSON.stringify(openFav));
+
+  // --- IA: los avisos internos no viajan como turnos de conversación ---
+  const aiMsgs = await page.evaluate(() => {
+    const box = document.createElement('div');
+    box.innerHTML = '<div class="ia-msg user" data-raw="hola">hola</div>'
+      + '<div class="ia-msg assistant" data-raw="resp">resp</div>'
+      + '<div class="ia-msg error">boom</div><div class="ia-msg info">info</div>'
+      + '<div class="ia-msg warn">warn</div><div class="ia-msg loading">…</div><div class="ia-msg empty"></div>';
+    return readAiMessages(box).map(m => m.role + ':' + m.content).join(',');
+  });
+  log('Bugs', 'readAiMessages() solo devuelve turnos user/assistant',
+    aiMsgs === 'user:hola,assistant:resp', aiMsgs);
+
+  // --- API: toda petición lleva límite de tiempo ---
+  const timeout = await page.evaluate(async () => {
+    const real = window.fetch;
+    let sig = null, llamadas = 0;
+    window.fetch = async (url, opts) => {
+      llamadas++;
+      sig = opts && opts.signal;
+      return new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } });
+    };
+    try {
+      await apiFetch('https://example.invalid/x');
+    } finally {
+      window.fetch = real;
+      clearApiLog();
+    }
+    return {
+      llamadas,
+      señal: !!(sig && typeof sig.aborted === 'boolean'),
+      tipo: sig ? String(sig.constructor && sig.constructor.name) : ''
+    };
+  });
+  log('Bugs', 'apiFetch() aborta a los 30 s (AbortSignal.timeout)',
+    timeout.llamadas === 1 && timeout.señal && /AbortSignal/.test(timeout.tipo), JSON.stringify(timeout));
 }
 
 async function testFILE(browser) {

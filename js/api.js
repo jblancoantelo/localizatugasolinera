@@ -2,6 +2,9 @@
 // Copyright (C) 2026 Juan Blanco Antelo — Localiza tu Gasolinera
 
 const API_BASE = 'https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/';
+// Una petición colgada (red móvil que no cierra el socket) dejaba la app en
+// "Cargando..." para siempre. 30 s es holgado para la API del Ministerio.
+const API_TIMEOUT_MS = 30000;
 const API_LOG_RING = (typeof createRingLog === 'function') ? createRingLog(30) : (() => {
   const arr = [];
   return { push(v){ arr.push(v); if (arr.length>30) arr.shift(); return arr.slice(); }, clear(){ arr.length=0; }, all(){ return arr.slice(); } };
@@ -36,7 +39,13 @@ function renderApiStatus() {
 async function apiFetch(url) {
   const start = performance.now();
   try {
-    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+    const opts = { headers: { 'Accept': 'application/json' } };
+    // AbortSignal.timeout no existe en navegadores antiguos: ahí se sigue sin
+    // límite en vez de romper la llamada.
+    if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+      opts.signal = AbortSignal.timeout(API_TIMEOUT_MS);
+    }
+    const res = await fetch(url, opts);
     const ms = (performance.now() - start).toFixed(0);
     API_LOG_RING.push({ url, ms: ms + 'ms', time: (() => { const d = new Date(); return d.getDate().toString().padStart(2,'0') + '/' + (d.getMonth()+1).toString().padStart(2,'0') + '/' + d.getFullYear().toString().slice(-2) + ' ' + d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0') + ':' + d.getSeconds().toString().padStart(2,'0'); })(), ok: res.ok });
     try { localStorage.setItem('gasolineras_api_log', JSON.stringify(API_LOG_RING.all())); } catch(e) {}
