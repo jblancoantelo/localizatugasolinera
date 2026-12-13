@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 272 tests: 265 contra HTTP + 7 contra `file://`
+- Ejecuta 275 tests: 268 contra HTTP + 7 contra `file://`
 - Empieza por la sección 18 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -186,9 +186,17 @@ node docs/test/full_test.mjs
 | 20.3 | `mousemove` sobre la gráfica del detalle | ✅ | — | Repinta al entrar y al salir del punto, no en cada píxel |
 | 20.4 | `mousemove` sobre la gráfica del popup | ✅ | — | Misma regla con `chartHoverKey` |
 
+### 21. Marcadores reutilizados (#19, parte 2)
+
+| # | Acción | HTTP | file:// | Resultado esperado |
+|---|--------|------|---------|-------------------|
+| 21.1 | Dos `updateMarkers()` seguidos con el mismo filtro | ✅ | — | Devuelve las mismas capas y retira solo la estación filtrada |
+| 21.2 | `render()` con los mismos IDEESS pero `STATE.data` nuevo | ✅ | — | Reutiliza la capa y actualiza color y popup con el precio nuevo |
+| 21.3 | Cambiar `STATE.selectedId` | ✅ | — | Radio 14 y relleno amarillo sobre la misma capa |
+
 ## Resultados actuales
 
-**272 tests — 272 ✅ 0 ❌**
+**275 tests — 275 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -218,10 +226,11 @@ node docs/test/full_test.mjs
 | Seguridad (sección 17) | 7 ✅ | — |
 | Correcciones de bugs (#17) | 13 ✅ | — |
 | Rendimiento (#19) | 4 ✅ | — |
+| Marcadores reutilizados (#19) | 3 ✅ | — |
 | Build (sección 18) | 5 ✅ | — |
 | Comparador de litros (sección 19) | 7 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 15 ✅ | — |
-| **Total** | **265 ✅** | **7 ✅** |
+| **Total** | **268 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 
@@ -480,3 +489,4 @@ No automatizado en `full_test.mjs` (requiere el módulo real de IA). Verificado 
 | Histórico del SW con fechas desordenadas | Su `sort()` de `dd-mm-aaaa` como texto y sin el unary `+` del año | `sortHistoryDates()` compartido en `js/history.js`, importado por el SW |
 | Buscador repintando por tecla | Cada `input` de `#search` llamaba a `render(false)` y recorría tabla, mapa y «Ambos» | `debounce(..., 200)` en `main.js`: un render cuando el usuario deja de escribir |
 | Gráficas repintadas por píxel | Cada `mousemove` volvía a dibujar la gráfica entera aunque el punto señalado no cambiara | `chartNearestPoint()` + `chartHoverKey()` en `chart-core.js`; solo repinta al cambiar de punto o al salir |
+| Marcadores con precios viejos tras 🔄 | El guard solo comparaba los IDEESS: con las mismas estaciones no se repintaban colores ni popups | Firma con `STATE.selectedId` + referencia de `STATE.data`; `updateMarkers()` actualiza las capas existentes in situ |

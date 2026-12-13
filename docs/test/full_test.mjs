@@ -3232,6 +3232,113 @@ async function testPerf(page) {
     popupHover.primero === 1 && popupHover.mismo === 1 &&
     popupHover.fuera === 2 && popupHover.leave === 2,
     JSON.stringify(popupHover));
+
+  // --- marcadores: reutilización por IDEESS y refresco tras un 🔄 ---
+  const markers = await page.evaluate(() => {
+    const s = STATE;
+    const input = document.getElementById('search');
+    const maxEl = document.getElementById('maxDistance');
+    const fuelEl = document.getElementById('fuelFilter');
+    const locEl = document.getElementById('locFilter');
+    const prev = {
+      data: s.data, filtered: s.filtered, selectedId: s.selectedId,
+      selectedFuel: s.selectedFuel, selectedLoc: s.selectedLoc,
+      selectedBrands: s.selectedBrands, maxDistance: s.maxDistance,
+      showFavoritesOnly: s.showFavoritesOnly, userLat: s.userLat, userLng: s.userLng,
+      markerMap: s.markerMap, markers: s.markers, lo: s._lo, hi: s._hi,
+      sigIds: s._prevFilteredIds, sigSel: s._prevSelectedId, sigData: s._prevRenderedData,
+      search: input.value, max: maxEl.value, fuel: fuelEl.value, loc: locEl.value
+    };
+    const station = (id, price) => ({
+      IDEESS: String(id), 'Rótulo': 'M' + id, Localidad: 'L', 'Dirección': 'D',
+      Latitud: '40,4', 'Longitud (WGS84)': '-3,7',
+      'Precio Gasolina 95 E5': price
+    });
+    // Quitar temporalmente las capas reales (se conservan sus referencias).
+    prev.markers.forEach(m => { if (s.map.hasLayer(m)) s.map.removeLayer(m); });
+    s.markerMap = {};
+
+    input.value = '';
+    maxEl.value = '';
+    fuelEl.value = '';
+    locEl.value = '';
+    s.selectedFuel = '';
+    s.selectedLoc = '';
+    s.selectedBrands = [];
+    s.maxDistance = '';
+    s.showFavoritesOnly = false;
+    s.userLat = null;
+    s.userLng = null;
+    s.selectedId = null;
+
+    s.data = [station(900, '1,500'), station(901, '1,500')];
+    s.filtered = s.data.slice();
+    s._prevFilteredIds = null;
+    s._prevSelectedId = null;
+    s._prevRenderedData = null;
+    render(false);
+
+    const m1 = s.markerMap['900'];
+    const m901 = s.markerMap['901'];
+    updateMarkers(false);
+    const m2 = s.markerMap['900'];
+    const reuso = m1 === m2 && s.markers.length === 2;
+
+    // 🔄 con los mismos IDEESS pero precios nuevos: debe refrescar color/popup.
+    s.data = [station(900, '1,500'), station(901, '1,999')];
+    s.filtered = s.data.slice();
+    render(false);
+    const m3 = s.markerMap['900'];
+    const m3Changed = s.markerMap['901'];
+    const popup = String(m3Changed.getPopup().getContent());
+    const refresco = m3 === m1 && m3Changed === m901 &&
+      m3Changed.options.fillColor === '#b71c1c' && popup.includes('1,999');
+
+    // Cambiar la selección solo actualiza el estilo de la capa existente.
+    s.selectedId = '900';
+    render(false);
+    const m4 = s.markerMap['900'];
+    const seleccion = m4 === m1 && m4.options.radius === 14 && m4.options.fillColor === '#ffeb3b';
+
+    // Al filtrar, se retira solo la capa que sobra.
+    s.filtered = [s.data[0]];
+    updateMarkers(false);
+    const retira = s.markers.length === 1 && !s.map.hasLayer(m901);
+
+    // Restaurar el estado y las capas reales.
+    s.data = prev.data;
+    s.filtered = prev.filtered;
+    s.selectedId = prev.selectedId;
+    s.selectedFuel = prev.selectedFuel;
+    s.selectedLoc = prev.selectedLoc;
+    s.selectedBrands = prev.selectedBrands;
+    s.maxDistance = prev.maxDistance;
+    s.showFavoritesOnly = prev.showFavoritesOnly;
+    s.userLat = prev.userLat;
+    s.userLng = prev.userLng;
+    s._lo = prev.lo;
+    s._hi = prev.hi;
+    s._prevFilteredIds = prev.sigIds;
+    s._prevSelectedId = prev.sigSel;
+    s._prevRenderedData = prev.sigData;
+    input.value = prev.search;
+    maxEl.value = prev.max;
+    fuelEl.value = prev.fuel;
+    locEl.value = prev.loc;
+    s.markers.forEach(m => { if (s.map.hasLayer(m)) s.map.removeLayer(m); });
+    s.markerMap = prev.markerMap;
+    s.markers = prev.markers;
+    prev.markers.forEach(m => { m.addTo(s.map); });
+    render(false);
+
+    return { reuso, refresco, seleccion, retira };
+  });
+  log('Rendimiento', 'updateMarkers() reutiliza los marcadores por IDEESS y retira solo los filtrados',
+    markers.reuso && markers.retira, JSON.stringify(markers));
+  log('Rendimiento', 'Un 🔄 con los mismos IDEESS refresca precios, color y popup de los marcadores',
+    markers.refresco, JSON.stringify(markers));
+  log('Rendimiento', 'Cambiar la estación seleccionada actualiza el estilo sin recrear la capa',
+    markers.seleccion, JSON.stringify(markers));
 }
 
 async function testFILE(browser) {

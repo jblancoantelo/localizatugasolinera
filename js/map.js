@@ -215,9 +215,9 @@ function mapTabActive() {
 
 function updateMarkers(fitBounds, onMarkerClick) {
   const s = STATE;
-  s.markers.forEach(m => s.map.removeLayer(m));
-  s.markers = [];
-  s.markerMap = {};
+  const previous = s.markerMap || {};
+  const next = {};
+  const markers = [];
   const bounds = [];
   s.filtered.forEach(d => {
     const lat = parseFloat(norm(d.Latitud));
@@ -225,24 +225,47 @@ function updateMarkers(fitBounds, onMarkerClick) {
     if (isNaN(lat)||isNaN(lng)) return;
     const p = getSelectedFuelPrice(d);
     const isSelected = d.IDEESS === s.selectedId;
-    const m = L.circleMarker([lat,lng], {
-      radius: isSelected ? 14 : 9,
-      fillColor: isSelected ? '#ffeb3b' : fuelColorHex(p),
-      color: isSelected ? '#d50000' : '#000',
-      weight: isSelected ? 3 : 2,
-      opacity: 1,
-      fillOpacity: 1
-    });
-    m.bindPopup(popupHtml(d), { maxWidth: 320 });
-    m.on('click', () => {
-      s.selectedId = d.IDEESS;
-      if (onMarkerClick) onMarkerClick(d.IDEESS);
-    });
-    m.addTo(s.map);
-    s.markers.push(m);
-    s.markerMap[d.IDEESS] = m;
+    const radius = isSelected ? 14 : 9;
+    const fillColor = isSelected ? '#ffeb3b' : fuelColorHex(p);
+    const color = isSelected ? '#d50000' : '#000';
+    const weight = isSelected ? 3 : 2;
+
+    let m = previous[d.IDEESS];
+    if (m) {
+      // Reutilizar la capa evita destruir y recrear cientos de marcadores (y
+      // sus popups) en cada render; solo cambia posición, estilo y contenido.
+      m.setLatLng([lat, lng]);
+      m.setRadius(radius);
+      m.setStyle({ fillColor, color, weight, opacity: 1, fillOpacity: 1 });
+      m.setPopupContent(popupHtml(d));
+    } else {
+      m = L.circleMarker([lat, lng], {
+        radius: radius,
+        fillColor: fillColor,
+        color: color,
+        weight: weight,
+        opacity: 1,
+        fillOpacity: 1
+      });
+      m.bindPopup(popupHtml(d), { maxWidth: 320 });
+      m.on('click', () => {
+        s.selectedId = d.IDEESS;
+        if (onMarkerClick) onMarkerClick(d.IDEESS);
+      });
+      m.addTo(s.map);
+    }
+    next[d.IDEESS] = m;
+    markers.push(m);
     bounds.push([lat,lng]);
   });
+
+  // Solo se retiran las capas que ya no pasan el filtro.
+  Object.keys(previous).forEach(id => {
+    if (!next[id]) s.map.removeLayer(previous[id]);
+  });
+
+  s.markerMap = next;
+  s.markers = markers;
   if (s.selectedId && s.markerMap[s.selectedId] && mapTabActive()) {
     s.markerMap[s.selectedId].openPopup();
   }

@@ -40,8 +40,16 @@ function render(fitBounds) {
   s.filtered = arr;
 
   const idsHash = arr.map(d => d.IDEESS).join(',');
+  // Los marcadores se reutilizan por IDEESS, pero hay que refrescarlos cuando
+  // cambia el filtro, la estación seleccionada o llega un `STATE.data` nuevo
+  // (🔄 con los mismos IDs y precios distintos). Comparar solo los IDs dejaba
+  // colores, popups y precios viejos en el mapa.
   const filteredChanged = idsHash !== s._prevFilteredIds;
+  const selectionChanged = s.selectedId !== s._prevSelectedId;
+  const dataChanged = s.data !== s._prevRenderedData;
   s._prevFilteredIds = idsHash;
+  s._prevSelectedId = s.selectedId;
+  s._prevRenderedData = s.data;
 
   const cheapestMap = {};
   arr.forEach(d => {
@@ -86,7 +94,7 @@ function render(fitBounds) {
   document.getElementById('infoText').textContent = `${arr.length}${s.selectedProv ? ' de ' + s.data.length + ' en ' + s.selectedProv : ''}${_cacheExpiryLabel}`;
 
 
-  if (filteredChanged) {
+  if (filteredChanged || selectionChanged || dataChanged) {
     updateMarkers(fitBounds, (id) => {
       render(false);
       const m2 = STATE.markerMap[id];
