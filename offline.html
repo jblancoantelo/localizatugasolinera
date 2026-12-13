@@ -6,6 +6,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sin conexión - Precios Gasolina España</title>
+<!-- Página autocontenida a propósito: es el fallback de caché del SW y debe
+     pintarse aunque css/styles.css no esté disponible. Por eso no enlaza la
+     hoja de la app; si se unifica el botón, hacerlo con un CSS propio pequeño
+     y añadirlo a ASSETS, no cargando styles.css (su body con overflow: hidden
+     rompe este layout). -->
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {

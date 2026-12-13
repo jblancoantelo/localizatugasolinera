@@ -1,0 +1,35 @@
+name: CI
+
+# Comprobaciones rápidas en cada push y PR: sintaxis de todo el JS (incluido el
+# inline de index.html), coherencia de ASSETS en el SW y documentación
+# sincronizada con el código. La suite completa (docs/test/full_test.mjs)
+# necesita Playwright y red contra la API del Ministerio; se puede añadir aquí
+# cuando se quiera pagar ese coste en CI.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Sintaxis, assets y docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sintaxis JS
+        run: node check-syntax.mjs
+      - name: Assets del Service Worker al día
+        run: node scripts/sync-sw-assets.mjs --check
+      - name: Documentación sincronizada
+        run: node scripts/check-docs.mjs
