@@ -126,7 +126,7 @@ function toggleFavorite(id) {
     if (m && m.getPopup()) m.setPopupContent(popupHtml(d));
     if (s.selectedId === id) {
       const isFav = s.favorites.includes(id);
-      document.getElementById('detailBrand').innerHTML = '<span class="fav-btn' + (isFav ? ' on' : '') + '" data-id="' + id + '">' + (isFav ? '★' : '☆') + '</span> ' + (d.Rótulo || '');
+      document.getElementById('detailBrand').innerHTML = '<span class="fav-btn' + (isFav ? ' on' : '') + '" data-id="' + escapeHtml(id) + '">' + (isFav ? '★' : '☆') + '</span> ' + escapeHtml(d.Rótulo || '');
     }
   }
 }
@@ -223,7 +223,7 @@ function populateBrandFilter() {
     </div>`;
   const list = dd.querySelector('.brandList');
   sorted.forEach(b => {
-    list.innerHTML += `<label><input type="checkbox" value="${b.replace(/"/g,'&quot;')}" checked> ${b}</label>`;
+    list.innerHTML += `<label><input type="checkbox" value="${escapeHtml(b)}" checked> ${escapeHtml(b)}</label>`;
   });
 
   const saved = loadProvinceFilters(STATE.selectedProv);

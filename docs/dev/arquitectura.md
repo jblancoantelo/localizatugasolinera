@@ -3,6 +3,22 @@
 Cómo está montada la app y por qué. Las reglas que **no** se pueden romper están
 en [`AGENTS.md`](../../AGENTS.md); aquí va el detalle.
 
+## Pintado seguro (`innerHTML`)
+
+- Todo dato que venga de fuera (API del Ministerio, localStorage, error de un
+  proveedor de IA o del proxy) se escapa con `escapeHtml()`
+  (`js/helpers.js`) antes de entrar en `innerHTML`: popup del mapa, las dos
+  tablas, cabecera de la ficha, lista de marcas, visores de logs y mensajes del
+  chat.
+- `cmpEsc()` (`js/compare.js`), `cacheEscapeHtml()` (`js/storage.js`) y
+  `escapeAiHtml()` (`js/ai-chat.js`) son alias que delegan en `escapeHtml()`; no
+  mantener copias nuevas del reemplazo.
+- Las etiquetas que sí queremos (negritas del chat, botones de los avisos) se
+  construyen en el código con texto ya escapado, nunca concatenando el dato
+  original.
+- Los recursos de CDN (Leaflet) van con `integrity` + `crossorigin`; una CSP
+  completa sigue pendiente porque hay scripts y estilos en línea.
+
 ## Mapa y gráficas
 
 - **Mapa único**: una instancia Leaflet reutilizada entre tabs vía CSS `display: none` / `block`.

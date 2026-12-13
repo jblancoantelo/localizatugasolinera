@@ -88,6 +88,17 @@ function fuelColorHex(price) {
 
 function normalizeStr(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
 
+// Escapa texto antes de meterlo en innerHTML. Obligatorio para cualquier dato
+// que venga de fuera (API del Ministerio, localStorage, mensajes de error de
+// un proveedor de IA): un `<img onerror=...>` en un Rótulo ejecutaría JS.
+// Las variantes locales (cmpEsc, cacheEscapeHtml, escapeAiHtml) delegan aquí
+// para no mantener cuatro copias del mismo reemplazo.
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+}
+
 function getDiscount(st) {
   return STATE.discounts?.[st.Rótulo] || 0;
 }

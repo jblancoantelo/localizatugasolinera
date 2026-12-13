@@ -133,7 +133,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 ```powershell
 npm install                # playwright + web-push
 
-npm test                   # 248 tests (241 HTTP + 7 file://) - suite completa
+npm test                   # 255 tests (248 HTTP + 7 file://) - suite completa
 node check-syntax.mjs      # sintaxis de todo el JS (incluye el <script> inline del HTML)
 npm run bump               # regenera ASSETS de sw.js + incrementa APP_VERSION y BUILD_TIME
 npm run sync-assets        # solo regenera la lista ASSETS de sw.js
@@ -152,7 +152,7 @@ npm run check-docs         # valida que AGENTS.md y docs/dev/*.md no se han desi
 | `index.html` | App shell: toolbar, contenido, bottom tabs y todos los `<script>` en orden |
 | `css/styles.css` | Estilos responsive |
 | `js/state.js` | `STATE` global, combustibles, descuentos, `HISTORY_DAYS_OPTIONS` |
-| `js/helpers.js` | Precios, distancia, descuentos, `comparePrices()`, `formatLogTime()` |
+| `js/helpers.js` | Precios, distancia, descuentos, `escapeHtml()`, `comparePrices()`, `formatLogTime()` |
 | `js/db.js` | IndexedDB compartido cliente + SW (stores `cache`, `favorites`, `config`) |
 | `js/history.js` | **Histórico compartido**: fechas `dd-mm-aaaa`, caché inmutable (`hist_`), huecos (`histfail_`), ficha (`histmeta_`), purga y serie por estación (página, chat IA y SW) |
 | `js/chart-core.js` | **Primitivas de gráfica compartidas**: canvas, escala, ejes, mín/máx y tooltip |
@@ -185,7 +185,7 @@ npm run check-docs         # valida que AGENTS.md y docs/dev/*.md no se han desi
 | Notificaciones | Web Push API + Periodic Background Sync |
 | Service Worker | Cache-first + Network-first híbrido, precaché generado por script |
 | Chat IA | Pestaña **General** (misma pregunta a todos los proveedores visibles, en paralelo) + 7 proveedores (Groq, Mistral, OpenRouter, LLM7.io, NVIDIA vía Worker, Google Gemini, Chrome Built-in AI) |
-| Tests | Playwright (248 tests, servidor HTTP inline) |
+| Tests | Playwright (255 tests, servidor HTTP inline) |
 | Desarrollo | [OpenCode](https://opencode.ai) con modelos DeepSeek (libres) |
 
 ---

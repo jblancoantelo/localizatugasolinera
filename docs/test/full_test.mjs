@@ -854,6 +854,8 @@ async function testHTTP(browser, server) {
 
   await testRingLogs(page);
 
+  await testSecurity(page);
+
   await testAiChat(page);
 
   await testHistoryCache(page);
@@ -2787,6 +2789,126 @@ async function testRingLogs(page) {
     `api=${restore.api} primero=${restore.primero} apiPintado=${restore.apiPintado} pushPintado=${restore.pushPintado}`);
 }
 
+// ============================================================================
+// 17. Seguridad de la presentación — XSS, SRI y secretos en los logs
+// ============================================================================
+async function testSecurity(page) {
+  console.log('\n## 🛡️ Seguridad de la presentación');
+
+  const esc = await page.evaluate(() => ({
+    etiqueta: escapeHtml('<img src=x onerror=1>'),
+    comillas: escapeHtml('a"b\'c&d'),
+    nulo: escapeHtml(null),
+    indefinido: escapeHtml(undefined)
+  }));
+  log('Seguridad', 'escapeHtml() neutraliza etiquetas, comillas y &, y tolera null/undefined',
+    esc.etiqueta === '&lt;img src=x onerror=1&gt;' && esc.comillas === 'a&quot;b&#39;c&amp;d'
+    && esc.nulo === '' && esc.indefinido === '', JSON.stringify(esc));
+
+  const popup = await page.evaluate(() => {
+    const html = popupHtml({
+      IDEESS: '1',
+      'Rótulo': '<img src=x onerror="window.__pwned=1">',
+      'Dirección': '<b>Calle</b>',
+      'Localidad': 'Madrid'
+    });
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    return { img: !!doc.querySelector('img'), b: !!doc.querySelector('b'), escapo: html.includes('&lt;img') };
+  });
+  log('Seguridad', 'popupHtml() escapa Rótulo, Dirección y Localidad de la API',
+    popup.escapo && !popup.img && !popup.b, JSON.stringify(popup));
+
+  const tabla = await page.evaluate(() => {
+    const prev = { filtered: STATE.filtered, sel: STATE.selectedId, page: STATE.page };
+    STATE.filtered = [{
+      IDEESS: 'x1', 'Rótulo': '<img src=x onerror=1>', Localidad: '<svg onload=1>',
+      'Dirección': 'a&b', 'Precio Gasolina 95 E5': '1,500', _dist: 1
+    }];
+    STATE.selectedId = null;
+    STATE.page = 1;
+    doSort();
+    const out = {
+      img: !!document.querySelector('#tableBody img, #tableBothBody img'),
+      svg: !!document.querySelector('#tableBody svg, #tableBothBody svg'),
+      escapo: document.getElementById('tableBody').innerHTML.includes('&lt;img')
+    };
+    STATE.filtered = prev.filtered; STATE.selectedId = prev.sel; STATE.page = prev.page;
+    doSort();
+    return out;
+  });
+  log('Seguridad', 'Las dos tablas escapan la marca, la localidad y la dirección',
+    tabla.escapo && !tabla.img && !tabla.svg, JSON.stringify(tabla));
+
+  const logs = await page.evaluate(() => {
+    clearPushLog();
+    logPushEvent('<img src=x onerror=1>', 'detalle <b>x</b>');
+    const pushEl = document.getElementById('pushLogEntries');
+    const push = {
+      noInyecta: !pushEl.querySelector('img'),
+      textoLiteral: pushEl.textContent.includes('<img') && pushEl.textContent.includes('<b>x</b>')
+    };
+    clearPushLog();
+
+    clearApiLog();
+    API_LOG_RING.push({ url: '<img src=x onerror=1>', ms: '1ms', time: 't', ok: true });
+    renderApiLog();
+    const apiEl = document.getElementById('apiLogEntries');
+    const api = { noInyecta: !apiEl.querySelector('img'), textoLiteral: apiEl.textContent.includes('<img') };
+    clearApiLog();
+    return { push, api };
+  });
+  log('Seguridad', 'Los visores de los logs de push y API no inyectan HTML',
+    logs.push.noInyecta && logs.push.textoLiteral && logs.api.noInyecta && logs.api.textoLiteral,
+    JSON.stringify(logs));
+
+  const google = await page.evaluate(async () => {
+    const real = window.fetch;
+    const calls = [];
+    window.fetch = async (url, opts) => {
+      calls.push({ url: typeof url === 'string' ? url : url.url, headers: (opts && opts.headers) || {} });
+      return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'ok' }] } }], models: [] }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } });
+    };
+    try {
+      await AI_PROVIDERS.google.send('AIza-test', 'gemini-3.8-flash', [{ role: 'user', content: 'hola' }]);
+      await fetchAiModels('google', 'AIza-test');
+    } finally {
+      window.fetch = real;
+    }
+    const envio = calls[0] || {};
+    const modelos = calls[1] || {};
+    return {
+      urlSinClave: !/key=/.test(envio.url || ''),
+      cabeceraEnvio: (envio.headers || {})['x-goog-api-key'],
+      urlModelosSinClave: !/key=/.test(modelos.url || ''),
+      cabeceraModelos: (modelos.headers || {})['x-goog-api-key']
+    };
+  });
+  log('Seguridad', 'La clave de Gemini viaja en x-goog-api-key, nunca en la URL (ni al listar modelos)',
+    google.urlSinClave && google.cabeceraEnvio === 'AIza-test'
+    && google.urlModelosSinClave && google.cabeceraModelos === 'AIza-test', JSON.stringify(google));
+
+  const assets = await page.evaluate(async () => {
+    const script = document.querySelector('script[src*="leaflet"]');
+    const link = document.querySelector('link[rel="stylesheet"][href*="leaflet"]');
+    const offline = await (await fetch('offline.html')).text();
+    return {
+      jsIntegrity: script && script.integrity,
+      jsDefer: script && script.hasAttribute('defer'),
+      jsCross: script && script.crossOrigin,
+      cssIntegrity: link && link.integrity,
+      cssCross: link && link.crossOrigin,
+      offlineSinJsUrl: !/href="javascript:/i.test(offline),
+      offlineBoton: /id="retryBtn"/.test(offline)
+    };
+  });
+  log('Seguridad', 'Leaflet se carga con SRI + crossorigin (y defer en el JS)',
+    /^sha256-/.test(assets.jsIntegrity || '') && assets.jsDefer && !!assets.jsCross
+    && /^sha256-/.test(assets.cssIntegrity || '') && !!assets.cssCross, JSON.stringify(assets));
+  log('Seguridad', 'offline.html ya no usa href="javascript:" y reintenta con un botón',
+    assets.offlineSinJsUrl && assets.offlineBoton);
+}
+
 async function testFILE(browser) {
   console.log('\n## 📁 file://');
 
@@ -2832,7 +2954,7 @@ async function testFILE(browser) {
 }
 
 // ============================================================================
-// 17. Build — ASSETS del SW sincronizados con index.html/manifest.json
+// 18. Build — ASSETS del SW sincronizados con index.html/manifest.json
 // ============================================================================
 function testBuild() {
   console.log('\n## 🧱 Build');

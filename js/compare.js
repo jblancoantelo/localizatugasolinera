@@ -18,7 +18,7 @@ let _cmpProvince = new Map();
 let _cmpToken = 0;
 
 function cmpEsc(v) {
-  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  return escapeHtml(v);
 }
 
 function cmpLiters() {
