@@ -42,7 +42,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isHidden) document.getElementById('search').focus();
   });
   document.getElementById('refreshBtn')?.addEventListener('click', () => refreshCurrentData());
-  document.getElementById('search').addEventListener('input', () => { STATE.page = 1; render(false); });
+  // Sin debounce, cada tecla recorría y pintaba tabla + mapa + «Ambos».
+  const searchRender = debounce(() => render(false), 200);
+  document.getElementById('search').addEventListener('input', () => {
+    STATE.page = 1;
+    searchRender();
+  });
   document.getElementById('fuelFilter').addEventListener('change', e => { STATE.selectedFuel = e.target.value; STATE.page = 1; render(false); });
   document.getElementById('provFilter').addEventListener('change', e => {
     if (e.target.value) {

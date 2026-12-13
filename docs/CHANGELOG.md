@@ -11,6 +11,28 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-13] — Rendimiento: debounce del buscador y repintado selectivo de las gráficas (#19)
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/helpers.js` | Nuevo `debounce(fn, wait)` con `cancel()`: agrupa ráfagas de eventos en una sola llamada |
+| `js/main.js` | El `input` de `#search` pasa por `debounce(…, 200)`. `STATE.page = 1` se aplica al instante; el `render()` completo espera a que el usuario deje de escribir |
+| `js/chart-core.js` | Nuevas primitivas compartidas `chartNearestPoint()` (punto más cercano en 12 px) y `chartHoverKey()` (`fecha|precio`) |
+| `js/chart-engine.js`, `js/map.js` | El hover ya no redibuja la gráfica en cada `mousemove`: solo cuando cambia el punto señalado o se sale a zona vacía (para borrar el tooltip). `_chartHoverKey` se reinicia en cada dibujo completo |
+| `docs/test/full_test.mjs` | Nueva sección de rendimiento con 4 tests; la suite pasa a **272 tests** (265 HTTP + 7 `file://`) |
+| `sw.js`, `manifest.json` | `APP_VERSION` 65 → 66 y `?v=66` en los iconos (lo hace `bump-version.mjs`) |
+
+### Por qué hacía falta
+
+- Cada tecla del buscador recorría y repintaba tabla, mapa y vista «Ambos»: en Madrid, Barcelona o Valencia se notaba al escribir.
+- Las dos gráficas se redibujaban enteras en cada `mousemove`, aunque el cursor siguiera sobre el mismo punto.
+
+### Qué se hizo
+
+- `debounce()` en el buscador, con el reinicio de página inmediato para que la paginación no quede desfasada.
+- `chartNearestPoint()` centraliza el barrido que estaba duplicado y `chartHoverKey()` evita comparar objetos que se regeneran en cada dibujo; el tooltip se limpia al salir del punto.
+- Verificado con `check-syntax.mjs`, `check-docs.mjs` y la suite completa (**272 tests**).
+
 ## [2026-12-13] — Corrección de bugs: IA, tabla «Ambos», SW y suscripción push
 
 | Cambio | Detalle |
@@ -23,7 +45,7 @@ historiales que mantener en paralelo.
 | `sw.js` | Solo cachea respuestas de la API con `res.ok`; la caché pasa a `gasolineras-v5` para descartar entradas malas anteriores |
 | `js/push-notifications.js`, `js/main.js` | `readBrowserPushSubscription()` reconcilia localStorage con `pushManager.getSubscription()` al arrancar y al suscribir. `open-favorite` carga la provincia de la favorita antes de abrir su ficha |
 | `index.html` | `priceFallDays` nace en 14 días (mínimo 2), coherente con `STATE` y el SW |
-| `docs/test/full_test.mjs` | Nueva sección 20 con 13 tests; la suite pasa a **268 tests** (261 HTTP + 7 `file://`) |
+| `docs/test/full_test.mjs` | Nueva sección de correcciones de bugs con 13 tests; la suite pasa a **268 tests** (261 HTTP + 7 `file://`) |
 | `sw.js`, `manifest.json` | `APP_VERSION` 64 → 65 y `?v=65` en los iconos (lo hace `bump-version.mjs`) |
 
 ### Por qué hacía falta

@@ -65,6 +65,7 @@ Romper cualquiera de estas ya ha costado un commit o un bug en producción.
 - **Histórico**: nunca `fetch` directo → `historyRequest()`; fechas `dd-mm-aaaa` → `sortHistoryDates()`, nunca `sort()`; la caché `hist_` es inmutable.
 - **IA**: los modelos caducan; verifica contra `/models` antes de tocar la lista.
 - **HTML generado**: cualquier dato externo (API del Ministerio, localStorage, mensaje de error de un proveedor o del proxy) entra en `innerHTML` **solo** a través de `escapeHtml()` (`js/helpers.js`). `cmpEsc()`, `cacheEscapeHtml()` y `escapeAiHtml()` delegan en ella: no añadir copias nuevas.
+- **Repintado**: el buscador va con `debounce(…, 200)` y las gráficas solo se repintan cuando cambia el punto señalado (`chartHoverKey()`); no volver a llamar a `render()` en cada `input` ni a redibujar en cada `mousemove`.
 
 ## Índice de documentación
 

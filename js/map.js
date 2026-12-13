@@ -273,6 +273,7 @@ function drawPopupPriceChart(canvas, data) {
   if (!data || !data.length) return;
   canvas._chartData = data;
   if (!canDrawPopupChart(canvas)) return;
+  canvas._chartHoverKey = '';
 
   const { ctx, W, H } = chartSetupCanvas(canvas);
 
@@ -389,34 +390,19 @@ function drawPopupPriceChart(canvas, data) {
 function onPopupChartHover(e) {
   const canvas = e.target;
   const rect = canvas.getBoundingClientRect();
-  const mx = e.clientX - rect.left;
-  const my = e.clientY - rect.top;
-  const points = canvas._chartPoints;
-  if (!points) return;
+  const nearest = chartNearestPoint(canvas._chartPoints, e.clientX - rect.left, e.clientY - rect.top, 12);
+  const key = chartHoverKey(nearest);
+  if (key === (canvas._chartHoverKey || '')) return;
 
-  let nearest = null;
-  let minDist = 12;
-  for (const p of points) {
-    const dx = mx - p.x;
-    const dy = my - p.y;
-    const dist = Math.sqrt(dx * dx + dy * dy);
-    if (dist < minDist) {
-      minDist = dist;
-      nearest = p;
-    }
-  }
-
-  if (nearest) {
-    drawPopupPriceChart(canvas, canvas._chartData);
-    drawTooltip(canvas, nearest);
-  }
+  drawPopupPriceChart(canvas, canvas._chartData);
+  canvas._chartHoverKey = key;
+  if (nearest) drawTooltip(canvas, nearest);
 }
 
 function onPopupChartLeave(e) {
   const canvas = e.target;
-  if (canvas._chartData) {
-    drawPopupPriceChart(canvas, canvas._chartData);
-  }
+  if (!canvas._chartData || !canvas._chartHoverKey) return;
+  drawPopupPriceChart(canvas, canvas._chartData);
 }
 
 async function loadPopupChartForFuel(container, station, fuelName) {
