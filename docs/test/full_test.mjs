@@ -860,6 +860,8 @@ async function testHTTP(browser, server) {
 
   await testPerf(page);
 
+  await testDataPerf(page);
+
   await testAiChat(page);
 
   await testHistoryCache(page);
@@ -3339,6 +3341,81 @@ async function testPerf(page) {
     markers.refresco, JSON.stringify(markers));
   log('Rendimiento', 'Cambiar la estación seleccionada actualiza el estilo sin recrear la capa',
     markers.seleccion, JSON.stringify(markers));
+}
+
+// ============================================================================
+// 22. IndexedDB y progreso del histórico (#19, parte 2b)
+// ============================================================================
+async function testDataPerf(page) {
+  console.log('\n## 🗄️ IndexedDB y progreso');
+
+  // --- openDB() comparte una sola conexión entre operaciones ---
+  const idb = await page.evaluate(async () => {
+    const a = await openDB();
+    const b = await openDB();
+    await dbPut('cache', 'dbconn_TEST', { ok: true });
+    const c = await openDB();
+    const value = await dbGet('cache', 'dbconn_TEST');
+    await dbDelete('cache', 'dbconn_TEST');
+    return { misma: a === b && b === c, valor: !!(value && value.ok) };
+  });
+  log('Datos', 'openDB() reutiliza la misma conexión para todas las operaciones',
+    idb.misma && idb.valor, JSON.stringify(idb));
+
+  // --- leyenda y percentiles solo se recalculan si cambia lo que los define ---
+  const legend = await page.evaluate(() => {
+    const s = STATE;
+    const leg = document.getElementById('legend');
+    s._prevLegendSig = null;
+    render(false);
+    const first = leg.firstElementChild;
+    first.__testMark = 1;
+    render(false);
+    const kept = leg.firstElementChild === first && first.__testMark === 1;
+    const prevDiscounts = s.discounts;
+    s.discounts = { ...(prevDiscounts || {}), MarcaTest: 5 };
+    render(false);
+    const replaced = leg.firstElementChild !== first;
+    s.discounts = prevDiscounts;
+    render(false);
+    return { kept, replaced };
+  });
+  log('Datos', 'La leyenda y los percentiles no se recalculan si no cambia el filtro, el combustible ni los descuentos',
+    legend.kept && legend.replaced, JSON.stringify(legend));
+
+  // --- el histórico avisa del progreso por tandas ---
+  const progress = await page.evaluate(async () => {
+    const prov = '9999';
+    const days = 7;
+    const dates = historyDateList(days).map(formatDateDDMMYYYY);
+    const keys = [];
+    dates.forEach(d => {
+      keys.push('hist_' + prov + '_' + d, 'histmeta_' + prov + '_' + d, 'histfail_' + prov + '_' + d);
+    });
+    await dbDeleteMany('cache', keys);
+    const real = window.fetch;
+    const calls = [];
+    window.fetch = async () => new Response(JSON.stringify({
+      ListaEESSPrecio: [{ IDEESS: '1', 'Rótulo': 'Test', Localidad: 'L', 'Dirección': 'D', 'Precio Gasolina 95 E5': '1,500' }]
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    try {
+      await fetchHistoryByProvinceId(prov, days, {
+        onProgress: (done, total) => calls.push({ done, total })
+      });
+    } finally {
+      window.fetch = real;
+      await dbDeleteMany('cache', keys);
+      HISTORY_FETCH_STATS.delete(historyStatsKey(prov, days));
+      clearApiLog();
+    }
+    return { calls };
+  });
+  log('Datos', 'El histórico informa del progreso por tandas (5 días) y termina en el total',
+    progress.calls.length >= 2 &&
+    progress.calls[0].done > 0 &&
+    progress.calls[progress.calls.length - 1].done === 7 &&
+    progress.calls.every(c => c.total === 7),
+    JSON.stringify(progress));
 }
 
 async function testFILE(browser) {

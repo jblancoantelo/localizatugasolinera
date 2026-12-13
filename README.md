@@ -49,7 +49,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 - Combustible y número de días configurables (7-180 días)
 - La serie llega **hasta el día actual**: la API del Ministerio publica el histórico con un día de retraso, así que la gráfica cierra el último punto con el precio en vivo de la estación
 - Disponible en panel de detalle y popup del mapa, con el **mismo motor de dibujo** (`js/chart-core.js`) y **el mismo código de histórico** (`js/history.js`) para el chat de IA y el Service Worker
-- Descarga por fecha con caché en IndexedDB (clave `hist_<idProvincia>_<dd-mm-aaaa>`) y peticiones agrupadas de 3 en 3
+- Descarga por fecha con caché en IndexedDB (clave `hist_<idProvincia>_<dd-mm-aaaa>`), peticiones agrupadas de 5 en 5 y progreso «N de M días» en el modal y el popup
 - El rango se recorta en memoria si la caché ya cubre más días: no vuelve a descargar
 
 ### 💾 Caché y persistencia
@@ -134,7 +134,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 ```powershell
 npm install                # playwright + web-push
 
-npm test                   # 275 tests (268 HTTP + 7 file://) - suite completa
+npm test                   # 278 tests (271 HTTP + 7 file://) - suite completa
 node check-syntax.mjs      # sintaxis de todo el JS (incluye el <script> inline del HTML)
 npm run bump               # regenera ASSETS de sw.js + incrementa APP_VERSION y BUILD_TIME
 npm run sync-assets        # solo regenera la lista ASSETS de sw.js
@@ -186,7 +186,7 @@ npm run check-docs         # valida que AGENTS.md y docs/dev/*.md no se han desi
 | Notificaciones | Web Push API + Periodic Background Sync |
 | Service Worker | Cache-first + Network-first híbrido, precaché generado por script |
 | Chat IA | Pestaña **General** (misma pregunta a todos los proveedores visibles, en paralelo) + 7 proveedores (Groq, Mistral, OpenRouter, LLM7.io, NVIDIA vía Worker, Google Gemini, Chrome Built-in AI) |
-| Tests | Playwright (275 tests, servidor HTTP inline) |
+| Tests | Playwright (278 tests, servidor HTTP inline) |
 | Desarrollo | [OpenCode](https://opencode.ai) con modelos DeepSeek (libres) |
 
 ---

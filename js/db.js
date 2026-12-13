@@ -9,8 +9,15 @@ const provinceCacheMap = new Map();
 const PROVINCES_CACHE_TTL_DAYS = 7;
 const PROVINCES_CACHE_TTL_MS = PROVINCES_CACHE_TTL_DAYS * 24 * 60 * 60 * 1000;
 
+// Conexión compartida: abrir IndexedDB es caro y el histórico hace cientos de
+// lecturas/escrituras seguidas (hasta 180 fechas × 2 claves). Antes cada
+// operación abría y cerraba su propia conexión. Se cachea la PROMESA (no la
+// conexión) para que dos llamadas simultáneas no abran dos conexiones.
+let _dbPromise = null;
+
 function openDB() {
-  return new Promise((resolve, reject) => {
+  if (_dbPromise) return _dbPromise;
+  _dbPromise = new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = (e) => {
       const db = e.target.result;
@@ -24,9 +31,21 @@ function openDB() {
         db.createObjectStore('config');
       }
     };
-    req.onsuccess = (e) => resolve(e.target.result);
-    req.onerror = (e) => { console.warn('IndexedDB error:', e.target.error); reject(e.target.error); };
+    req.onsuccess = (e) => {
+      const db = e.target.result;
+      // Otra pestaña (o un cambio de DB_VERSION) pide actualizar/borrar: hay
+      // que soltar la conexión o la operación se queda bloqueada. La próxima
+      // llamada vuelve a abrir con la versión nueva.
+      db.onversionchange = () => {
+        try { db.close(); } catch (err) {}
+        _dbPromise = null;
+      };
+      db.onclose = () => { _dbPromise = null; };
+      resolve(db);
+    };
+    req.onerror = (e) => { _dbPromise = null; console.warn('IndexedDB error:', e.target.error); reject(e.target.error); };
   });
+  return _dbPromise;
 }
 
 // ---- Operaciones genéricas ----
@@ -42,8 +61,8 @@ function dbGet(storeName, key) {
       const tx = db.transaction(storeName, 'readonly');
       const store = tx.objectStore(storeName);
       const req = store.get(key);
-      req.onsuccess = () => { db.close(); resolve(req.result); };
-      req.onerror = () => { db.close(); resolve(null); };
+      req.onsuccess = () => { resolve(req.result); };
+      req.onerror = () => { resolve(null); };
     } catch(e) { resolve(null); }
   });
 }
@@ -57,8 +76,8 @@ function dbPut(storeName, key, value) {
       if (key !== undefined) store.put(value, key); else store.put(value);
       // Resolver al COMMIT (tx.oncomplete), no al onsuccess de la petición: si
       // se resuelve antes, un dbGet inmediato puede leer el valor antiguo.
-      tx.oncomplete = () => { db.close(); resolve(); };
-      tx.onerror = tx.onabort = () => { db.close(); resolve(); };
+      tx.oncomplete = () => { resolve(); };
+      tx.onerror = tx.onabort = () => { resolve(); };
     } catch(e) { resolve(); }
   });
 }
@@ -70,8 +89,8 @@ function dbDelete(storeName, key) {
       const tx = db.transaction(storeName, 'readwrite');
       const store = tx.objectStore(storeName);
       store.delete(key);
-      tx.oncomplete = () => { db.close(); resolve(); };
-      tx.onerror = tx.onabort = () => { db.close(); resolve(); };
+      tx.oncomplete = () => { resolve(); };
+      tx.onerror = tx.onabort = () => { resolve(); };
     } catch(e) { resolve(); }
   });
 }
@@ -90,7 +109,7 @@ function dbGetMany(storeName, keys) {
       const store = tx.objectStore(storeName);
       const out = {};
       let pending = list.length;
-      const done = () => { if (--pending === 0) { db.close(); resolve(out); } };
+      const done = () => { if (--pending === 0) { resolve(out); } };
       for (const key of list) {
         const req = store.get(key);
         req.onsuccess = () => { if (req.result !== undefined) out[key] = req.result; done(); };
@@ -110,8 +129,8 @@ function dbDeleteMany(storeName, keys) {
       const tx = db.transaction(storeName, 'readwrite');
       const store = tx.objectStore(storeName);
       for (const key of list) store.delete(key);
-      tx.oncomplete = () => { db.close(); resolve(); };
-      tx.onerror = tx.onabort = () => { db.close(); resolve(); };
+      tx.oncomplete = () => { resolve(); };
+      tx.onerror = tx.onabort = () => { resolve(); };
     } catch(e) { resolve(); }
   });
 }
@@ -123,8 +142,8 @@ function dbGetAllKeys(storeName) {
       const tx = db.transaction(storeName, 'readonly');
       const store = tx.objectStore(storeName);
       const req = store.getAllKeys();
-      req.onsuccess = () => { db.close(); resolve(req.result); };
-      req.onerror = () => { db.close(); resolve([]); };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve([]);
     } catch(e) { resolve([]); }
   });
 }
@@ -136,8 +155,8 @@ function dbGetAll(storeName) {
       const tx = db.transaction(storeName, 'readonly');
       const store = tx.objectStore(storeName);
       const req = store.getAll();
-      req.onsuccess = () => { db.close(); resolve(req.result); };
-      req.onerror = () => { db.close(); resolve([]); };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve([]);
     } catch(e) { resolve([]); }
   });
 }

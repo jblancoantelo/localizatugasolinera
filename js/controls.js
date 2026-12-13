@@ -51,44 +51,53 @@ function render(fitBounds) {
   s._prevSelectedId = s.selectedId;
   s._prevRenderedData = s.data;
 
-  const cheapestMap = {};
-  arr.forEach(d => {
-    const p = getSelectedFuelPrice(d);
-    if (p === null) return;
-    const prov = d.Provincia;
-    if (!cheapestMap[prov] || p < cheapestMap[prov].price) {
-      cheapestMap[prov] = { id: d.IDEESS, price: p };
-    }
-  });
-  arr.forEach(d => {
-    d._cheapest = cheapestMap[d.Provincia]?.id === d.IDEESS;
-  });
+  // Leyenda y percentiles dependen de los precios filtrados, el combustible
+  // activo y los descuentos. Antes se recalculaban (y se reescribía el DOM) en
+  // cada render, incluso al abrir un detalle o pulsar un marcador.
+  const legendSig = sf + '|' + JSON.stringify(s.discounts || {}) + '|' + idsHash + '|' + (dataChanged ? '1' : '0');
+  const legendChanged = legendSig !== s._prevLegendSig;
+  s._prevLegendSig = legendSig;
 
-  const allPrices = [];
-  if (sf) {
-    const group = FUEL_GROUPS[sf];
-    if (group) {
-      arr.forEach(d => { for (const name of group) { const p = getDiscountedFuelPrice(d, FUEL_KEYS[name]); if (p !== null) allPrices.push(p); } });
+  if (legendChanged) {
+    const cheapestMap = {};
+    arr.forEach(d => {
+      const p = getSelectedFuelPrice(d);
+      if (p === null) return;
+      const prov = d.Provincia;
+      if (!cheapestMap[prov] || p < cheapestMap[prov].price) {
+        cheapestMap[prov] = { id: d.IDEESS, price: p };
+      }
+    });
+    arr.forEach(d => {
+      d._cheapest = cheapestMap[d.Provincia]?.id === d.IDEESS;
+    });
+
+    const allPrices = [];
+    if (sf) {
+      const group = FUEL_GROUPS[sf];
+      if (group) {
+        arr.forEach(d => { for (const name of group) { const p = getDiscountedFuelPrice(d, FUEL_KEYS[name]); if (p !== null) allPrices.push(p); } });
+      } else {
+        const key = FUEL_KEYS[sf];
+        arr.forEach(d => { const p = getDiscountedFuelPrice(d, key); if (p !== null) allPrices.push(p); });
+      }
     } else {
-      const key = FUEL_KEYS[sf];
-      arr.forEach(d => { const p = getDiscountedFuelPrice(d, key); if (p !== null) allPrices.push(p); });
+      arr.forEach(d => { for (const [, k] of FUEL_NAMES) { const p = getDiscountedFuelPrice(d, k); if (p !== null) allPrices.push(p); } });
     }
-  } else {
-    arr.forEach(d => { for (const [, k] of FUEL_NAMES) { const p = getDiscountedFuelPrice(d, k); if (p !== null) allPrices.push(p); } });
-  }
-  allPrices.sort((a,b) => a-b);
-  if (allPrices.length >= 3) {
-    s._lo = allPrices[Math.floor(allPrices.length * 0.20)];
-    s._hi = allPrices[Math.floor(allPrices.length * 0.60)];
-  } else {
-    s._lo = undefined;
-    s._hi = undefined;
-  }
-  const leg = document.getElementById('legend');
-  if (s._lo !== undefined) {
-    leg.innerHTML = `<span><span class="dot g"></span> ≤${s._lo.toFixed(3).replace('.',',')}</span><span><span class="dot o"></span> ${s._lo.toFixed(3).replace('.',',')}–${s._hi.toFixed(3).replace('.',',')}</span><span><span class="dot r"></span> &gt;${s._hi.toFixed(3).replace('.',',')}</span>`;
-  } else {
-    leg.innerHTML = '<span><span class="dot g"></span> &lt;1,50</span><span><span class="dot o"></span> 1,50–1,70</span><span><span class="dot r"></span> &gt;1,70</span>';
+    allPrices.sort((a,b) => a-b);
+    if (allPrices.length >= 3) {
+      s._lo = allPrices[Math.floor(allPrices.length * 0.20)];
+      s._hi = allPrices[Math.floor(allPrices.length * 0.60)];
+    } else {
+      s._lo = undefined;
+      s._hi = undefined;
+    }
+    const leg = document.getElementById('legend');
+    if (s._lo !== undefined) {
+      leg.innerHTML = `<span><span class="dot g"></span> ≤${s._lo.toFixed(3).replace('.',',')}</span><span><span class="dot o"></span> ${s._lo.toFixed(3).replace('.',',')}–${s._hi.toFixed(3).replace('.',',')}</span><span><span class="dot r"></span> &gt;${s._hi.toFixed(3).replace('.',',')}</span>`;
+    } else {
+      leg.innerHTML = '<span><span class="dot g"></span> &lt;1,50</span><span><span class="dot o"></span> 1,50–1,70</span><span><span class="dot r"></span> &gt;1,70</span>';
+    }
   }
   doSort();
   document.getElementById('infoText').textContent = `${arr.length}${s.selectedProv ? ' de ' + s.data.length + ' en ' + s.selectedProv : ''}${_cacheExpiryLabel}`;

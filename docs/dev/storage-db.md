@@ -8,6 +8,7 @@ IndexedDB, `localStorage`, tarjetas de Config y registros de actividad.
 - Motivo: `db.transaction(storeName, …)` con una clave donde va el nombre del store lanza `NotFoundError`, y como las funciones resuelven en el `catch` el fallo era silencioso. Pasó con `clearCache()` y con `renderCacheInfo()`: "Limpiar caché" no borraba nada.
 - `dbPut`/`dbDelete` resuelven en **`tx.oncomplete`** (commit), no en `req.onsuccess`: resolver antes permitía que un `dbGet` inmediato leyera el valor antiguo (la fila borrada seguía saliendo en Config). `dbGet` sí puede resolver en `onsuccess`.
 - `dbGetMany(store, keys)` y `dbDeleteMany(store, keys)` hacen la operación en **una sola transacción**: úsalos para lotes (ficha de caché, purga, limpiezas). Abrir una conexión por clave multiplicaba el coste. No existe `dbClear()` (se eliminó por estar sin usar).
+- `openDB()` cachea la **promesa** de conexión (`_dbPromise`), no la conexión: dos llamadas simultáneas comparten la misma apertura y las operaciones posteriores reutilizan el `db`. Antes cada `dbGet`/`dbPut` abría y cerraba su propia conexión, y el histórico hace cientos de operaciones seguidas. `onversionchange` y `onclose` sueltan la caché para que la próxima llamada reabra con la versión nueva: no cerrar la conexión a mano en cada operación ni guardar una referencia `db` fuera de `openDB()`.
 
 ## Persistencia estado tras F5
 

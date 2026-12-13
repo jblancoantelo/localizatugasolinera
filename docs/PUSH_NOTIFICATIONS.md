@@ -72,7 +72,7 @@ Funciones IndexedDB compartidas entre cliente y Service Worker:
 ### `js/history.js` (COMPARTIDO)
 El histórico ya **no** está duplicado en el SW. `sw.js` lo importa con `importScripts`
 y usa las mismas funciones que la página y el chat de IA:
-- `fetchHistoryByProvinceId(provinceId, days)` — descarga por fecha (lotes de 3) y cachea en IndexedDB con clave `hist_<idProvincia>_<dd-mm-aaaa>`. **La caché es inmutable** (una fecha con precios no se repite) y los días sin datos se marcan en `histfail_`; `histmeta_` guarda su ficha (estaciones/bytes) para Config. `pruneHistoryCache()` borra lo anterior a 180 días
+- `fetchHistoryByProvinceId(provinceId, days, options)` — descarga por fecha (lotes de 5) y cachea en IndexedDB. `options.onProgress(done, total)` avisa del avance por tandas; `options.force` reintenta los huecos con clave `hist_<idProvincia>_<dd-mm-aaaa>`. **La caché es inmutable** (una fecha con precios no se repite) y los días sin datos se marcan en `histfail_`; `histmeta_` guarda su ficha (estaciones/bytes) para Config. `pruneHistoryCache()` borra lo anterior a 180 días
 - `getStationHistory(historyByDate, stationId, fuelName)` — serie de precios de una estación
 - `historyRequest(url)` — delega en `apiFetch()` si existe (en el cliente, para que la descarga quede en el log de la API) y hace un `fetch` simple en el SW
 - `sortHistoryDates(keys)` — las fechas son `dd-mm-aaaa`, un `sort()` normal las desordena

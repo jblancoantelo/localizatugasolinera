@@ -60,7 +60,7 @@ Romper cualquiera de estas ya ha costado un commit o un bug en producción.
 - **CLA**: ninguna PR externa se fusiona sin firma en `docs/legal/CLA-firmas.json` (`npm run check-cla -- --list`). El workflow `cla.yml` usa `pull_request_target`: no se le puede añadir un `actions/checkout` del código de la PR.
 - **Tabs**: `data-tab`, las clases CSS y `setActiveTab()` van en kebab-case y se cambian **los tres a la vez**.
 - **Estado**: `loadState()` restaura `STATE.selectedProv` **antes** de `setActiveTab()`, y todo lo que se guarda en `saveState()` tiene su restauración.
-- **IndexedDB**: `storeName` **siempre** como primer argumento de `dbGet`/`dbPut`/`dbDelete`/….
+- **IndexedDB**: `storeName` **siempre** como primer argumento de `dbGet`/`dbPut`/`dbDelete`/…. La conexión la gestiona `openDB()` (promesa cacheada en `_dbPromise`): no abrir ni cerrar conexiones a mano en cada operación.
 - **Service Worker**: todo lo que importa con `importScripts` debe estar en `ASSETS`.
 - **Histórico**: nunca `fetch` directo → `historyRequest()`; fechas `dd-mm-aaaa` → `sortHistoryDates()`, nunca `sort()`; la caché `hist_` es inmutable.
 - **IA**: los modelos caducan; verifica contra `/models` antes de tocar la lista.

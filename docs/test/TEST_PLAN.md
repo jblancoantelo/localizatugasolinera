@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 275 tests: 268 contra HTTP + 7 contra `file://`
+- Ejecuta 278 tests: 271 contra HTTP + 7 contra `file://`
 - Empieza por la sección 18 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -194,9 +194,17 @@ node docs/test/full_test.mjs
 | 21.2 | `render()` con los mismos IDEESS pero `STATE.data` nuevo | ✅ | — | Reutiliza la capa y actualiza color y popup con el precio nuevo |
 | 21.3 | Cambiar `STATE.selectedId` | ✅ | — | Radio 14 y relleno amarillo sobre la misma capa |
 
+### 22. IndexedDB compartida y progreso del histórico (#19, parte 2b)
+
+| # | Acción | HTTP | file:// | Resultado esperado |
+|---|--------|------|---------|-------------------|
+| 22.1 | `openDB()` tres veces con operaciones entre medias | ✅ | — | Devuelve la misma conexión y el valor escrito se lee |
+| 22.2 | Dos `render()` seguidos sin cambiar filtro/combustible/descuentos | ✅ | — | Conserva el DOM de `#legend`; al cambiar un descuento, lo recalcula |
+| 22.3 | Histórico de 7 días con `onProgress` | ✅ | — | Avisa por tandas de 5 y termina en `done === total === 7` |
+
 ## Resultados actuales
 
-**275 tests — 275 ✅ 0 ❌**
+**278 tests — 278 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -227,10 +235,11 @@ node docs/test/full_test.mjs
 | Correcciones de bugs (#17) | 13 ✅ | — |
 | Rendimiento (#19) | 4 ✅ | — |
 | Marcadores reutilizados (#19) | 3 ✅ | — |
+| IndexedDB y progreso (#19) | 3 ✅ | — |
 | Build (sección 18) | 5 ✅ | — |
 | Comparador de litros (sección 19) | 7 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 15 ✅ | — |
-| **Total** | **268 ✅** | **7 ✅** |
+| **Total** | **271 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 
