@@ -11,6 +11,27 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-13] — Rendimiento: marcadores reutilizados por IDEESS (#19, parte 2)
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/map.js` | `updateMarkers()` reutiliza las capas de `STATE.markerMap` por `IDEESS`: `setLatLng()`, `setRadius()`, `setStyle()` y `setPopupContent()`; solo hace `removeLayer()` de las que dejan de pasar el filtro. Antes se destruían y recreaban todas en cada render |
+| `js/controls.js` | El guard de marcadores ya no compara solo los IDEESS: añade la estación seleccionada y la referencia de `STATE.data`, así un 🔄 con los mismos IDs refresca colores y popups en vez de dejarlos con los precios viejos |
+| `js/state.js` | `_prevSelectedId` y `_prevRenderedData` para esa firma |
+| `docs/test/full_test.mjs` | 3 tests nuevos; la suite pasa a **275 tests** (268 HTTP + 7 `file://`) |
+| `sw.js`, `manifest.json` | `APP_VERSION` 66 → 67 y `?v=67` en los iconos (lo hace `bump-version.mjs`) |
+
+### Por qué hacía falta
+
+- Cada render destruía y volvía a crear todos los `circleMarker` (con su `bindPopup`) aunque el filtro no hubiera cambiado: en Madrid o Barcelona son cientos de capas.
+- El guard `_prevFilteredIds` solo miraba los IDs: al pulsar 🔄 con las mismas estaciones, los marcadores se quedaban con los colores y los popups de los precios anteriores.
+
+### Qué se hizo
+
+- Reutilización por `IDEESS` con actualización in situ de posición, radio/color (incluida la estación seleccionada) y contenido del popup; las capas que salen del filtro se retiran una a una.
+- Firma de refresco = IDs filtrados + estación seleccionada + referencia de `STATE.data`; `toggleFavorite()` sigue actualizando su popup sin forzar un repintado global.
+- Verificado con `check-syntax.mjs`, `check-docs.mjs` y la suite completa (**275 tests**).
+
 ## [2026-12-13] — Rendimiento: debounce del buscador y repintado selectivo de las gráficas (#19)
 
 | Cambio | Detalle |
