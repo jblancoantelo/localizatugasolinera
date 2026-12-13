@@ -16,6 +16,19 @@ function aiModelReply(model, data, alternativeModel) {
   return '(sin respuesta)';
 }
 
+// API de Gemini Nano en el navegador: la vigente es la global `LanguageModel`
+// (availability()/create()); en versiones intermedias colgó de
+// window.ai.languageModel y la API original de window.ai queda como último
+// recurso para no romper en canales antiguos.
+function aiChromeNanoApi() {
+  if (typeof LanguageModel !== 'undefined') return LanguageModel;
+  if (typeof window !== 'undefined' && window.ai) {
+    if (window.ai.languageModel) return window.ai.languageModel;
+    if (window.ai.createTextSession) return window.ai;
+  }
+  return null;
+}
+
 const AI_PROVIDERS = {
   'groq': {
     key: null,
@@ -175,8 +188,17 @@ const AI_PROVIDERS = {
       // La clave va en cabecera (x-goog-api-key), no en la URL: las query
       // strings acaban en historiales, proxies y logs.
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-      const contents = messages.map(m => ({ parts: [{ text: m.content }] }));
-      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }, body: JSON.stringify({ contents }), signal });
+      // Google no acepta role "assistant": el turno del modelo se llama "model"
+      // y la instrucción de sistema va aparte, en systemInstruction. Enviarlo
+      // todo como user (como se hacía antes) hacía que Gemini no distinguiera
+      // sus propias respuestas del contexto.
+      const system = messages.filter(m => m.role === 'system').map(m => m.content).join('\n\n');
+      const contents = messages
+        .filter(m => m.role !== 'system')
+        .map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] }));
+      const body = { contents };
+      if (system) body.systemInstruction = { parts: [{ text: system }] };
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }, body: JSON.stringify(body), signal });
       if (!res.ok) throw await aiHttpError(res);
       const data = await res.json();
       return data.candidates?.[0]?.content?.parts?.[0]?.text || '(sin respuesta)';
@@ -194,15 +216,41 @@ const AI_PROVIDERS = {
     defaultModel: 'gemini-nano',
     models: ['gemini-nano'],
     async send(apiKey, model, messages, signal) {
-      if (!window.ai || !window.ai.canCreateTextSession) {
-        return '**Chrome Built-in AI no disponible.** Necesitas Chrome Canary/Dev con flags: `chrome://flags/#prompt-api-for-gemini-nano`';
+      const lm = aiChromeNanoApi();
+      if (!lm) {
+        return '**Chrome Built-in AI no disponible.** Necesitas Chrome 138+ con Gemini Nano instalado (`chrome://components` → "Optimization Guide On Device Model").';
       }
-      const { available } = await window.ai.canCreateTextSession();
-      if (available !== 'readily') {
+      let availability = 'available';
+      try {
+        if (typeof lm.availability === 'function') {
+          availability = await lm.availability();
+        } else if (typeof lm.capabilities === 'function') {
+          const caps = await lm.capabilities();
+          availability = caps && caps.available ? caps.available : 'available';
+        }
+      } catch (e) {}
+      // Nombres nuevos (available/unavailable/downloadable) y antiguos
+      // (readily/no/after-download) para cubrir todos los canales de Chrome.
+      if (availability === 'unavailable' || availability === 'no') {
         return '**Gemini Nano no está disponible.** Descárgalo desde: chrome://components → "Optimization Guide On Device Model" → "Check for update"';
       }
-      const session = await window.ai.createTextSession({ systemPrompt: AI_CONTEXT_INSTRUCTION });
-      const result = await session.prompt(messages.map(m => m.content).join('\n'));
+      const last = messages[messages.length - 1];
+      const previos = messages.slice(0, -1);
+      let session;
+      if (typeof lm.create === 'function') {
+        const initialPrompts = previos.map(m => ({
+          role: m.role === 'assistant' ? 'assistant' : (m.role === 'system' ? 'system' : 'user'),
+          content: m.content
+        }));
+        session = await lm.create({ initialPrompts });
+      } else {
+        // API antigua (window.ai): solo acepta systemPrompt + prompt().
+        const systemPrompt = messages.filter(m => m.role === 'system').map(m => m.content).join('\n\n');
+        session = await lm.createTextSession({ systemPrompt });
+        const historial = messages.filter(m => m.role !== 'system').slice(0, -1);
+        for (const m of historial) await session.prompt(m.content);
+      }
+      const result = await session.prompt(last && last.role !== 'system' ? last.content : '');
       session.destroy();
       return result;
     }
@@ -1321,6 +1369,30 @@ const AI_ABORT = {};
 
 const AI_CONTEXT_INSTRUCTION = 'Eres un asistente experto en precios de gasolina en España. Responde SIEMPRE en español, de forma clara y concisa (máximo 3 párrafos). Usa los DATOS ACTUALES que se proporcionan a continuación para responder. Si te preguntan por datos históricos o estaciones específicas, busca la información en los datos proporcionados. Cuando el usuario pregunte por la evolución de precios de una gasolinera concreta, usa la sección HISTÓRICO DE PRECIOS: incluye la serie de precios con su fecha, el mínimo, el máximo y la variación, citando siempre las fechas (dd-mm-aaaa) y los precios en €/L con 3 decimales. Si no hay datos suficientes, indícalo claramente y di qué gasolinera o localidad habría que consultar.';
 
+// Los favoritos se guardan como { id, provinceName, provinceId, brand }, sin
+// precios ni localidad: hay que resolver la estación desde los datos cargados
+// o desde la caché/API de su provincia. Antes se leía f.Rótulo y se llamaba a
+// getFuelPrice(f) sobre ese registro, así que la IA recibía "(sin precios)".
+async function aiResolveFavoriteStation(fav) {
+  const id = String(fav.id);
+  const local = (STATE.data || []).find(d => String(d.IDEESS) === id);
+  if (local) return local;
+  const provName = fav.provinceName;
+  const provId = fav.provinceId || (provName && STATE.provinceIdMap ? STATE.provinceIdMap[provName] : null);
+  if (!provName || !provId) return null;
+  let data = await getCachedProvinceData(provName);
+  if (!data) {
+    try {
+      const r = await apiFetch(API_BASE + 'EstacionesTerrestres/FiltroProvincia/' + provId);
+      if (!r.ok) return null;
+      const json = await r.json();
+      data = Array.isArray(json.ListaEESSPrecio) ? json.ListaEESSPrecio : [];
+      if (data.length) await cacheProvinceData(provName, data, getCacheTtl());
+    } catch (e) { return null; }
+  }
+  return (data || []).find(d => String(d.IDEESS) === id) || null;
+}
+
 async function getAiContext(userText) {
   const lines = [];
   lines.push(AI_CONTEXT_INSTRUCTION);
@@ -1383,19 +1455,35 @@ async function getAiContext(userText) {
   try {
     const favs = await dbGetAllFavorites();
     if (favs.length > 0) {
+      const stationByFav = new Map();
+      const pendientes = [];
+      for (const f of favs) {
+        const local = stations.find(d => String(d.IDEESS) === String(f.id));
+        if (local) stationByFav.set(String(f.id), local);
+        else pendientes.push(f);
+      }
+      await Promise.all(pendientes.map(async f => {
+        const st = await aiResolveFavoriteStation(f);
+        if (st) stationByFav.set(String(f.id), st);
+      }));
       lines.push(`\n=== FAVORITOS (${favs.length}) ===`);
       favs.forEach((f, i) => {
-        const parts = [`${i+1}. ${f.Rótulo || 'Sin marca'}`];
-        let anyPrice = false;
-        for (const [n, key] of FUEL_NAMES) {
-          const p = getFuelPrice(f, key);
-          if (p !== null) {
-            parts.push(`${n}: ${p.toFixed(3).replace('.', ',')}€/L`);
-            anyPrice = true;
+        const st = stationByFav.get(String(f.id)) || null;
+        const parts = [`${i+1}. ${(st && st.Rótulo) || f.brand || 'Sin marca'}`];
+        if (st) {
+          let anyPrice = false;
+          for (const [n, key] of FUEL_NAMES) {
+            const p = getFuelPrice(st, key);
+            if (p !== null) {
+              parts.push(`${n}: ${p.toFixed(3).replace('.', ',')}€/L`);
+              anyPrice = true;
+            }
           }
+          if (!anyPrice) parts.push('(sin precios)');
+          if (st.Localidad) parts.push(st.Localidad);
+        } else {
+          parts.push('(sin datos: no se pudo consultar ' + (f.provinceName || 'su provincia') + ')');
         }
-        if (!anyPrice) parts.push('(sin precios)');
-        if (f.Localidad) parts.push(f.Localidad);
         lines.push(parts.join(' | '));
       });
     }
@@ -1632,7 +1720,9 @@ async function buildAiHistoryLines(userText, stations) {
 function readAiMessages(container) {
   const msgs = [];
   if (!container) return msgs;
-  container.querySelectorAll('.ia-msg:not(.empty):not(.loading)').forEach(m => {
+  // Solo user/assistant: los avisos internos (error, info, warn, loading…)
+  // no son turnos de conversación y el modelo no debe recibirlos.
+  container.querySelectorAll('.ia-msg.user, .ia-msg.assistant').forEach(m => {
     const role = m.classList.contains('user') ? 'user' : 'assistant';
     msgs.push({ role, content: m.dataset.raw !== undefined ? m.dataset.raw : m.textContent });
   });
@@ -2078,7 +2168,7 @@ function updateAiStatus(provider, override) {
   // proveedores visibles están listos para contestar.
   if (provider === AI_GENERAL) {
     const visibles = aiVisibleProviders();
-    const listos = visibles.filter(p => (p === 'chrome-nano' ? !!window.ai : isAiProviderReady(p)));
+    const listos = visibles.filter(p => (p === 'chrome-nano' ? !!aiChromeNanoApi() : isAiProviderReady(p)));
     el.textContent = listos.length
       ? '✅ ' + listos.length + '/' + visibles.length + ' proveedores listos'
       : '⚠️ Ninguno listo — añade claves en Config → IA';
@@ -2086,7 +2176,7 @@ function updateAiStatus(provider, override) {
   }
   const config = AI_PROVIDERS[provider];
   if (provider === 'chrome-nano') {
-    el.textContent = window.ai ? '✅ Gemini Nano disponible' : '❌ No disponible (Chrome Canary/Dev)';
+    el.textContent = aiChromeNanoApi() ? '✅ Gemini Nano disponible' : '❌ No disponible (Chrome 138+)';
     return;
   }
   if (config.viaProxy) {

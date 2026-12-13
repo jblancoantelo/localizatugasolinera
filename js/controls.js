@@ -1,15 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Juan Blanco Antelo — Localiza tu Gasolinera
 
+function matchStationSearch(d, q) {
+  if (!q) return true;
+  return normalizeStr(d && d.Localidad).includes(q)
+    || normalizeStr(d && d.Dirección).includes(q)
+    || normalizeStr(d && d.Rótulo).includes(q);
+}
+
 function render(fitBounds) {
   const s = STATE;
-  const q = document.getElementById('search').value.toLowerCase().trim();
+  const q = normalizeStr(document.getElementById('search').value.trim());
   const sf = s.selectedFuel;
   const sl = s.selectedLoc;
   const sb = s.selectedBrands;
 
   let arr = s.data;
-  if (q) arr = arr.filter(d => (d.Localidad||'').toLowerCase().includes(q) || (d.Dirección||'').toLowerCase().includes(q) || (d.Rótulo||'').toLowerCase().includes(q));
+  if (q) arr = arr.filter(d => matchStationSearch(d, q));
   if (sf) {
     const group = FUEL_GROUPS[sf];
     if (group) {

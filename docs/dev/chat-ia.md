@@ -68,7 +68,7 @@ Sin cuenta de Cloudflare **este proveedor no se puede usar** (su CORS solo permi
 
 - Provincia + nº gasolineras cargadas
 - Top 30 estaciones (`[id IDEESS]` + nombre, precio, localidad, dirección) para que la IA pueda citar la estación
-- Favoritos del usuario
+- Favoritos del usuario **con sus precios reales**: en IndexedDB solo se guarda `{ id, provinceName, provinceId, brand }`, así que `aiResolveFavoriteStation()` busca la estación en `STATE.data` y, si es de otra provincia, en la caché o la API de esa provincia. Sin esto la IA recibía «(sin precios)»
 - Estado de caché (dataSource cache/fresh)
 - Se inyecta como system message antes del primer user message
 
@@ -98,6 +98,12 @@ Sin cuenta de Cloudflare **este proveedor no se puede usar** (su CORS solo permi
 ## Envío y edición
 
 **Cancelar**: AbortController aborta el fetch. Botón "Cancelar" aparece en el mensaje de loading y desaparece al completar/fallar.
+
+**Particularidades por proveedor** (en `AI_PROVIDERS[].send()`):
+
+- **Google Gemini**: los turnos del modelo se envían con `role: "model"` (no `assistant`) y el system message va aparte en `systemInstruction`; los mensajes internos y el contexto no se mezclan como turnos `user`.
+- **Chrome Built-in AI**: la API vigente es la global `LanguageModel` (`availability()`/`create()`); el contexto y el historial previo viajan en `initialPrompts` y el último mensaje del usuario se pasa a `prompt()`. `aiChromeNanoApi()` acepta también `window.ai.languageModel` y la API antigua de `window.ai` como último recurso.
+- **Historial enviado**: `readAiMessages()` solo devuelve `.ia-msg.user` y `.ia-msg.assistant`; error/info/warn/loading/empty no son turnos de conversación.
 
 **Editar**: botón ✎ en cada mensaje del usuario. Al pulsarlo:
 

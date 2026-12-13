@@ -27,14 +27,21 @@ Sin backend ni servidor push externo. El chequeo de precios lo ejecuta el Servic
 
 ```
 1. 🔔 en la toolbar → subscribeUserToPush() (js/push-notifications.js)
-2. La PushSubscription se guarda en localStorage
-3. registerPeriodicSync('check-favorite-prices', { minInterval: checkInterval horas })
-4. La config (checkInterval, priceFallDays, cacheTtl) se copia al store `config`
+2. La PushSubscription se guarda en localStorage, pero la fuente de verdad es
+   el navegador: readBrowserPushSubscription() llama a
+   navigator.serviceWorker.getRegistration() + pushManager.getSubscription()
+3. Al arrancar y en cada toggle se reconcilian ambos: si Chrome revocó la
+   suscripción, el espejo de localStorage se limpia y el botón deja de salir
+   activo; si el navegador la tiene y localStorage no, se recupera.
+   Si no se puede decidir (file://, sin registro de SW) no se toca nada.
+4. registerPeriodicSync('check-favorite-prices', { minInterval: checkInterval horas })
+5. La config (checkInterval, priceFallDays, cacheTtl) se copia al store `config`
    para que el SW la lea sin depender del cliente
 ...
-5. notificationclick → clients.openWindow(scopePath)
+6. notificationclick → clients.openWindow(scopePath)
    + postMessage('open-favorite', favoriteId)
-6. main.js recibe el mensaje → setActiveTab('tab-table') + showDetail(stationId)
+7. main.js recibe el mensaje: si la favorita es de otra provincia, la carga
+   con fetchProvinceData() antes de setActiveTab('tab-table') + showDetail(id)
 ```
 
 El intervalo de `periodicSync` y el del `setInterval` de respaldo son el mismo

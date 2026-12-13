@@ -86,7 +86,9 @@ function fuelColorHex(price) {
   return price <= lo ? '#2e7d32' : price <= hi ? '#f57c00' : '#b71c1c';
 }
 
-function normalizeStr(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
+function normalizeStr(s) {
+  return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
 
 // Escapa texto antes de meterlo en innerHTML. Obligatorio para cualquier dato
 // que venga de fuera (API del Ministerio, localStorage, mensajes de error de
@@ -100,7 +102,14 @@ function escapeHtml(s) {
 }
 
 function getDiscount(st) {
-  return STATE.discounts?.[st.Rótulo] || 0;
+  const discounts = STATE.discounts || {};
+  const brand = st && st.Rótulo ? String(st.Rótulo) : '';
+  if (!brand) return 0;
+  if (discounts[brand]) return discounts[brand];
+  // La marca se guarda en la tarjeta de Config con las mayúsculas que teclee
+  // el usuario; la API puede devolverlas distintas ("REPSOL" vs "Repsol").
+  const key = Object.keys(discounts).find(k => k.toLowerCase() === brand.toLowerCase());
+  return key ? discounts[key] : 0;
 }
 
 function getDiscountedPrice(rawPrice, st) {

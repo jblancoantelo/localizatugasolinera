@@ -102,12 +102,33 @@ async function unsubscribeUserFromPush() {
 }
 
 function getPushSubscription() {
-  const subJson = localStorage.getItem(PUSH_SUBSCRIPTION_KEY);
-  return subJson ? JSON.parse(subJson) : null;
+  try {
+    const subJson = localStorage.getItem(PUSH_SUBSCRIPTION_KEY);
+    return subJson ? JSON.parse(subJson) : null;
+  } catch (e) { return null; }
 }
 
 function isPushSubscribed() {
   return getPushSubscription() !== null;
+}
+
+// La suscripción de verdad vive en el navegador; localStorage es solo un
+// espejo para pintar la UI sin esperar. Si el usuario la revoca desde los
+// ajustes de Chrome, el espejo se queda mintiendo y la app cree que sigue
+// suscrita. Devuelve { known, sub }: `known:false` cuando no se puede decidir
+// (file://, sin registro de SW o navegador sin Push) y entonces no se toca nada.
+async function readBrowserPushSubscription() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    return { known: false, sub: null };
+  }
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) return { known: false, sub: null };
+    const sub = await reg.pushManager.getSubscription();
+    return { known: true, sub };
+  } catch (e) {
+    return { known: false, sub: null };
+  }
 }
 
 const PUSH_LOG_RING = (typeof createRingLog === 'function') ? createRingLog(30) : (() => {

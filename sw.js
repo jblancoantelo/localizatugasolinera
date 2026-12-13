@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Juan Blanco Antelo — Localiza tu Gasolinera
 
-const CACHE = 'gasolineras-v4';
+const CACHE = 'gasolineras-v5';
 const CDN_CACHE = 'gasolineras-cdn-v1';
 const API_HOST = 'energia.serviciosmin.gob.es';
 const API_BASE = 'https://' + API_HOST + '/ServiciosRestCarburantes/PreciosCarburantes/';
-const APP_VERSION = 64;
-const BUILD_TIME = '20261212-233851';
+const APP_VERSION = 65;
+const BUILD_TIME = '20261213-100759';
 
 importScripts('js/state.js', 'js/helpers.js', 'js/db.js', 'js/history.js');
 
@@ -414,8 +414,12 @@ self.addEventListener('fetch', e => {
   if (url.hostname === API_HOST) {
     e.respondWith(
       fetch(e.request).then(res => {
-        const clone = res.clone();
-        caches.open(CACHE).then(cache => cache.put(e.request, clone));
+        // Solo se cachean respuestas correctas: guardar un 5xx/404 dejaba la
+        // API "caída" servida desde caché incluso cuando volvía a funcionar.
+        if (res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE).then(cache => cache.put(e.request, clone));
+        }
         return res;
       }).catch(() => caches.match(e.request))
     );

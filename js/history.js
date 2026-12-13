@@ -65,7 +65,13 @@ function historyDateList(days) {
 // apiFetch no existe y cae en un fetch simple.
 function historyRequest(url) {
   if (typeof apiFetch === 'function') return apiFetch(url);
-  return fetch(url, { headers: { 'Accept': 'application/json' } });
+  // En el SW no hay apiFetch: mismo límite de 30 s para no dejar la descarga
+  // de histórico colgada cuando la red no cierra el socket.
+  const opts = { headers: { 'Accept': 'application/json' } };
+  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+    opts.signal = AbortSignal.timeout(30000);
+  }
+  return fetch(url, opts);
 }
 
 // Estadísticas de la última descarga por provincia + rango. Las usa la UI para
