@@ -114,11 +114,15 @@ async function markHistoryMissing(provinceId, dateStr, reason) {
 // - Las listas vacías heredadas se descartan (no contienen precios).
 // - Los días sin datos se marcan en histfail_ para no repetirlos en cada
 //   apertura; con { force: true } (botón 🔄) se ignoran y se reintentan ya.
-// - Agrupa las peticiones de 3 en 3 para no saturar al Ministerio.
+// - Agrupa las peticiones de 5 en 5 para no saturar al Ministerio (antes 3:
+//   con 90/180 días eran hasta 60 tandas seguidas sin feedback).
+// - `options.onProgress(done, total)` permite pintar «23 de 60 días» en el
+//   modal y el popup sin acoplar el histórico a la UI.
 async function fetchHistoryByProvinceId(provinceId, days, options) {
   if (!provinceId) return {};
   const total = clampHistoryDays(days);
   const force = !!(options && options.force);
+  const onProgress = options && typeof options.onProgress === 'function' ? options.onProgress : null;
   const dates = historyDateList(total);
   const requested = dates.map(formatDateDDMMYYYY);
   const results = {};
@@ -126,7 +130,7 @@ async function fetchHistoryByProvinceId(provinceId, days, options) {
     provinceId: String(provinceId), days: total, requested,
     received: 0, deferred: [], errors: 0, empty: 0, missing: []
   };
-  const CHUNK = 3;
+  const CHUNK = 5;
   for (let i = 0; i < dates.length; i += CHUNK) {
     const chunk = dates.slice(i, i + CHUNK);
     await Promise.all(chunk.map(async (date) => {
@@ -191,6 +195,7 @@ async function fetchHistoryByProvinceId(provinceId, days, options) {
         console.warn('Histórico: error en', dateStr, provinceId, e.message);
       }
     }));
+    if (onProgress) onProgress(Math.min(i + CHUNK, dates.length), dates.length);
   }
   // Huecos que quedan por resolver después de esta pasada: días sin datos que
   // NO estaban aplazados por un `histfail_`. Los aplazados ya tienen su
@@ -202,9 +207,9 @@ async function fetchHistoryByProvinceId(provinceId, days, options) {
 
 // Igual que fetchHistoryByProvinceId pero ignorando los marcadores de "sin
 // datos": lo usa el botón 🔄 para reintentar los huecos en el momento.
-function refreshHistoryByProvinceId(provinceId, days) {
+function refreshHistoryByProvinceId(provinceId, days, options) {
   if (!provinceId) return Promise.resolve({});
-  return fetchHistoryByProvinceId(provinceId, clampHistoryDays(days), { force: true });
+  return fetchHistoryByProvinceId(provinceId, clampHistoryDays(days), { ...(options || {}), force: true });
 }
 
 // Borra el histórico que ya no se puede consultar (anterior a

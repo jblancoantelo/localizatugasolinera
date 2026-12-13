@@ -322,7 +322,11 @@ async function refreshCurrentData() {
     const days = clampHistoryDays(STATE.historyDays);
     const info = document.getElementById('infoText');
     if (info) info.textContent = 'Completando histórico (' + days + ' días)…';
-    const data = await refreshHistoryByProvinceId(provId, days);
+    const data = await refreshHistoryByProvinceId(provId, days, {
+      onProgress: (done, total) => {
+        if (info) info.textContent = 'Completando histórico… ' + done + ' de ' + total + ' días';
+      }
+    });
     const st = getHistoryFetchStats(provId, days);
     const received = st ? st.received : Object.keys(data).length;
     window._historyCache = {
@@ -470,6 +474,7 @@ function locateUser() {
 
 // El histórico vive en js/history.js (compartido con el Service Worker).
 // Aquí solo se resuelve el nombre de la provincia a su id.
-function fetchProvinceHistory(provinceName, days) {
-  return fetchHistoryByProvinceId(STATE.provinceIdMap[provinceName], days);
+function fetchProvinceHistory(provinceName, days, onProgress) {
+  const options = typeof onProgress === 'function' ? { onProgress } : undefined;
+  return fetchHistoryByProvinceId(STATE.provinceIdMap[provinceName], days, options);
 }

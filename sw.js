@@ -5,8 +5,8 @@ const CACHE = 'gasolineras-v5';
 const CDN_CACHE = 'gasolineras-cdn-v1';
 const API_HOST = 'energia.serviciosmin.gob.es';
 const API_BASE = 'https://' + API_HOST + '/ServiciosRestCarburantes/PreciosCarburantes/';
-const APP_VERSION = 67;
-const BUILD_TIME = '20261213-112711';
+const APP_VERSION = 68;
+const BUILD_TIME = '20261213-132604';
 
 importScripts('js/state.js', 'js/helpers.js', 'js/db.js', 'js/history.js');
 

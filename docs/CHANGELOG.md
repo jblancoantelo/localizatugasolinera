@@ -11,6 +11,31 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-13] — Rendimiento: una sola conexión de IndexedDB, leyenda con guard y progreso del histórico (#19, parte 2b)
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/db.js` | `openDB()` cachea la **promesa** de conexión (`_dbPromise`) y las operaciones dejan de abrir/cerrar una conexión por llamada. `onversionchange`/`onclose` invalidan la caché para reabrir con la versión nueva |
+| `js/controls.js` | `cheapestMap`, percentiles (`_lo`/`_hi`) y `#legend` quedan dentro de un guard con firma propia (combustible + descuentos + IDs filtrados + si cambió `STATE.data`) |
+| `js/state.js` | `_prevLegendSig` |
+| `js/history.js` | `CHUNK` 3 → 5 y `options.onProgress(done, total)`; `refreshHistoryByProvinceId()` propaga las opciones |
+| `js/api.js`, `js/table.js`, `js/map.js` | 🔄, modal de detalle y popup pintan «N de M días» mientras descargan |
+| `docs/test/full_test.mjs` | 3 tests nuevos; la suite pasa a **278 tests** (271 HTTP + 7 `file://`) |
+| `sw.js`, `manifest.json` | `APP_VERSION` 67 → 68 y `?v=68` en los iconos |
+
+### Por qué hacía falta
+
+- El histórico hace cientos de operaciones seguidas (hasta 180 fechas × 2 escrituras): abrir y cerrar IndexedDB en cada `dbGet`/`dbPut` era coste puro.
+- La leyenda y los percentiles se recalculaban, ordenaban todos los precios y reescribían el DOM en cada `render()`, incluso al abrir un detalle o pulsar un marcador que no cambia los precios.
+- Con 90 o 180 días, el usuario veía «Cargando histórico…» sin saber si avanzaba.
+
+### Qué se hizo
+
+- Conexión compartida a nivel de módulo (la promesa, para que dos llamadas simultáneas no abran dos) y liberación en `versionchange`/`close`.
+- Firma de leyenda = combustible activo + descuentos + IDEESS filtrados + cambio de `STATE.data`; si no cambia, no se toca ni el DOM ni `_lo`/`_hi`.
+- Lotes de 5 fechas con callback de progreso, cableado en el aviso del 🔄, el modal y el popup.
+- Verificado con `check-syntax.mjs`, `check-docs.mjs` y la suite completa (**278 tests**).
+
 ## [2026-12-13] — Rendimiento: marcadores reutilizados por IDEESS (#19, parte 2)
 
 | Cambio | Detalle |

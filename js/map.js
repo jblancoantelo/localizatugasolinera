@@ -438,11 +438,14 @@ async function loadPopupChartForFuel(container, station, fuelName) {
   const daysEl = container.querySelector('.popup-history-days');
   const days = clampHistoryDays(daysEl ? daysEl.value : STATE.historyDays);
   loadingEl.style.display = 'flex';
+  loadingEl.textContent = 'Cargando histórico...';
   errorEl.style.display = 'none';
   if (metaEl) metaEl.textContent = '';
   try {
     if (!window._historyCache || window._historyCache.province !== s.selectedProv || window._historyCache.days !== days) {
-      const data = await fetchProvinceHistory(s.selectedProv, days);
+      const data = await fetchProvinceHistory(s.selectedProv, days, (done, total) => {
+        loadingEl.textContent = 'Cargando histórico… ' + done + ' de ' + total + ' días';
+      });
       const stats = getHistoryFetchStats(s.provinceIdMap[s.selectedProv], days);
       window._historyCache = { province: s.selectedProv, days, data, missing: stats ? stats.missing.length : 0, stats };
     }
