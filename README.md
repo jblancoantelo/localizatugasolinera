@@ -18,7 +18,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 ### 🔍 Consulta de precios
 - Datos en tiempo real desde la API oficial del Ministerio (actualización cada 30 minutos)
 - Filtros por **provincia**, **localidad**, **combustible** (jerárquico: Gasolina/Gasóleo u 95/98 por separado), **marca** y **distancia máxima**
-- Búsqueda textual por localidad, dirección o nombre de estación (toggle con 🔍 en toolbar)
+- Búsqueda textual por localidad, dirección o nombre de estación (toggle con 🔍 en toolbar), insensible a tildes y con **debounce de 200 ms** para no repintar en cada tecla
 - Leyenda dinámica de precios (verde < naranja < rojo) según percentiles
 
 ### 🗺️ Vista Mapa
@@ -41,11 +41,11 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 
 ### 👁️ Vista Ambos
 - Mapa y tabla sincronizados en pantalla dividida
-- Sin paginación — muestra todas las estaciones filtradas
+- Paginación compartida con la tabla (30 filas por defecto; 0 = todas)
 
 ### 📊 Histórico de precios
 - Gráfica de evolución de precios en canvas (sin librerías externas)
-- Tooltip interactivo al pasar el ratón
+- Tooltip interactivo al pasar el ratón, que solo repinta cuando cambia el punto señalado (no en cada píxel)
 - Combustible y número de días configurables (7-180 días)
 - La serie llega **hasta el día actual**: la API del Ministerio publica el histórico con un día de retraso, así que la gráfica cierra el último punto con el precio en vivo de la estación
 - Disponible en panel de detalle y popup del mapa, con el **mismo motor de dibujo** (`js/chart-core.js`) y **el mismo código de histórico** (`js/history.js`) para el chat de IA y el Service Worker
@@ -134,7 +134,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 ```powershell
 npm install                # playwright + web-push
 
-npm test                   # 268 tests (261 HTTP + 7 file://) - suite completa
+npm test                   # 272 tests (265 HTTP + 7 file://) - suite completa
 node check-syntax.mjs      # sintaxis de todo el JS (incluye el <script> inline del HTML)
 npm run bump               # regenera ASSETS de sw.js + incrementa APP_VERSION y BUILD_TIME
 npm run sync-assets        # solo regenera la lista ASSETS de sw.js
@@ -186,7 +186,7 @@ npm run check-docs         # valida que AGENTS.md y docs/dev/*.md no se han desi
 | Notificaciones | Web Push API + Periodic Background Sync |
 | Service Worker | Cache-first + Network-first híbrido, precaché generado por script |
 | Chat IA | Pestaña **General** (misma pregunta a todos los proveedores visibles, en paralelo) + 7 proveedores (Groq, Mistral, OpenRouter, LLM7.io, NVIDIA vía Worker, Google Gemini, Chrome Built-in AI) |
-| Tests | Playwright (268 tests, servidor HTTP inline) |
+| Tests | Playwright (272 tests, servidor HTTP inline) |
 | Desarrollo | [OpenCode](https://opencode.ai) con modelos DeepSeek (libres) |
 
 ---

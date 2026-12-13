@@ -46,13 +46,15 @@ Hay **dos** gráficas (panel de detalle y popup del mapa) y las dos usan las mis
 - `chartScale(data, padFrac)`: mín/máx con margen (mínimo 0.005).
 - `chartAxes(ctx, …, gridCount, labelStep)`: rejilla + ejes de precio y etiquetas `dd-mm`.
 - `chartMinMax(data)` y `chartIndices(data, count)`: extremos y los índices de las etiquetas para que no se solapen.
+- `chartNearestPoint(points, mx, my, radius)` y `chartHoverKey(point)`: punto más cercano al cursor (12 px) e identidad `fecha|precio` del punto señalado. Son la base del **repintado selectivo**.
 - **Tooltip** (`drawTooltip`): recuadro oscuro con precio (bold) arriba y fecha debajo.
-- **chart-engine.js**: `drawPriceChart()` (panel de detalle). Mouse events (`mousemove`/`mouseleave`) buscan el punto más cercano (12px radio) y llaman a `drawTooltip()`.
-- **map.js**: `drawPopupPriceChart()` + `onPopupChartHover()` / `onPopupChartLeave()`, que reutilizan el tooltip.
+- **chart-engine.js**: `drawPriceChart()` (panel de detalle). Mouse events (`mousemove`/`mouseleave`) buscan el punto más cercano y llaman a `drawTooltip()`.
+- **map.js**: `drawPopupPriceChart()` + `onPopupChartHover()` / `onPopupChartLeave()`, que reutilizan el tooltip y las mismas primitivas.
+- **Nada de repintar en cada `mousemove`**: cada dibujo regenera `_chartPoints`, así que comparar por referencia siempre daría «distinto». `chartHoverKey()` compara fecha + precio y solo se redibuja la gráfica cuando el cursor pasa a otro punto (o sale a zona vacía, que borra el tooltip). `drawPriceChart()`/`drawPopupPriceChart()` reinician `_chartHoverKey` al empezar.
 - **La gráfica del popup solo se dibuja con layout visible**: `drawPopupPriceChart()` guarda la serie en `canvas._chartData` y, si el canvas no tiene tamaño (`getBoundingClientRect()` a 0 porque el popup está cerrado, el mapa oculto en otra pestaña o el tab de Histórico inactivo), **no dibuja**: el tamaño de respaldo de `chartSetupCanvas()` dejaba la gráfica cortada al volver. `redrawPopupCharts(root)` la repinta con el tamaño real y se llama al volver a `tab-map`/`tab-both` (tras `invalidateSize()`), en `popupopen`, al pulsar el tab Histórico ya cargado y al redimensionar la ventana.
 - **Nunca abrir un popup con el mapa oculto**: en `tab-table` el mapa tiene `display:none` y Leaflet mide el popup a 0 (el fondo blanco sale recortando el texto). `mapTabActive()` (`map.js`, mira `STATE.activeTab`) guarda `updateMarkers()` y el click de fila de `main.js`; al pasar de la tabla al mapa se conserva `STATE.selectedId`, y `setActiveTab()` abre el popup en su `setTimeout` (ya con `invalidateSize()` hecho). Para saber si hay popup abierto usar `map._popup.isOpen()`, no `map._popup` (Leaflet no lo pone a `null` al cerrar).
 
-`canvas._chartPoints` guarda los puntos en coordenadas de pantalla y `canvas._chartData` la serie; el hover los necesita para detectar el punto cercano.
+`canvas._chartPoints` guarda los puntos en coordenadas de pantalla, `canvas._chartData` la serie y `canvas._chartHoverKey` el punto con tooltip visible; el hover los necesita para no repetir el dibujo.
 
 - **Gráfica histórica**: Canvas 2D con dibujo manual (sin librería de charts), primitivas en `js/chart-core.js` para las dos gráficas. Tooltip al hover con precio + fecha en dos líneas.
 
@@ -117,6 +119,7 @@ en móviles muy estrechos.
 - **`#searchToggleBtn`** en el grupo Mapa, tras separador `.filter-sep`
 - Muestra/oculta `.search-row` (que empieza oculto con clase `.hide`)
 - Al abrir, hace foco automático en el input (`#search`)
+- El `input` pasa por `debounce(…, 200)` (`js/helpers.js`): `STATE.page = 1` se aplica al instante, pero `render()` espera a que el usuario deje de escribir
 - Al resetear filtros, también se oculta la fila de búsqueda
 - El separador `.filter-sep` es una línea vertical de 1px, se oculta en ≤768px
 
@@ -125,7 +128,7 @@ en móviles muy estrechos.
 - **Tabla** (`.table-area`): Marca, Precio, Distancia, Localidad, Calle (5 columnas, sin Provincia)
 - **Ambos** (`.both-table-area`): Marca, Precio, Distancia, Localidad, Calle (5 columnas)
 - Paginación por defecto: 30 filas
-- **Tabla "Ambos"**: sin paginación — muestra todas las estaciones filtradas
+- **Tabla "Ambos"**: comparte la paginación de la tabla (mismo `pageSize` y `STATE.page`)
 - **Tabla "Tabla"**: paginada (default 30) con sort dual (asc/desc)
 - **Móvil**: `orientation: any` en el manifest (la PWA gira a apaisado) y en ≤480px la tabla ya **no oculta** Localidad/Calle: `width: max-content` + scroll horizontal del `.table-wrap`
 

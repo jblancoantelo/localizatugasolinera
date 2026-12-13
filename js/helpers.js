@@ -173,3 +173,22 @@ function comparePrices(currentPrice, oldestPrice) {
   if (diff === 0) return null;
   return { difference: Math.abs(diff), currentPrice, oldestPrice, isRise: diff < 0 };
 }
+
+// Agrupa ráfagas de eventos (teclas, resize…) en una sola llamada. El buscador
+// repintaba toda la vista en cada pulsación; con esto espera a que el usuario
+// deje de escribir. `cancel()` permite descartar la llamada pendiente.
+function debounce(fn, wait) {
+  let timer = null;
+  const debounced = function (...args) {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = null;
+      fn.apply(this, args);
+    }, wait || 0);
+  };
+  debounced.cancel = () => {
+    if (timer) clearTimeout(timer);
+    timer = null;
+  };
+  return debounced;
+}

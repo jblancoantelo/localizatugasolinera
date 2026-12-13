@@ -82,3 +82,29 @@ function chartIndices(data, count) {
   if (out[out.length - 1] !== len - 1) out.push(len - 1);
   return out;
 }
+
+// Punto más cercano al cursor dentro de `radius` px. Compartido por las dos
+// gráficas para no duplicar el barrido en cada mousemove.
+function chartNearestPoint(points, mx, my, radius) {
+  if (!points) return null;
+  let nearest = null;
+  let minDist = radius || 12;
+  for (const p of points) {
+    const dx = mx - p.x;
+    const dy = my - p.y;
+    const d = Math.sqrt(dx * dx + dy * dy);
+    if (d < minDist) {
+      minDist = d;
+      nearest = p;
+    }
+  }
+  return nearest;
+}
+
+// Identidad del punto señalado (fecha + precio). Cada repintado regenera los
+// objetos de `_chartPoints`, así que comparar por referencia haría que el hover
+// repintara la gráfica entera en cada píxel; con esta clave solo se repinta
+// cuando el usuario pasa de un punto a otro.
+function chartHoverKey(point) {
+  return point ? String(point.date) + '|' + String(point.price) : '';
+}

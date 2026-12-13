@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 268 tests: 261 contra HTTP + 7 contra `file://`
+- Ejecuta 272 tests: 265 contra HTTP + 7 contra `file://`
 - Empieza por la sección 18 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -177,9 +177,18 @@ node docs/test/full_test.mjs
 | 18.12 | `readAiMessages()` con error/info/warn | ✅ | — | Solo devuelve turnos `user`/`assistant` |
 | 18.13 | `apiFetch()` | ✅ | — | Envía un `AbortSignal` con timeout de 30 s |
 
+### 20. Rendimiento (#19)
+
+| # | Acción | HTTP | file:// | Resultado esperado |
+|---|--------|------|---------|-------------------|
+| 20.1 | `debounce()` con tres llamadas seguidas + `cancel()` | ✅ | — | Solo ejecuta la última; `cancel()` descarta la pendiente |
+| 20.2 | Escribir en `#search` | ✅ | — | No repinta al instante: un único render a los 200 ms |
+| 20.3 | `mousemove` sobre la gráfica del detalle | ✅ | — | Repinta al entrar y al salir del punto, no en cada píxel |
+| 20.4 | `mousemove` sobre la gráfica del popup | ✅ | — | Misma regla con `chartHoverKey` |
+
 ## Resultados actuales
 
-**268 tests — 268 ✅ 0 ❌**
+**272 tests — 272 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -208,10 +217,11 @@ node docs/test/full_test.mjs
 | Ring logs (sección 16) | 7 ✅ | — |
 | Seguridad (sección 17) | 7 ✅ | — |
 | Correcciones de bugs (#17) | 13 ✅ | — |
+| Rendimiento (#19) | 4 ✅ | — |
 | Build (sección 18) | 5 ✅ | — |
 | Comparador de litros (sección 19) | 7 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 15 ✅ | — |
-| **Total** | **261 ✅** | **7 ✅** |
+| **Total** | **265 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 
@@ -468,3 +478,5 @@ No automatizado en `full_test.mjs` (requiere el módulo real de IA). Verificado 
 | Logs vacíos tras F5 | La restauración usaba `window.API_LOG_RING` y las `const` de nivel superior no existen en `window` | Se referencian por identificador; test con 45 entradas sembradas y recorte a 30 |
 | `icons/icon-512.svg` fuera del precaché | El sync de assets solo leía `index.html`, y ese icono solo está en `manifest.json` | El sync lee también `manifest.json`; test que compara `ASSETS` con ambas fuentes |
 | Histórico del SW con fechas desordenadas | Su `sort()` de `dd-mm-aaaa` como texto y sin el unary `+` del año | `sortHistoryDates()` compartido en `js/history.js`, importado por el SW |
+| Buscador repintando por tecla | Cada `input` de `#search` llamaba a `render(false)` y recorría tabla, mapa y «Ambos» | `debounce(..., 200)` en `main.js`: un render cuando el usuario deja de escribir |
+| Gráficas repintadas por píxel | Cada `mousemove` volvía a dibujar la gráfica entera aunque el punto señalado no cambiara | `chartNearestPoint()` + `chartHoverKey()` en `chart-core.js`; solo repinta al cambiar de punto o al salir |

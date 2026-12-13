@@ -858,6 +858,8 @@ async function testHTTP(browser, server) {
 
   await testBugs(page);
 
+  await testPerf(page);
+
   await testAiChat(page);
 
   await testHistoryCache(page);
@@ -3115,6 +3117,121 @@ async function testBugs(page) {
   });
   log('Bugs', 'apiFetch() aborta a los 30 s (AbortSignal.timeout)',
     timeout.llamadas === 1 && timeout.señal && /AbortSignal/.test(timeout.tipo), JSON.stringify(timeout));
+}
+
+// ============================================================================
+// 21. Rendimiento — debounce del buscador y repintado de gráficas
+// ============================================================================
+async function testPerf(page) {
+  console.log('\n## 🚀 Rendimiento');
+
+  // --- debounce: agrupa la ráfaga, usa el último valor y cancel() descarta ---
+  const deb = await page.evaluate(async () => {
+    let calls = 0;
+    let last = null;
+    const fn = debounce(v => { calls++; last = v; }, 60);
+    fn('a'); fn('b'); fn('c');
+    const inmediato = calls;
+    await new Promise(r => setTimeout(r, 140));
+    const trasEspera = { calls, last };
+    fn('d');
+    fn.cancel();
+    await new Promise(r => setTimeout(r, 110));
+    return { inmediato, trasEspera, trasCancelar: calls };
+  });
+  log('Rendimiento', 'debounce() agrupa la ráfaga y cancel() descarta la llamada pendiente',
+    deb.inmediato === 0 &&
+    deb.trasEspera.calls === 1 && deb.trasEspera.last === 'c' &&
+    deb.trasCancelar === 1,
+    JSON.stringify(deb));
+
+  // --- el buscador no repinta en cada tecla: espera 200 ms ---
+  const search = await page.evaluate(async () => {
+    const real = window.render;
+    let calls = 0;
+    window.render = () => { calls++; };
+    const input = document.getElementById('search');
+    const prev = input.value;
+    input.value = 'repsol';
+    input.dispatchEvent(new Event('input'));
+    const inmediato = calls;
+    await new Promise(r => setTimeout(r, 350));
+    const trasEspera = calls;
+    window.render = real;
+    input.value = prev;
+    STATE.page = 1;
+    real(false);
+    return { inmediato, trasEspera };
+  });
+  log('Rendimiento', 'El buscador espera a que dejes de escribir (debounce 200 ms)',
+    search.inmediato === 0 && search.trasEspera === 1, JSON.stringify(search));
+
+  // --- gráfica del detalle: solo repinta al cambiar de punto ---
+  const detailHover = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.style.cssText = 'position:fixed;left:0;top:0;width:300px;height:160px;visibility:hidden';
+    document.body.appendChild(canvas);
+    const data = [
+      { date: '01-12-2026', price: 1.5 },
+      { date: '02-12-2026', price: 1.52 },
+      { date: '03-12-2026', price: 1.49 }
+    ];
+    drawPriceChart(canvas, data);
+    const real = window.drawPriceChart;
+    let draws = 0;
+    window.drawPriceChart = (...args) => { draws++; return real(...args); };
+    const p = canvas._chartPoints[1];
+    const move = (x, y) => canvas.dispatchEvent(new MouseEvent('mousemove', { clientX: x, clientY: y, bubbles: true }));
+    move(p.x, p.y);
+    const primero = draws;
+    move(p.x + 0.5, p.y);
+    const mismo = draws;
+    move(p.x + 40, p.y + 40);
+    const fuera = draws;
+    canvas.dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));
+    const leave = draws;
+    window.drawPriceChart = real;
+    canvas.remove();
+    return { primero, mismo, fuera, leave };
+  });
+  log('Rendimiento', 'La gráfica del detalle no se repinta en cada píxel del hover',
+    detailHover.primero === 1 && detailHover.mismo === 1 &&
+    detailHover.fuera === 2 && detailHover.leave === 2,
+    JSON.stringify(detailHover));
+
+  // --- gráfica del popup: misma regla ---
+  const popupHover = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'popup-price-chart';
+    canvas.style.cssText = 'position:fixed;left:0;top:0;width:280px;height:140px;visibility:hidden';
+    document.body.appendChild(canvas);
+    const data = [
+      { date: '01-12-2026', price: 1.5 },
+      { date: '02-12-2026', price: 1.52 },
+      { date: '03-12-2026', price: 1.49 }
+    ];
+    drawPopupPriceChart(canvas, data);
+    const real = window.drawPopupPriceChart;
+    let draws = 0;
+    window.drawPopupPriceChart = (...args) => { draws++; return real(...args); };
+    const p = canvas._chartPoints[1];
+    const move = (x, y) => canvas.dispatchEvent(new MouseEvent('mousemove', { clientX: x, clientY: y, bubbles: true }));
+    move(p.x, p.y);
+    const primero = draws;
+    move(p.x + 0.5, p.y);
+    const mismo = draws;
+    move(p.x + 40, p.y + 40);
+    const fuera = draws;
+    canvas.dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));
+    const leave = draws;
+    window.drawPopupPriceChart = real;
+    canvas.remove();
+    return { primero, mismo, fuera, leave };
+  });
+  log('Rendimiento', 'La gráfica del popup no se repinta en cada píxel del hover',
+    popupHover.primero === 1 && popupHover.mismo === 1 &&
+    popupHover.fuera === 2 && popupHover.leave === 2,
+    JSON.stringify(popupHover));
 }
 
 async function testFILE(browser) {
