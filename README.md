@@ -134,7 +134,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 ```powershell
 npm install                # playwright (dev)
 
-npm test                   # 285 tests (278 HTTP + 7 file://) - suite completa
+npm test                   # 286 tests (279 HTTP + 7 file://) - suite completa
 node check-syntax.mjs      # sintaxis de todo el JS (incluye el <script> inline del HTML)
 npm run bump               # regenera ASSETS de sw.js + incrementa APP_VERSION y BUILD_TIME
 npm run sync-assets        # solo regenera la lista ASSETS de sw.js
@@ -165,7 +165,11 @@ La CI (`.github/workflows/ci.yml`) ejecuta `check-syntax.mjs`, `sync-sw-assets.m
 | `js/controls.js` | `render()`, `setActiveTab()`, filtros, favoritos |
 | `js/api.js` | Fetch de datos, `apiFetch()` con log, `tryAutoRestoreProvince()` |
 | `js/storage.js` | localStorage, `createRingLog()`, tabs de caché y de logs |
-| `js/ai-chat.js` | Chat IA: proveedores, catálogo de modelos, contexto, histórico y formato de la respuesta (`renderAiMarkdown()`) |
+| `js/ai-providers.js` | Chat IA: proveedores, claves cifradas, proxy NVIDIA y catálogo de modelos |
+| `js/ai-config.js` | Config → IA: claves, proxy, prompts, pestañas visibles e `initAiChat()` |
+| `js/ai-context.js` | Contexto, favoritos e histórico para la IA |
+| `js/ai-markdown.js` | Renderizador Markdown del chat (`escapeAiHtml()`, `renderAiMarkdown()`) |
+| `js/ai-chat.js` | Historial por proveedor, envío, edición y mensajes del chat |
 | `js/push-notifications.js` | Suscripción Web Push + log de eventos |
 | `js/compare.js` | Comparador de precios por litros: modal de favoritas, resolución de sus datos y cálculo de totales |
 | `js/main.js` | Eventos, arranque y restauración de estado |
@@ -188,7 +192,7 @@ La CI (`.github/workflows/ci.yml`) ejecuta `check-syntax.mjs`, `sync-sw-assets.m
 | Notificaciones | Web Push API + Periodic Background Sync |
 | Service Worker | Cache-first + Network-first híbrido, precaché generado por script |
 | Chat IA | Pestaña **General** (misma pregunta a todos los proveedores visibles, en paralelo) + 7 proveedores (Groq, Mistral, OpenRouter, LLM7.io, NVIDIA vía Worker, Google Gemini, Chrome Built-in AI) |
-| Tests | Playwright (285 tests, servidor HTTP inline) |
+| Tests | Playwright (286 tests, servidor HTTP inline) |
 | Desarrollo | [OpenCode](https://opencode.ai) con modelos DeepSeek (libres) |
 
 ---

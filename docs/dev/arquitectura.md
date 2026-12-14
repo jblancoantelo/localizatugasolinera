@@ -11,7 +11,7 @@ en [`AGENTS.md`](../../AGENTS.md); aquí va el detalle.
   tablas, cabecera de la ficha, lista de marcas, visores de logs y mensajes del
   chat.
 - `cmpEsc()` (`js/compare.js`), `cacheEscapeHtml()` (`js/storage.js`) y
-  `escapeAiHtml()` (`js/ai-chat.js`) son alias que delegan en `escapeHtml()`; no
+  `escapeAiHtml()` (`js/ai-markdown.js`) son alias que delegan en `escapeHtml()`; no
   mantener copias nuevas del reemplazo.
 - Las etiquetas que sí queremos (negritas del chat, botones de los avisos) se
   construyen en el código con texto ya escapado, nunca concatenando el dato

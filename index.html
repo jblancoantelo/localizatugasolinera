@@ -476,10 +476,11 @@
 </div>
 <!-- Orden de carga OBLIGATORIO: state → helpers → db → history → storage →
      map → table → controls → api → chart-core → chart-engine →
-     push-notifications → ai-chat → compare → main. Son scripts clásicos
-     (sin módulos): cada uno usa funciones/constantes de los anteriores, así
-     que reordenarlos o cargarlos en paralelo rompe la app. main.js va último
-     porque engancha los listeners. -->
+     push-notifications → ai-providers → ai-config → ai-context → ai-markdown →
+     ai-chat → compare → main. Son 19 scripts clásicos (sin módulos): cada uno
+     usa funciones/constantes de los anteriores, así que reordenarlos o
+     cargarlos en paralelo rompe la app. main.js va último porque engancha los
+     listeners. -->
 <script src="js/state.js"></script>
 <script src="js/helpers.js"></script>
 <script src="js/db.js"></script>
@@ -492,6 +493,10 @@
 <script src="js/chart-core.js"></script>
 <script src="js/chart-engine.js"></script>
 <script src="js/push-notifications.js"></script>
+<script src="js/ai-providers.js"></script>
+<script src="js/ai-config.js"></script>
+<script src="js/ai-context.js"></script>
+<script src="js/ai-markdown.js"></script>
 <script src="js/ai-chat.js"></script>
 <script src="js/compare.js"></script>
 <script src="js/main.js"></script>

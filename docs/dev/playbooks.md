@@ -28,18 +28,18 @@ devuelve `null` y ese combustible simplemente no se pinta.
 
 ## Añadir un proveedor de IA
 
-La lista de proveedores es `AI_PROVIDERS` en `js/ai-chat.js`; de ahí salen el
-panel de chat, el selector de visibilidad de Config y los IDs del DOM.
+La lista de proveedores es `AI_PROVIDERS` en `js/ai-providers.js`; de ahí salen
+el panel de chat, el selector de visibilidad de Config y los IDs del DOM.
 
-1. **`AI_PROVIDERS`** (`js/ai-chat.js`): entrada con `key`, `endpoint`,
+1. **`AI_PROVIDERS`** (`js/ai-providers.js`): entrada con `key`, `endpoint`,
    `listModelsUrl`, `defaultModel`, `models` y el método
    `async send(apiKey, model, messages, signal)`. Si el proveedor no sigue el
    formato OpenAI, adaptar `send()` y el parseo de la respuesta
    (`aiModelReply()`).
-2. **`AI_PROVIDER_LABELS`**: nombre visible para Config y las pestañas.
-3. **`AI_KEY_PREFIXES`** (opcional): prefijos válidos de la API key para avisar
+2. **`AI_PROVIDER_LABELS`** (`js/ai-config.js`): nombre visible para Config y las pestañas.
+3. **`AI_KEY_PREFIXES`** (opcional, `js/ai-providers.js`): prefijos válidos de la API key para avisar
    antes de enviarla (`gsk_`, `AIza`…). Sin entrada, se acepta cualquier clave.
-4. **`AI_ENCRYPTED_KEYS`** (opcional): clave por defecto ofuscada. Solo si el
+4. **`AI_ENCRYPTED_KEYS`** (opcional, `js/ai-providers.js`): clave por defecto ofuscada. Solo si el
    proveedor se distribuye con clave propia.
 5. **`index.html`** (dos bloques):
    - pestaña: `<button class="ia-provider-tab" data-iaprovider="x">Nombre</button>`
@@ -69,8 +69,8 @@ panel de chat, el selector de visibilidad de Config y los IDs del DOM.
    </div>
    ```
 2. Si es interactiva, el listener va en el módulo del área (`main.js` para
-   eventos de UI, `storage.js` para caché/logs, `ai-chat.js` para IA). No se
-   añaden handlers inline en el HTML.
+   eventos de UI, `storage.js` para caché/logs, `ai-config.js` para la Config de
+   IA y `ai-chat.js` para el chat). No se añaden handlers inline en el HTML.
 3. Si guarda algo, seguir el patrón del área: `saveState()` + restauración en
    `loadState()` para `STATE`, o `dbPut('config', …)` si lo necesita el SW.
 4. El nº de tarjetas está verificado por `scripts/check-docs.mjs`: al añadir
