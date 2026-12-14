@@ -11,6 +11,33 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-14] — Calidad: CI, limpieza del repo y quick wins (#20)
+
+| Cambio | Detalle |
+|--------|---------|
+| `.github/workflows/ci.yml` | **Nuevo**. En cada push a `main` y en cada PR: `check-syntax.mjs`, `sync-sw-assets.mjs --check` y `check-docs.mjs` |
+| `package.json` | Fuera `"main": "sw.js"` (no aplica a una PWA); `playwright` pasa a `devDependencies` y se elimina `web-push` (no se usa: no hay backend push) |
+| `docs/test/validate.mjs` | **Eliminado**: legado con selectores camelCase que daba falsos fallos |
+| `.gitignore` | Añadido `.opencode/` para no volver a subir notas de herramientas |
+| `js/api.js` | El log de API usa `formatLogTime()` en vez de repetir dos veces el mismo IIFE de fecha |
+| `index.html` | Comentario con el **orden obligatorio** de los 15 `<script>` clásicos |
+| `offline.html` | Comentario que documenta por qué sigue autocontenido (fallback de caché sin dependencias) |
+| `docs/dev/trampas.md`, `docs/dev/build-assets.md`, `AGENTS.md`, `README.md` | Convenio de CI, retirada de `validate.mjs` y decisión sobre `offline.html` |
+| `sw.js`, `manifest.json` | `APP_VERSION` 68 → 69 y `?v=69` en los iconos |
+
+### Por qué hacía falta
+
+- No había ninguna comprobación automática: un `ASSETS` desincronizado o un error de sintaxis solo se veía al ejecutar la suite a mano.
+- El repo arrastraba restos de la revisión completa: un script de tests obsoleto, dependencias de producción que no se usan y el orden de carga de scripts sin documentar.
+
+### Qué se hizo
+
+- CI mínima y rápida, sin `npm install` (los tres scripts solo usan Node).
+- Limpieza de `package.json` y del script legado, y `.opencode/` ignorado.
+- Deduplicado el formateo de fecha del log de API y documentado el orden de scripts y la independencia de `offline.html`.
+- Los refactors grandes de #20 (renderer de gráficas único, partir `ai-chat.js` y sacar estilos en línea) quedan fuera de esta entrega.
+- Verificado con `check-syntax.mjs`, `check-docs.mjs` y la suite completa (**278 tests**).
+
 ## [2026-12-13] — Rendimiento: una sola conexión de IndexedDB, leyenda con guard y progreso del histórico (#19, parte 2b)
 
 | Cambio | Detalle |

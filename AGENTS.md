@@ -117,6 +117,8 @@ npm run check-cla -- --list   # lista las firmas del CLA
 npm run check-docs            # docs vs código (símbolos, rutas, enlaces, cifras)
 ```
 
+La CI (`.github/workflows/ci.yml`) corre `check-syntax.mjs`, `check-assets` y `check-docs` en cada push a `main` y en cada PR. La suite completa no va en CI porque necesita Playwright y red contra la API del Ministerio.
+
 Servidor manual para depurar en el navegador:
 
 ```powershell

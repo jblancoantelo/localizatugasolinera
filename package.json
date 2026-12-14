@@ -2,7 +2,6 @@
   "name": "petrol",
   "version": "1.0.0",
   "description": "PWA para consultar precios de carburantes en estaciones de servicio de España con datos del Geoportal de Hidrocarburos",
-  "main": "sw.js",
   "directories": {
     "test": "test"
   },
@@ -32,8 +31,7 @@
     "url": "https://github.com/jblancoantelo/localizatugasolinera/issues"
   },
   "homepage": "https://github.com/jblancoantelo/localizatugasolinera#readme",
-  "dependencies": {
-    "playwright": "^1.61.1",
-    "web-push": "^3.6.7"
+  "devDependencies": {
+    "playwright": "^1.61.1"
   }
 }

@@ -47,7 +47,7 @@ async function apiFetch(url) {
     }
     const res = await fetch(url, opts);
     const ms = (performance.now() - start).toFixed(0);
-    API_LOG_RING.push({ url, ms: ms + 'ms', time: (() => { const d = new Date(); return d.getDate().toString().padStart(2,'0') + '/' + (d.getMonth()+1).toString().padStart(2,'0') + '/' + d.getFullYear().toString().slice(-2) + ' ' + d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0') + ':' + d.getSeconds().toString().padStart(2,'0'); })(), ok: res.ok });
+    API_LOG_RING.push({ url, ms: ms + 'ms', time: formatLogTime(), ok: res.ok });
     try { localStorage.setItem('gasolineras_api_log', JSON.stringify(API_LOG_RING.all())); } catch(e) {}
     renderApiLog();
     if (res.status >= 500) setApiDown({ status: res.status, at: Date.now() });
@@ -55,7 +55,7 @@ async function apiFetch(url) {
     return res;
   } catch (e) {
     const ms = (performance.now() - start).toFixed(0);
-    API_LOG_RING.push({ url, ms: ms + 'ms', time: (() => { const d = new Date(); return d.getDate().toString().padStart(2,'0') + '/' + (d.getMonth()+1).toString().padStart(2,'0') + '/' + d.getFullYear().toString().slice(-2) + ' ' + d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0') + ':' + d.getSeconds().toString().padStart(2,'0'); })(), ok: false, error: e.message });
+    API_LOG_RING.push({ url, ms: ms + 'ms', time: formatLogTime(), ok: false, error: e.message });
     try { localStorage.setItem('gasolineras_api_log', JSON.stringify(API_LOG_RING.all())); } catch(e2) {}
     renderApiLog();
     setApiDown({ status: 'network', at: Date.now() });
