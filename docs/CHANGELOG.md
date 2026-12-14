@@ -11,6 +11,30 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-14] — Refactor: chat IA en módulos (#20)
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/ai-providers.js` | **Nuevo**: `AI_PROVIDERS` y `send()` de cada proveedor, claves cifradas, proxy NVIDIA, errores HTTP y catálogo de modelos con su caché |
+| `js/ai-config.js` | **Nuevo**: pestañas visibles, prompts rápidos, Config → IA y `initAiChat()` |
+| `js/ai-context.js` | **Nuevo**: contexto automático, favoritos e histórico para la IA (`getAiContext()`, `buildAiHistoryLines()`) |
+| `js/ai-markdown.js` | **Nuevo**: `escapeAiHtml()`, `inlineAiMd()` y `renderAiMarkdown()` |
+| `js/ai-chat.js` | Pasa de 2.211 a 383 líneas: historial por proveedor, envío/cancelación, edición, mensajes, marca de agua y `updateAiStatus()` |
+| `index.html` | Los cinco módulos de IA se cargan en orden antes de `compare.js` y `main.js` (19 scripts) |
+| `docs/test/full_test.mjs` | Test de Build que comprueba el orden de los módulos y su cabecera SPDX; la suite pasa a **286 tests** (279 HTTP + 7 `file://`) |
+| `sw.js`, `manifest.json` | `APP_VERSION` 71 → 72 y `?v=72` en los iconos |
+
+### Por qué hacía falta
+
+- `ai-chat.js` mezclaba en 2.211 líneas proveedores, claves, proxy, catálogo de modelos, configuración, contexto, Markdown, historial y UI. Cualquier cambio obligaba a recorrer un fichero enorme y los tests no podían aislar el renderizador de Markdown.
+- El resto de #20 ya estaba hecho (CI, renderer único y estilos); este era el último refactor pendiente.
+
+### Qué se hizo
+
+- Se partió por bloques naturales, sin cambiar comportamiento ni APIs: los scripts siguen siendo clásicos y comparten el ámbito global.
+- `ai-config.js` engancha `initAiChat()` al arrancar; el orden de carga queda documentado en `index.html` y protegido por un test de Build.
+- Verificado con `check-syntax.mjs` (25/25), `check-docs.mjs` y la suite completa (**286 tests**).
+
 ## [2026-12-14] — Accesibilidad: etiquetas, foco, teclado y táctil (#18)
 
 | Cambio | Detalle |
@@ -85,7 +109,7 @@ historiales que mantener en paralelo.
 - CI mínima y rápida, sin `npm install` (los tres scripts solo usan Node).
 - Limpieza de `package.json` y del script legado, y `.opencode/` ignorado.
 - Deduplicado el formateo de fecha del log de API y documentado el orden de scripts y la independencia de `offline.html`.
-- Los refactors grandes de #20 (renderer de gráficas único, partir `ai-chat.js` y sacar estilos en línea) quedan fuera de esta entrega.
+- Los refactors grandes de #20 se entregaron después: renderer único de gráficas y estilos en la PR #31, y el split de `ai-chat.js` en módulos en la siguiente entrega.
 - Verificado con `check-syntax.mjs`, `check-docs.mjs` y la suite completa (**278 tests**).
 
 ## [2026-12-13] — Rendimiento: una sola conexión de IndexedDB, leyenda con guard y progreso del histórico (#19, parte 2b)

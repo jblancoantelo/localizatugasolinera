@@ -2979,7 +2979,7 @@ async function testBugs(page) {
     'known=' + push.known + ' sub=' + (push.sub ? 'sí' : 'no'));
 
   // --- IA: Chrome Nano usa LanguageModel/initialPrompts y Gemini distingue roles ---
-  const aiSrc = fs.readFileSync(path.join(ROOT, 'js', 'ai-chat.js'), 'utf8');
+  const aiSrc = fs.readFileSync(path.join(ROOT, 'js', 'ai-providers.js'), 'utf8');
   const nano = await page.evaluate(() => ({
     helper: typeof aiChromeNanoApi === 'function',
     api: aiChromeNanoApi()
@@ -3687,6 +3687,16 @@ function testBuild() {
   const buildTime = /const BUILD_TIME\s*=\s*'([^']+)'/.exec(sw)?.[1] || '';
   log('Build', 'APP_VERSION y BUILD_TIME están actualizados en sw.js',
     version > 0 && /^\d{8}-\d{6}$/.test(buildTime), `v${version} (${buildTime})`);
+
+  // El chat IA se partió en módulos (#20): el orden importa porque son scripts
+  // clásicos y ai-chat.js usa funciones de los anteriores al arrancar.
+  const aiModules = ['ai-providers', 'ai-config', 'ai-context', 'ai-markdown', 'ai-chat'];
+  const posiciones = aiModules.map(m => html.indexOf(`js/${m}.js`));
+  const ordenados = posiciones.every((p, i) => p >= 0 && (i === 0 || p > posiciones[i - 1]));
+  const conSpdx = aiModules.every(m =>
+    /^\/\/ SPDX-License-Identifier: AGPL-3\.0-only/.test(fs.readFileSync(path.join(ROOT, 'js', m + '.js'), 'utf8')));
+  log('Build', 'Los módulos de IA se cargan en orden y con cabecera SPDX',
+    ordenados && conSpdx, ordenados ? (conSpdx ? aiModules.join(' → ') : 'falta SPDX') : 'orden incorrecto');
 
   // Sin `?v=N` en el manifest Chrome/Android se queda con el icono viejo
   // (reutiliza el bitmap cacheado por URL). Lo escribe bump-version.mjs.

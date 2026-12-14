@@ -1,7 +1,20 @@
-# Chat IA — `ai-chat.js`
+# Chat IA — módulos de IA
 
-Proveedores, claves, proxy y renderizado del chat. El catálogo de modelos vive
-aparte, en [`chat-ia-modelos.md`](./chat-ia-modelos.md), porque caduca solo.
+El chat se reparte en cinco scripts clásicos que se cargan **en este orden**:
+`ai-providers.js` → `ai-config.js` → `ai-context.js` → `ai-markdown.js` →
+`ai-chat.js`. Todos comparten el ámbito global (no son módulos ES), así que las
+funciones se llaman entre archivos; el orden solo es obligatorio porque
+`initAiChat()` (en `ai-config.js`) engancha funciones de `ai-chat.js` al
+arrancar. El catálogo de modelos vive aparte, en
+[`chat-ia-modelos.md`](./chat-ia-modelos.md), porque caduca solo.
+
+| Fichero | Responsabilidad |
+|---------|-----------------|
+| `js/ai-providers.js` | `AI_PROVIDERS` y `send()` de cada proveedor, claves cifradas (`AI_KEYS_KEY`, `AI_ENCRYPTED_KEYS`), proxy NVIDIA, errores HTTP (`aiHttpError`), catálogo de modelos y su caché (`AI_MODELS_CACHE_KEY`) |
+| `js/ai-config.js` | Pestañas visibles (`AI_HIDDEN_KEY`), prompts rápidos, Config → IA (claves, proxy, prompts), `initAiChat()` |
+| `js/ai-context.js` | Contexto automático (`getAiContext`), favoritos, histórico y `buildAiHistoryLines()` |
+| `js/ai-markdown.js` | `escapeAiHtml()`, `inlineAiMd()` y `renderAiMarkdown()` con sus tests |
+| `js/ai-chat.js` | Historial por proveedor, envío/cancelación, edición, mensajes, marca de agua y `updateAiStatus()` |
 
 **Proveedores** (orden en UI):
 
@@ -113,7 +126,7 @@ Sin cuenta de Cloudflare **este proveedor no se puede usar** (su CORS solo permi
 
 ## Formato de la respuesta (Markdown)
 
-`renderAiMarkdown()` en `ai-chat.js`:
+`renderAiMarkdown()` en `ai-markdown.js`:
 
 - El LLM devuelve Markdown y pintarlo tal cual con `innerHTML` amontonaba todo en un bloque (el navegador colapsa los `\n`) y dejaba los `**` a la vista. El renderer escapa primero (`escapeAiHtml`) y convierte: títulos `#`–`####`, `**negrita**`/`__`, `*cursiva*`/`_x_` (solo pegados: así `gasolineras_prov_...` no se vuelve cursiva), `` `código` ``, bloques ```` ``` ```` (también sin cerrar, respuesta cortada por `max_tokens`), listas `-`/`1.`, enlaces `https?`, `> cita`, `---` y tablas `|...|`. Salto de línea simple → `<br>` dentro del párrafo, línea en blanco → `<p>`.
 - **Solo los mensajes `assistant` y `user` pasan por el renderer**: el resto (`error`, `info`, `warn`, `loading`, `empty`) sigue siendo HTML a mano, como `warnAiModelUnavailable()`. Si se añade un mensaje interno nuevo con HTML, que no lleve esas dos clases.
@@ -153,7 +166,7 @@ Cada proveedor tiene su propio panel (`.ia-provider-panel`) dentro de `.ia-conta
 
 `AI_MODELS_CACHE_KEY`, TTL 24 h:
 
-- `refreshAiModels(provider, {force})` en `ai-chat.js`; `autoRefreshAiModels()` se dispara al abrir la pestaña de un proveedor (`main.js`) y respeta la caché
+- `refreshAiModels(provider, {force})` en `ai-providers.js`; `autoRefreshAiModels()` se dispara al abrir la pestaña de un proveedor (`main.js`) y respeta la caché
 - `populateAiModelSelect()` une catálogo remoto + lista fija sin duplicar, **lo pinta en orden alfabético** (por la etiqueta, con `localeCompare(…, 'es')` insensible a mayúsculas: ordenar por el id agruparía por prefijo de proveedor) y **conserva la selección**; si el modelo desaparece, lo marca con "⚠️ no disponible" y devuelve `missing`
 - Sin selección previa (arrancar la app, o `select.value = ''` antes de poblar) elige el **último modelo enviado por ese proveedor** y, si no lo hay o ya no está en la lista, el `defaultModel`
 - `AI_MODEL_ERROR_RE` distingue "el modelo ya no existe" de red/401/429/500: un 429 no debe borrar la selección ni ofrecer refrescar

@@ -144,7 +144,11 @@ node -e "const h=require('http'),fs=require('fs');h.createServer((q,r)=>{let p=q
 | `js/table.js` | `doSort()`, `showDetail()`, `loadHistory()`, helpers combustibles |
 | `js/chart-core.js` | Primitivas de gráfica compartidas por las dos vistas (canvas, escala, ejes, tooltip) |
 | `js/chart-engine.js` | Gráfica histórica del detail panel con las primitivas de `chart-core.js` |
-| `js/ai-chat.js` | Chat IA: proveedores, claves cifradas, catálogo de modelos, contexto, histórico para la IA, `renderAiMarkdown()` e historial de conversaciones por proveedor |
+| `js/ai-providers.js` | Proveedores (`AI_PROVIDERS`), claves cifradas, proxy NVIDIA, errores HTTP y catálogo de modelos |
+| `js/ai-config.js` | Config → IA (claves, proxy, prompts), pestañas visibles e `initAiChat()` |
+| `js/ai-context.js` | Contexto automático, favoritos e histórico para la IA |
+| `js/ai-markdown.js` | Renderizador Markdown del chat (`escapeAiHtml()`, `inlineAiMd()`, `renderAiMarkdown()`) |
+| `js/ai-chat.js` | Historial por proveedor, envío/cancelación, edición, mensajes y `updateAiStatus()` |
 | `js/main.js` | Event listeners, restauración de estado, push notifications |
 | `js/push-notifications.js` | Gestión suscripción Web Push (subscribe/unsubscribe) + `PUSH_LOG_RING` + logPushEvent |
 | `js/compare.js` | Comparador de precios por litros: modal de favoritas, resolución de datos por provincia y cálculo de totales |

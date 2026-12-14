@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 285 tests: 278 contra HTTP + 7 contra `file://`
+- Ejecuta 286 tests: 279 contra HTTP + 7 contra `file://`
 - Empieza por la sección 18 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -221,7 +221,7 @@ node docs/test/full_test.mjs
 
 ## Resultados actuales
 
-**285 tests — 285 ✅ 0 ❌**
+**286 tests — 286 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -255,10 +255,10 @@ node docs/test/full_test.mjs
 | IndexedDB y progreso (#19) | 3 ✅ | — |
 | Renderer único y estilos (#20) | 2 ✅ | — |
 | Accesibilidad y teclado (#18) | 5 ✅ | — |
-| Build (sección 18) | 5 ✅ | — |
+| Build (sección 18) | 6 ✅ | — |
 | Comparador de litros (sección 19) | 7 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 15 ✅ | — |
-| **Total** | **278 ✅** | **7 ✅** |
+| **Total** | **279 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 
@@ -393,7 +393,7 @@ Los dos logs de actividad comparten `createRingLog(max)` de `js/storage.js`
 
 ## 17. Build (automatizado, sin navegador)
 
-Lee los ficheros del disco antes de lanzar Chromium (5 tests):
+Lee los ficheros del disco antes de lanzar Chromium (6 tests):
 
 - La lista `ASSETS` de `sw.js` cubre **todo** lo que referencian `index.html` y
   `manifest.json` (los `src`/`href` del HTML y el `"src"` de los iconos del JSON,
@@ -406,6 +406,10 @@ Lee los ficheros del disco antes de lanzar Chromium (5 tests):
 - Los iconos del `manifest.json` llevan `?v=<APP_VERSION>`: sin la query Chrome
   (sobre todo Android) reutiliza el bitmap del icono cacheado por URL y el
   lanzador se queda con la imagen antigua. Lo escribe `bump-version.mjs`
+- Los cinco módulos de IA (`ai-providers`, `ai-config`, `ai-context`,
+  `ai-markdown`, `ai-chat`) se cargan **en ese orden** antes de `compare.js` y
+  `main.js`, y todos llevan cabecera SPDX. Sin el test, reordenar los scripts
+  rompería el arranque (son scripts clásicos que comparten ámbito global)
 - **La documentación sigue sincronizada con el código**: `checkDocs()` (de
   `scripts/check-docs.mjs`) valida que los símbolos citados en `AGENTS.md` y
   `docs/dev/*.md` existen, que las rutas y enlaces no están rotos, que los
