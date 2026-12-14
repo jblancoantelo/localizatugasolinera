@@ -36,9 +36,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('searchToggleBtn').addEventListener('click', () => {
     const row = document.getElementById('searchRow');
+    const btn = document.getElementById('searchToggleBtn');
     const isHidden = row.classList.contains('hide');
     row.classList.toggle('hide', !isHidden);
-    document.getElementById('searchToggleBtn').classList.toggle('btn-active', isHidden);
+    btn.classList.toggle('btn-active', isHidden);
+    btn.setAttribute('aria-expanded', String(isHidden));
     if (isHidden) document.getElementById('search').focus();
   });
   document.getElementById('refreshBtn')?.addEventListener('click', () => refreshCurrentData());
@@ -102,6 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('search').value = '';
       document.getElementById('searchRow').classList.add('hide');
       document.getElementById('searchToggleBtn').classList.remove('btn-active');
+      document.getElementById('searchToggleBtn').setAttribute('aria-expanded', 'false');
       document.getElementById('maxDistance').value = '';
       document.getElementById('fuelFilter').value = '';
       document.getElementById('locFilter').value = '';
@@ -192,6 +195,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const m = STATE.markerMap[id];
     // En la vista Tabla el mapa está oculto: abrir el popup ahí lo dejaría
     // medido a 0 y al cambiar a Mapa saldría recortado. Se abre al cambiar.
+    if (m && mapTabActive()) { m.openPopup(); STATE.map.panTo(m.getLatLng()); }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.repeat || (e.key !== 'Enter' && e.key !== ' ')) return;
+    const tr = e.target.closest && e.target.closest('.table-wrap tr');
+    // Solo cuando el foco está en la propia fila: si algún día hay controles
+    // dentro, Enter/espacio deben seguir siendo suyos.
+    if (!tr || e.target !== tr || !tr.dataset.id) return;
+    e.preventDefault();
+    const id = tr.dataset.id;
+    STATE.selectedId = id;
+    showDetail(id);
+    const m = STATE.markerMap[id];
     if (m && mapTabActive()) { m.openPopup(); STATE.map.panTo(m.getLatLng()); }
   });
 

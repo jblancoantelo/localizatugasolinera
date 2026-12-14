@@ -29,23 +29,23 @@
   <div class="toolbar">
     <div class="toolbar-groups">
       <div class="filter-group">
-        <button class="btn" id="favToggleBtn" title="Favoritos">☆</button>
-        <button class="btn" id="pushNotifBtn" title="Notificaciones">🔔</button>
+        <button class="btn" id="favToggleBtn" title="Favoritos" aria-label="Mostrar solo favoritas" aria-pressed="false">☆</button>
+        <button class="btn" id="pushNotifBtn" title="Notificaciones" aria-label="Notificaciones de bajada de precio">🔔</button>
         <button class="btn" id="compareBtn" title="Comparar precios por litros" aria-label="Comparar precios por litros">🧮</button>
-        <button class="btn btn-primary" id="geolocBtn">📍</button>
-        <input type="number" id="maxDistance" min="1" placeholder="km" style="width:50px">
+        <button class="btn btn-primary" id="geolocBtn" aria-label="Usar mi ubicación">📍</button>
+        <input type="number" id="maxDistance" min="1" placeholder="km" aria-label="Distancia máxima en kilómetros" style="width:50px">
       </div>
       <div class="filter-group">
         <span class="filter-group-label"><span class="filter-ico">⛽</span><span class="label-text"> Combustible</span></span>
-        <select id="fuelFilter" style="max-width:130px"><option value="">Todos</option></select>
+        <select id="fuelFilter" aria-label="Filtrar por combustible" style="max-width:130px"><option value="">Todos</option></select>
       </div>
       <div class="filter-group">
         <span class="filter-group-label"><span class="filter-ico">📍</span><span class="label-text"> Provincia</span></span>
-        <select id="provFilter" style="max-width:90px"><option value="">Todas</option></select>
+        <select id="provFilter" aria-label="Filtrar por provincia" style="max-width:90px"><option value="">Todas</option></select>
       </div>
       <div class="filter-group">
         <span class="filter-group-label"><span class="filter-ico">🏘️</span><span class="label-text"> Localidad</span></span>
-        <select id="locFilter" style="max-width:90px"><option value="">Todas</option></select>
+        <select id="locFilter" aria-label="Filtrar por localidad" style="max-width:90px"><option value="">Todas</option></select>
       </div>
       <div class="filter-group">
         <span class="filter-group-label"><span class="filter-ico">🏷️</span><span class="label-text"> Marca</span></span>
@@ -53,7 +53,7 @@
       </div>
       <div class="filter-group map-group">
         <span class="filter-group-label"><span class="filter-ico">🗺️</span><span class="label-text"> Mapa</span></span>
-        <select id="mapStyle">
+        <select id="mapStyle" aria-label="Estilo del mapa">
           <option value="street">Calle</option>
           <option value="cycling">Ciclismo</option>
           <option value="standard">Estándar</option>
@@ -66,16 +66,16 @@
           <option value="topo">Topográfico</option>
         </select>
         <span class="filter-sep"></span>
-        <button class="btn" id="searchToggleBtn" title="Buscar">🔍</button>
-        <button class="btn" id="refreshBtn" title="Actualizar datos de la provincia">🔄</button>
-        <button class="btn" id="resetFiltersBtn" title="Limpiar filtros">✕</button>
+        <button class="btn" id="searchToggleBtn" title="Buscar" aria-label="Mostrar buscador" aria-expanded="false">🔍</button>
+        <button class="btn" id="refreshBtn" title="Actualizar datos de la provincia" aria-label="Actualizar datos de la provincia">🔄</button>
+        <button class="btn" id="resetFiltersBtn" title="Limpiar filtros" aria-label="Limpiar filtros">✕</button>
       </div>
       <div class="filter-group actions-group">
         <div class="price-legend" id="legend"><span><span class="dot g"></span> &lt;1.50</span><span><span class="dot o"></span> 1.50–1.70</span><span><span class="dot r"></span> &gt;1.70</span></div>
       </div>
     </div>
     <div class="search-row hide" id="searchRow">
-      <input type="text" id="search" placeholder="Buscar localidad, calle o marca...">
+      <input type="text" id="search" placeholder="Buscar localidad, calle o marca..." aria-label="Buscar localidad, calle o marca">
     </div>
   </div>
 

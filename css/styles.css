@@ -133,6 +133,7 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 .table-wrap th:hover { background: #495057; }
 .table-wrap td { padding: 0.25rem 0.25rem; border-bottom: 1px solid #eee; white-space: nowrap; }
 .table-wrap tr { cursor: pointer; }
+.table-wrap tbody tr:focus-visible { outline: 2px solid #1a73e8; outline-offset: -2px; }
 .table-wrap tr:hover td { background: #f1f3f5; }
 .table-wrap tr.selected td { background: #cce5ff; }
 .table-wrap tr.cheapest td { background: #e8f5e9; }
@@ -633,6 +634,16 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 .popup-chart-controls { display: flex; gap: 4px; margin-bottom: 6px; }
 /* Oculto de arranque; el JS lo muestra con style.display. */
 .is-hidden { display: none; }
+
+/* Respeta a quien pide menos movimiento (mareos, vértigo, sistema lento). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 
 /* === Responsive === */
 @media (max-width: 1024px) {
