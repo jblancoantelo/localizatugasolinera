@@ -11,6 +11,27 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-14] — Chat IA: fecha y hora en cada mensaje
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/ai-chat.js` | `addAiMessage()` acepta un `stamp` opcional y pinta `<div class="ia-msg-time">🕐 dd/mm/aaaa hh:mm</div>` dentro de los mensajes `user` y `assistant`; la marca se guarda en `data-ts` y se persiste con el historial |
+| `js/ai-chat.js` | `formatAiTimestamp()` da el formato fijo `dd/mm/aaaa hh:mm`; `persistAiChat()`/`restoreAiChatHistory()` conservan `ts` en el array de localStorage |
+| `css/styles.css` | `.ia-msg-time`: línea gris pequeña alineada a la derecha bajo el texto, fuera de `data-raw` |
+| `docs/test/full_test.mjs` | 2 tests nuevos (fecha visible y persistida, y que no se reenvía al modelo); la suite pasa a **288 tests** (281 HTTP + 7 `file://`) |
+| `sw.js`, `manifest.json` | `APP_VERSION` 72 → 73 y `?v=73` en los iconos |
+
+### Por qué hacía falta
+
+- El chat no dejaba claro cuándo se envió cada pregunta ni cuándo llegó cada respuesta, y al recargar el historial se perdía esa referencia temporal.
+
+### Qué se hizo
+
+- Cada turno real (el mensaje del usuario y la respuesta del LLM) lleva su fecha y hora local en la zona horaria del dispositivo.
+- La marca se guarda junto al mensaje en `localStorage`, de modo que al reabrir la app se reconstruye igual (los mensajes antiguos sin `ts` simplemente no muestran fecha).
+- Como la fecha va en un hijo del mensaje y no en `data-raw`, el modelo no la recibe y no interfiere con la edición del mensaje.
+- Verificado con `check-syntax.mjs` (25/25), `check-docs.mjs` y la suite completa (**288 tests**).
+
 ## [2026-12-14] — Refactor: chat IA en módulos (#20)
 
 | Cambio | Detalle |

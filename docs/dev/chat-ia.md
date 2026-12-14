@@ -137,6 +137,8 @@ Sin cuenta de Cloudflare **este proveedor no se puede usar** (su CORS solo permi
 
 **Marca de agua de cada respuesta**: `handleAiSend()` cronometra solo la llamada a `config.send()` y llama a `addAiMessageMeta(div, model, ms)` → `<div class="ia-msg-meta">⏱ modelo · 1,2 s</div>` (con `formatAiElapsed()`: ms por debajo de 1 s, coma decimal en los segundos). Va como **hijo** del mensaje `assistant`, así que no entra en `data-raw` (no se reenvía al modelo) ni en el texto que se recupera al editar.
 
+**Fecha y hora de cada mensaje**: `addAiMessage(..., stamp)` acepta un `stamp` (epoch ms) y, en los mensajes `user` y `assistant`, pinta `<div class="ia-msg-time">🕐 dd/mm/aaaa hh:mm</div>` con `formatAiTimestamp()` (formato fijo, sin depender del locale del navegador) y guarda el valor en `data-ts`. En `handleAiSend()`/`handleAiGeneralSend()`/`generalAsk()` se pasa `Date.now()` al crear el mensaje del usuario y la respuesta. Como la marca va en un hijo y no en `data-raw`, no se reenvía al modelo ni se recupera al editar; `persistAiChat()` la guarda como `ts` y `restoreAiChatHistory()` la vuelve a pasar a `addAiMessage()` (los mensajes antiguos sin `ts` no muestran fecha).
+
 ## Pestañas de IA ocultables
 
 Config → "Pestañas de IA":
@@ -178,7 +180,7 @@ Cada proveedor tiene su propio panel (`.ia-provider-panel`) dentro de `.ia-conta
 
 `AI_CHAT_HISTORY_PREFIX = 'gasolineras_ai_chat_'`:
 
-- Cada pestaña guarda sus mensajes en una **clave propia de localStorage** (`gasolineras_ai_chat_groq`, …, `gasolineras_ai_chat_general`) como array `[{ role, content }]` con el Markdown original de `data-raw`, máximo `AI_CHAT_HISTORY_MAX = 100` mensajes. Una clave por proveedor = se puede borrar una sin tocar las demás.
+- Cada pestaña guarda sus mensajes en una **clave propia de localStorage** (`gasolineras_ai_chat_groq`, …, `gasolineras_ai_chat_general`) como array `[{ role, content, ts }]` con el Markdown original de `data-raw` y la marca de tiempo (epoch ms) del mensaje, máximo `AI_CHAT_HISTORY_MAX = 100` mensajes. Una clave por proveedor = se puede borrar una sin tocar las demás.
 - `persistAiChat(provider)` vuelca el DOM leyendo **solo** `.ia-msg.user` y `.ia-msg.assistant` (errores, loading, info/warn y el `.empty` de bienvenida no se guardan, o se recargarían al abrir la app). Se llama donde el historial cambia de verdad: `handleAiSend()` tras el mensaje del usuario (así sobrevive a un fallo/cancelación) y tras la respuesta, `handleAiGeneralSend()`/`generalAsk()` con la clave `general`, y `editAiMessage()` (borra el mensaje y todos los posteriores).
 - `restoreAiChatHistory()` se llama en `initAiChat()` **antes** del chequeo `messagesEl.children.length === 0` (si no, se pintaría el `.empty` encima) y reconstruye con `addAiMessage()`, así que repite `data-raw`, el Markdown y el botón ✎. Solo pinta si el contenedor está vacío o solo con el `.empty`.
 - Botón 🗑 en la `.ia-config` de **los 8 paneles** (clase `.ia-clear-btn` + `data-iaclear="<proveedor>"`), enganchado con delegación una sola vez en `initAiChat()` (guardado con `dataset.listener`). `clearAiChatHistory()` borra su clave, vacía el contenedor y repone el mensaje de bienvenida.

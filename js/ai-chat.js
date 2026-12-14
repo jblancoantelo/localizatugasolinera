@@ -66,10 +66,14 @@ function persistAiChat(provider) {
   if (!container) return;
   const msgs = [];
   container.querySelectorAll('.ia-msg.user, .ia-msg.assistant').forEach(m => {
-    msgs.push({
+    const msg = {
       role: m.classList.contains('user') ? 'user' : 'assistant',
       content: m.dataset.raw !== undefined ? m.dataset.raw : m.textContent
-    });
+    };
+    // La marca de tiempo va en data-ts; sin ella (mensajes antiguos, tests) se
+    // guarda igual, solo que al recargar no se pinta la fecha.
+    if (m.dataset.ts) msg.ts = Number(m.dataset.ts);
+    msgs.push(msg);
   });
   saveAiChatHistory(provider, msgs);
 }
@@ -96,7 +100,7 @@ function restoreAiChatHistory(provider, container, input) {
   if (!saved.length || !container) return false;
   if (container.querySelector('.ia-msg:not(.empty)')) return false;
   container.innerHTML = '';
-  saved.forEach(m => addAiMessage(container, m.content, m.role, provider, input));
+  saved.forEach(m => addAiMessage(container, m.content, m.role, provider, input, m.ts));
   return true;
 }
 
@@ -158,7 +162,7 @@ async function handleAiSend(provider, modelSelect, input, messagesEl, sendBtn) {
   const empty = messagesEl.querySelector('.ia-msg.empty');
   if (empty) empty.remove();
 
-  addAiMessage(messagesEl, text, 'user', provider, input);
+  addAiMessage(messagesEl, text, 'user', provider, input, Date.now());
   // Se guarda ya el mensaje del usuario: si la petición falla o se cancela,
   // la pregunta sigue estando en el historial.
   persistAiChat(provider);
@@ -182,7 +186,7 @@ async function handleAiSend(provider, modelSelect, input, messagesEl, sendBtn) {
     const result = await config.send(apiKey, model, augmentedMessages, abort.signal);
     if (abort.signal.aborted) return;
     loading.remove();
-    const respuesta = addAiMessage(messagesEl, result, 'assistant', provider, input);
+    const respuesta = addAiMessage(messagesEl, result, 'assistant', provider, input, Date.now());
     // Marca de agua: modelo usado y tiempo de la respuesta (solo la llamada al
     // modelo, sin el contexto). No se reenvía al historial porque lo que se
     // manda es data-raw, no el texto visible.
@@ -225,7 +229,7 @@ async function generalAsk(provider, messages, signal, messagesEl, input) {
     const result = await config.send(aiApiKey(provider), model, messages, signal);
     if (signal.aborted) return;
     saveAiLastModel(provider, model);
-    const div = addAiMessage(messagesEl, result, 'assistant', AI_GENERAL, input);
+    const div = addAiMessage(messagesEl, result, 'assistant', AI_GENERAL, input, Date.now());
     // Marca de agua: proveedor · modelo · tiempo, para poder comparar quién
     // contestó y a qué velocidad con la misma pregunta.
     addAiMessageMeta(div, model, Date.now() - t0, label);
@@ -252,7 +256,7 @@ async function handleAiGeneralSend(input, messagesEl, sendBtn) {
 
   const empty = messagesEl.querySelector('.ia-msg.empty');
   if (empty) empty.remove();
-  addAiMessage(messagesEl, text, 'user', AI_GENERAL, input);
+  addAiMessage(messagesEl, text, 'user', AI_GENERAL, input, Date.now());
   persistAiChat(AI_GENERAL);
   input.value = '';
   input.disabled = true;
@@ -289,7 +293,7 @@ async function handleAiGeneralSend(input, messagesEl, sendBtn) {
 // data-raw: es lo que se reenvía al modelo en getMessagesForProvider() y lo que
 // se recarga en el input al editar, porque del HTML ya renderizado no se puede
 // recuperar.
-function addAiMessage(container, text, className, provider, input) {
+function addAiMessage(container, text, className, provider, input, stamp) {
   const div = document.createElement('div');
   div.className = 'ia-msg ' + className;
   if (className === 'assistant') {
@@ -300,6 +304,17 @@ function addAiMessage(container, text, className, provider, input) {
     div.innerHTML = escapeAiHtml(text).replace(/\n/g, '<br>');
   } else {
     div.innerHTML = text;
+  }
+  // Fecha y hora del mensaje: se guarda en data-ts para persistirla y se pinta
+  // en un hijo con clase propia, así que no entra en data-raw (lo que se
+  // reenvía al modelo) ni en el texto que se recupera al editar.
+  if ((className === 'user' || className === 'assistant') && stamp) {
+    div.dataset.ts = String(stamp);
+    const time = document.createElement('div');
+    time.className = 'ia-msg-time';
+    time.textContent = '🕐 ' + formatAiTimestamp(stamp);
+    time.title = 'Fecha y hora del mensaje';
+    div.appendChild(time);
   }
   if (className === 'user' && provider) {
     const editBtn = document.createElement('button');
@@ -312,6 +327,15 @@ function addAiMessage(container, text, className, provider, input) {
   container.appendChild(div);
   container.scrollTop = container.scrollHeight;
   return div;
+}
+
+// Fecha y hora local en formato dd/mm/aaaa hh:mm (sin depender del locale del
+// navegador, para que el formato sea el mismo en todos los dispositivos).
+function formatAiTimestamp(ts) {
+  const d = new Date(ts);
+  const pad = n => String(n).padStart(2, '0');
+  return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear()
+    + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
 }
 
 // Marca de agua bajo la respuesta: modelo usado y tiempo empleado. Va en un

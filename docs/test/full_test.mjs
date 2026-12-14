@@ -2036,6 +2036,45 @@ async function testAiChat(page) {
   log('IA', 'La marca de agua no se reenvía al modelo ni estorba el formateo',
     marca.historialLimpio && marca.sinAsteriscos, `historial:${marca.historialLimpio} md:${marca.sinAsteriscos}`);
 
+  // --- Fecha y hora de cada mensaje (usuario y LLM) ---
+  const fechas = await page.evaluate(() => {
+    const msgs = document.getElementById('iaMessagesLlm7');
+    const input = document.getElementById('iaInputLlm7');
+    const clave = aiChatHistoryKey('llm7');
+    const guardado = { html: msgs.innerHTML, input: input.value, ls: localStorage.getItem(clave) };
+    msgs.innerHTML = '';
+    const stamp = new Date(2026, 0, 5, 9, 7).getTime();
+    const u = addAiMessage(msgs, 'hola', 'user', 'llm7', input, stamp);
+    const a = addAiMessage(msgs, 'respuesta', 'assistant', 'llm7', input, stamp + 60000);
+    const uTime = u.querySelector('.ia-msg-time');
+    const aTime = a.querySelector('.ia-msg-time');
+    persistAiChat('llm7');
+    const guardados = loadAiChatHistory('llm7');
+    const r = {
+      timeUser: !!uTime && uTime.textContent.includes('05/01/2026 09:07'),
+      timeAsist: !!aTime && aTime.textContent.includes('05/01/2026 09:08'),
+      tsPersistido: guardados.length === 2 && guardados[0].ts === stamp && guardados[1].ts === stamp + 60000,
+      noEnHistorico: !getMessagesForProvider('llm7').some(m => /🕐|\d{2}\/\d{2}\/\d{4}/.test(m.content))
+    };
+    // La recarga reconstruye el mensaje desde localStorage con su fecha
+    msgs.innerHTML = '';
+    restoreAiChatHistory('llm7', msgs, input);
+    const restaurados = [...msgs.querySelectorAll('.ia-msg-time')];
+    r.restaurado = restaurados.length === 2
+      && restaurados[0].textContent.includes('05/01/2026 09:07')
+      && restaurados[1].textContent.includes('05/01/2026 09:08');
+    if (guardado.ls === null) localStorage.removeItem(clave);
+    else localStorage.setItem(clave, guardado.ls);
+    msgs.innerHTML = guardado.html;
+    input.value = guardado.input;
+    return r;
+  });
+  log('IA', 'Cada mensaje (usuario y LLM) muestra su fecha y hora y se conserva al recargar',
+    fechas.timeUser && fechas.timeAsist && fechas.tsPersistido && fechas.restaurado,
+    `user:${fechas.timeUser} asist:${fechas.timeAsist} ts:${fechas.tsPersistido} restaurado:${fechas.restaurado}`);
+  log('IA', 'La fecha y hora no se reenvían al modelo (quedan fuera de data-raw)',
+    fechas.noEnHistorico, String(fechas.noEnHistorico));
+
   // --- Pestaña General: la MISMA pregunta a todos los visibles, en paralelo ---
   const general = await page.evaluate(async () => {
     const msgs = document.getElementById('iaMessagesGeneral');

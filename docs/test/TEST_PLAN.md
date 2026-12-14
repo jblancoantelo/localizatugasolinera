@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 286 tests: 279 contra HTTP + 7 contra `file://`
+- Ejecuta 288 tests: 281 contra HTTP + 7 contra `file://`
 - Empieza por la sección 18 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -221,7 +221,7 @@ node docs/test/full_test.mjs
 
 ## Resultados actuales
 
-**286 tests — 286 ✅ 0 ❌**
+**288 tests — 288 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -246,7 +246,7 @@ node docs/test/full_test.mjs
 | Caché (limpiar caché borra de verdad) | 1 ✅ | — |
 | Push Notifications | 8 ✅ | — |
 | Helpers (norm/parsePrice/comparePrices) | 14 ✅ | — |
-| Chat IA (sección 15) | 127 ✅ | — |
+| Chat IA (sección 15) | 129 ✅ | — |
 | Ring logs (sección 16) | 7 ✅ | — |
 | Seguridad (sección 17) | 7 ✅ | — |
 | Correcciones de bugs (#17) | 13 ✅ | — |
@@ -258,7 +258,7 @@ node docs/test/full_test.mjs
 | Build (sección 18) | 6 ✅ | — |
 | Comparador de litros (sección 19) | 7 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 15 ✅ | — |
-| **Total** | **279 ✅** | **7 ✅** |
+| **Total** | **281 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 
@@ -308,6 +308,12 @@ modelo y `addAiMessageMeta()` añade `<div class="ia-msg-meta">⏱ modelo · tie
 como último hijo del mensaje; el test manda un `send()` que tarda 150 ms y
 comprueba que aparece el modelo, el tiempo, que no se cuela en
 `getMessagesForProvider()` y que el Markdown de la respuesta sigue pintándose.
+
+**Fecha y hora (2 tests nuevos)**: los mensajes de usuario y asistente llevan
+`<div class="ia-msg-time">🕐 dd/mm/aaaa hh:mm</div>` con el instante del envío o
+de la respuesta; el test fija una fecha, comprueba el formato, que `ts` viaja en
+el array de `localStorage` y se reconstruye con `restoreAiChatHistory()`, y que
+la marca no entra en `data-raw` (el modelo no la recibe).
 
 **Pestañas de IA ocultables (5 tests nuevos)**: Config trae 7 casillas (por
 defecto todas marcadas), al desmarcar un proveedor se ocultan su pestaña y su
