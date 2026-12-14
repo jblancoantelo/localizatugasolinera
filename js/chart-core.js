@@ -33,7 +33,12 @@ function chartScale(data, padFrac) {
   return { minP, maxP };
 }
 
-function chartAxes(ctx, W, H, PAD, plotW, plotH, minP, maxP, gridCount, labelStep) {
+function chartAxes(ctx, W, H, PAD, plotW, plotH, minP, maxP, gridCount, labelStep, style) {
+  const s = style || {};
+  const priceFont = s.priceFont || '10px system-ui, sans-serif';
+  const dateFont = s.dateFont || '9px system-ui, sans-serif';
+  const priceOffset = s.priceOffset || 7;
+  const dateOffset = s.dateOffset || 4;
   ctx.strokeStyle = '#e8e8e8';
   ctx.lineWidth = 1;
   for (let i = 0; i <= gridCount; i++) {
@@ -44,14 +49,14 @@ function chartAxes(ctx, W, H, PAD, plotW, plotH, minP, maxP, gridCount, labelSte
     ctx.stroke();
     const price = maxP - (i / gridCount) * (maxP - minP);
     ctx.fillStyle = '#999';
-    ctx.font = '10px system-ui, sans-serif';
+    ctx.font = priceFont;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    ctx.fillText(price.toFixed(3).replace('.', ','), PAD.left - 7, y);
+    ctx.fillText(price.toFixed(3).replace('.', ','), PAD.left - priceOffset, y);
   }
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
-  ctx.font = '9px system-ui, sans-serif';
+  ctx.font = dateFont;
   for (let i = 0; i < labelStep.count; i++) {
     const idx = labelStep.indices[i];
     ctx.fillStyle = '#999';
@@ -59,7 +64,7 @@ function chartAxes(ctx, W, H, PAD, plotW, plotH, minP, maxP, gridCount, labelSte
     if (!d) continue;
     const parts = String(d.date).split('-');
     const x = PAD.left + (idx / Math.max(1, labelStep.dataLen - 1)) * plotW;
-    ctx.fillText(parts[0] + '-' + parts[1], x, H - PAD.bottom + 4);
+    ctx.fillText(parts[0] + '-' + parts[1], x, H - PAD.bottom + dateOffset);
   }
 }
 

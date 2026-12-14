@@ -3416,6 +3416,53 @@ async function testDataPerf(page) {
     progress.calls[progress.calls.length - 1].done === 7 &&
     progress.calls.every(c => c.total === 7),
     JSON.stringify(progress));
+
+  // --- las dos gráficas comparten renderer; solo cambia el modo compacto ---
+  const chartRenderer = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.style.cssText = 'position:fixed;left:0;top:0;width:300px;height:160px;visibility:hidden';
+    document.body.appendChild(canvas);
+    const data = [
+      { date: '01-12-2026', price: 1.5 },
+      { date: '02-12-2026', price: 1.52 },
+      { date: '03-12-2026', price: 1.49 }
+    ];
+    drawPriceChart(canvas, data);
+    const detail = {
+      compact: canvas._chartCompact,
+      points: canvas._chartPoints.length,
+      hover: canvas._chartTooltipAttached === true
+    };
+    drawPopupPriceChart(canvas, data);
+    const popup = { compact: canvas._chartCompact, points: canvas._chartPoints.length };
+    // El hover del popup sigue pasando por drawPopupPriceChart.
+    let redraws = 0;
+    const real = window.drawPopupPriceChart;
+    window.drawPopupPriceChart = (...args) => { redraws++; return real(...args); };
+    const p = canvas._chartPoints[1];
+    canvas.dispatchEvent(new MouseEvent('mousemove', { clientX: p.x, clientY: p.y, bubbles: true }));
+    window.drawPopupPriceChart = real;
+    canvas.remove();
+    return { detail, popup, redraws };
+  });
+  log('Datos', 'Las dos gráficas usan el mismo renderer y solo cambia el modo compacto',
+    chartRenderer.detail.compact === false && chartRenderer.popup.compact === true &&
+    chartRenderer.detail.points === 3 && chartRenderer.popup.points === 3 &&
+    chartRenderer.detail.hover && chartRenderer.redraws === 1,
+    JSON.stringify(chartRenderer));
+
+  // --- el HTML generado no lleva estilos de presentación en línea ---
+  const noInlineStyles = await page.evaluate(() => {
+    renderApiLog();
+    renderPushLog();
+    const api = document.getElementById('apiLogEntries');
+    const push = document.getElementById('pushLogEntries');
+    const popup = STATE.data && STATE.data[0] ? popupHtml(STATE.data[0]) : '';
+    const html = (api ? api.innerHTML : '') + (push ? push.innerHTML : '') + popup;
+    return { style: /style\s*=/.test(html) };
+  });
+  log('Datos', 'Los logs y el popup generados usan clases CSS, no estilos en línea',
+    !noInlineStyles.style, JSON.stringify(noInlineStyles));
 }
 
 async function testFILE(browser) {

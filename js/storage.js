@@ -439,7 +439,7 @@ function renderLocalStorageCache() {
     el.innerHTML = '<div class="cache-subhead">localStorage · ' + formatBytes(totalChars * 2) + '</div>' +
       (sections.length ? sections.join('') : '<div class="cache-empty">Sin datos de la app en localStorage</div>');
   } catch(e) {
-    el.innerHTML = '<span style="color:#999">No disponible</span>';
+    el.innerHTML = '<span class="muted">No disponible</span>';
   }
 }
 
