@@ -448,7 +448,11 @@ async function deleteProvinceHistory(provinceId) {
 }
 
 function locateUser() {
-  if (!navigator.geolocation) { alert('Geolocalización no soportada'); return; }
+  const info = document.getElementById('infoText');
+  if (!navigator.geolocation) {
+    if (info) info.textContent = '📍 Geolocalización no soportada en este navegador';
+    return;
+  }
   const btn = document.getElementById('geolocBtn');
   btn.textContent = '⏳';
   btn.classList.add('locating');
@@ -461,12 +465,17 @@ function locateUser() {
       btn.classList.remove('locating');
       btn.blur();
       render(true);
+      // Sin provincia no hay nada que filtrar por distancia: se avisa en la
+      // barra en vez de dejar el botón sin efecto visible.
+      if (!STATE.selectedProv && info) {
+        info.textContent = '📍 Ubicación detectada. Elige una provincia para ver precios.';
+      }
     },
     err => {
       btn.textContent = '📍';
       btn.classList.remove('locating');
       btn.blur();
-      alert('No se pudo obtener la ubicación: ' + err.message);
+      if (info) info.textContent = '📍 No se pudo obtener la ubicación: ' + err.message;
     },
     { enableHighAccuracy: true, timeout: 10000 }
   );

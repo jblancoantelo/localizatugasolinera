@@ -11,6 +11,32 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-14] — Accesibilidad: etiquetas, foco, teclado y táctil (#18)
+
+| Cambio | Detalle |
+|--------|---------|
+| `index.html` | `aria-label` en botones de solo icono, `#maxDistance`, `#search` y los `select` de filtros; `aria-pressed` en favoritos y `aria-expanded` en el buscador |
+| `js/api.js` | Los errores de `locateUser()` salen en `#infoText` en vez de `alert()`; sin provincia, avisa de que hay que elegir una |
+| `js/compare.js` | `_cmpReturnFocus`, foco en `#compareClose` al abrir, `cmpFocusable()` + Tab/Shift+Tab atrapados y retorno del foco al cerrar; Escape solo con el modal abierto |
+| `js/table.js` / `js/main.js` | Filas con `tabindex="0"` y Enter/espacio abren el detalle (misma ruta que el clic) |
+| `js/chart-engine.js` | `attachChartTouch()`: `touchstart`/`touchmove` muestran el tooltip y `touchend`/`touchcancel` lo borran, reutilizando el hover del ratón |
+| `css/styles.css` | Contorno `:focus-visible` en filas y `@media (prefers-reduced-motion: reduce)` para transiciones y animaciones |
+| `docs/test/full_test.mjs` | 5 tests nuevos; la suite pasa a **285 tests** (278 HTTP + 7 `file://`) |
+| `sw.js`, `manifest.json` | `APP_VERSION` 70 → 71 y `?v=71` en los iconos |
+
+### Por qué hacía falta
+
+- Los botones de solo emoji no tenían nombre accesible para lectores de pantalla y los errores de geolocalización bloqueaban con `alert()`.
+- El comparador era un diálogo `aria-modal` sin trampa de foco: Tab se escapaba a la página de fondo.
+- Las filas de la tabla solo respondían al ratón y las gráficas solo a `mousemove`: en móvil tocar un punto no mostraba nada.
+
+### Qué queda pendiente (decisiones de diseño de #18)
+
+- Diferenciar los precios por forma además de por color (daltonismo).
+- Valorar mapa `street` por defecto en vez de satélite.
+- Umbrales fijos por combustible frente a percentiles.
+- Modo oscuro de interfaz (va con #21/#22).
+
 ## [2026-12-14] — Refactor: renderer único de gráficas y estilos fuera del HTML (#20)
 
 | Cambio | Detalle |

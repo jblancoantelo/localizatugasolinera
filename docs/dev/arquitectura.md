@@ -50,7 +50,7 @@ Hay **dos** gráficas (panel de detalle y popup del mapa) y las dos usan las mis
 - `chartNearestPoint(points, mx, my, radius)` y `chartHoverKey(point)`: punto más cercano al cursor (12 px) e identidad `fecha|precio` del punto señalado. Son la base del **repintado selectivo**.
 - **Tooltip** (`drawTooltip`): recuadro oscuro con precio (bold) arriba y fecha debajo.
 - **chart-engine.js**: `renderPriceChart()` es el **renderer único** de las dos vistas. `drawPriceChart()` lo llama con `{ compact: false }` (panel de detalle) y `drawPopupPriceChart()` (`map.js`) con `{ compact: true }` tras comprobar que el canvas tiene layout. `compact` solo cambia márgenes, rejilla (3 vs 4), fuentes y separación de etiquetas; línea, puntos, extremos, hover y tooltip son los mismos.
-- **Hover compartido**: `onChartHover()`/`onChartLeave()` viven en `chart-engine.js` y repintan llamando a `canvas._chartRedraw`, un closure que apunta a `window.drawPriceChart` o `window.drawPopupPriceChart` según la vista (así los tests pueden seguir sustituyéndolas para contar repintados).
+- **Hover compartido**: `onChartHover()`/`onChartLeave()` viven en `chart-engine.js` y repintan llamando a `canvas._chartRedraw`, un closure que apunta a `window.drawPriceChart` o `window.drawPopupPriceChart` según la vista (así los tests pueden seguir sustituyéndolas para contar repintados). `attachChartTouch()` añade `touchstart`/`touchmove` (muestran el tooltip con el dedo), `touchend`/`touchcancel` (lo borran) y reutiliza el mismo hover, con listeners `passive`.
 - **Nada de repintar en cada `mousemove`**: cada dibujo regenera `_chartPoints`, así que comparar por referencia siempre daría «distinto». `chartHoverKey()` compara fecha + precio y solo se redibuja la gráfica cuando el cursor pasa a otro punto (o sale a zona vacía, que borra el tooltip). `renderPriceChart()` reinicia `_chartHoverKey` al empezar.
 - **La gráfica del popup solo se dibuja con layout visible**: `drawPopupPriceChart()` guarda la serie en `canvas._chartData` y, si el canvas no tiene tamaño (`getBoundingClientRect()` a 0 porque el popup está cerrado, el mapa oculto en otra pestaña o el tab de Histórico inactivo), **no dibuja**: el tamaño de respaldo de `chartSetupCanvas()` dejaba la gráfica cortada al volver. `redrawPopupCharts(root)` la repinta con el tamaño real y se llama al volver a `tab-map`/`tab-both` (tras `invalidateSize()`), en `popupopen`, al pulsar el tab Histórico ya cargado y al redimensionar la ventana.
 - **Nunca abrir un popup con el mapa oculto**: en `tab-table` el mapa tiene `display:none` y Leaflet mide el popup a 0 (el fondo blanco sale recortando el texto). `mapTabActive()` (`map.js`, mira `STATE.activeTab`) guarda `updateMarkers()` y el click de fila de `main.js`; al pasar de la tabla al mapa se conserva `STATE.selectedId`, y `setActiveTab()` abre el popup en su `setTimeout` (ya con `invalidateSize()` hecho). Para saber si hay popup abierto usar `map._popup.isOpen()`, no `map._popup` (Leaflet no lo pone a `null` al cerrar).
@@ -78,6 +78,10 @@ En `controls.js`, `setActiveTab()` cierra automáticamente:
 - `#detailPanel` al salir de `tab-table` o `tab-both`
 - Popup del mapa (`map.closePopup()`) al salir de `tab-map` o `tab-both`
 
+### Movimiento reducido
+
+`css/styles.css` cierra con un `@media (prefers-reduced-motion: reduce)` que deja transiciones y animaciones (slide del detalle, spinner de refresco) en 0,01 ms. No hace falta tocar el JS: el estado final es el mismo, solo se evita el movimiento.
+
 ## Toolbar y tabla
 
 ### Toolbar — grupos de filtros
@@ -97,6 +101,8 @@ Las tres acciones del grupo Mapa van juntas a propósito: con el ✕ en un
 fila en pantallas estrechas y el toolbar ganaba una línea de más.
 
 Los emoji de los grupos van en `<span class="filter-ico">` y el texto en `<span class="label-text">`: en móvil el texto se oculta (`.filter-group-label .label-text { display: none }`) y el icono se agranda a 1 rem sin afectar al texto de escritorio.
+
+**Accesibilidad**: los botones de solo icono (favoritos, notificaciones, comparador, geolocalización, buscar, refrescar, limpiar) llevan `aria-label`, igual que los `select` de filtros y `#maxDistance`. `#favToggleBtn` mantiene `aria-pressed` y `#searchToggleBtn` `aria-expanded` sincronizados con el estado desde `controls.render()` y `main.js`.
 
 El filtro `#fuelFilter` es **jerárquico**. `populateFuelFilter()` (`js/api.js`)
 pinta un `<optgroup>` por cada entrada de `FUEL_GROUPS` (Gasolina, Gasóleo) con
@@ -120,6 +126,7 @@ en móviles muy estrechos.
 - **`#searchToggleBtn`** en el grupo Mapa, tras separador `.filter-sep`
 - Muestra/oculta `.search-row` (que empieza oculto con clase `.hide`)
 - Al abrir, hace foco automático en el input (`#search`)
+- `aria-expanded` refleja si la fila está abierta
 - El `input` pasa por `debounce(…, 200)` (`js/helpers.js`): `STATE.page = 1` se aplica al instante, pero `render()` espera a que el usuario deje de escribir
 - Al resetear filtros, también se oculta la fila de búsqueda
 - El separador `.filter-sep` es una línea vertical de 1px, se oculta en ≤768px
@@ -132,6 +139,7 @@ en móviles muy estrechos.
 - **Tabla "Ambos"**: comparte la paginación de la tabla (mismo `pageSize` y `STATE.page`)
 - **Tabla "Tabla"**: paginada (default 30) con sort dual (asc/desc)
 - **Móvil**: `orientation: any` en el manifest (la PWA gira a apaisado) y en ≤480px la tabla ya **no oculta** Localidad/Calle: `width: max-content` + scroll horizontal del `.table-wrap`
+- **Teclado**: cada `<tr>` lleva `tabindex="0"` y `:focus-visible` dibuja un contorno azul. `main.js` escucha `keydown`: con el foco en la fila, Enter o espacio abren el detalle igual que el clic (misma ruta que `showDetail()` y apertura del popup solo si el mapa está visible).
 
 ### Reset filtros
 
@@ -154,6 +162,7 @@ en móviles muy estrechos.
 - Datos de cada favorita: primero `STATE.data` (la provincia cargada); si no está, `getCachedProvinceData(rec.provinceName)` y, si no hay caché, `apiFetch(FiltroProvincia/<id>)` + `cacheProvinceData()`. Se guarda **una promesa por provincia** en `_cmpProvince`: 5 favoritas de la misma provincia hacen una sola petición.
 - Cambiar los litros solo repinta (`cmpRender()`); cambiar el nº de favoritas puede requerir `cmpEnsure()` para cargar las nuevas. Cerrar el modal invalida la carga en curso con `_cmpToken`.
 - **No se hace foco en `#compareLiters` al abrir**: en móvil saltaría el teclado. Los controles van con `align-items: flex-start` para que «Litros» y «Favoritas» queden a la misma altura.
+- **Foco accesible**: al abrir se guarda `document.activeElement` en `_cmpReturnFocus` y se enfoca `#compareClose`; `cmpFocusable()` lista los controles visibles y el `keydown` cicla Tab/Shift+Tab dentro del modal. Escape solo actúa con el modal abierto y, al cerrar, el foco vuelve al botón que lo abrió.
 - Los tests **siembran `STATE.data`** con estaciones de prueba: la suite de caché deja la provincia vacía y el comparador no debe depender de la red. Ver sección 18 del `TEST_PLAN.md`.
 
 ## Z-index

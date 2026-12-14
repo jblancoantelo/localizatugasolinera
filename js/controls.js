@@ -119,6 +119,7 @@ function render(fitBounds) {
   const favBtn = document.getElementById('favToggleBtn');
   if (favBtn) {
     favBtn.classList.toggle('active', s.showFavoritesOnly);
+    favBtn.setAttribute('aria-pressed', s.showFavoritesOnly ? 'true' : 'false');
     const cnt = s.favorites.length;
     favBtn.textContent = cnt ? `★ ${cnt}` : '☆';
   }

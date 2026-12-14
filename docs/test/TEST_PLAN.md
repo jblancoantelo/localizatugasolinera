@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 280 tests: 273 contra HTTP + 7 contra `file://`
+- Ejecuta 285 tests: 278 contra HTTP + 7 contra `file://`
 - Empieza por la sección 18 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -209,9 +209,19 @@ node docs/test/full_test.mjs
 | 23.1 | `drawPriceChart()` y `drawPopupPriceChart()` sobre el mismo canvas | ✅ | — | Mismo renderer: `_chartCompact` false/true, 3 puntos y hover activo; el popup repinta por su función pública |
 | 23.2 | Renderizar logs vacíos, con entradas y un popup | ✅ | — | El HTML generado usa clases CSS, sin atributos `style=` |
 
+### 24. Accesibilidad y teclado (#18)
+
+| # | Acción | HTTP | file:// | Resultado esperado |
+|---|--------|------|---------|-------------------|
+| 24.1 | Leer `aria-label` de los controles de icono y filtros; abrir/cerrar el buscador | ✅ | — | Todos tienen etiqueta y `aria-expanded` cambia con el estado |
+| 24.2 | Llamar a `locateUser()` con geolocalización que falla | ✅ | — | El error aparece en `#infoText` y no se llama a `alert()` |
+| 24.3 | Abrir el comparador, ciclar Tab y cerrar con Escape | ✅ | — | El foco entra en `#compareClose`, cicla dentro y vuelve al botón 🧮 |
+| 24.4 | Enfocar una fila de la tabla y pulsar Enter | ✅ | — | La fila tiene `tabindex="0"` y abre el panel de detalle |
+| 24.5 | Disparar `touchstart`/`touchend` sobre una gráfica | ✅ | — | Aparece el tooltip con el dedo y se borra al soltar |
+
 ## Resultados actuales
 
-**280 tests — 280 ✅ 0 ❌**
+**285 tests — 285 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -244,10 +254,11 @@ node docs/test/full_test.mjs
 | Marcadores reutilizados (#19) | 3 ✅ | — |
 | IndexedDB y progreso (#19) | 3 ✅ | — |
 | Renderer único y estilos (#20) | 2 ✅ | — |
+| Accesibilidad y teclado (#18) | 5 ✅ | — |
 | Build (sección 18) | 5 ✅ | — |
 | Comparador de litros (sección 19) | 7 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 15 ✅ | — |
-| **Total** | **273 ✅** | **7 ✅** |
+| **Total** | **278 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 

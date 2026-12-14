@@ -114,6 +114,23 @@ function attachChartHover(canvas) {
   canvas._chartTooltipAttached = true;
   canvas.addEventListener('mousemove', onChartHover);
   canvas.addEventListener('mouseleave', onChartLeave);
+  attachChartTouch(canvas);
+}
+
+// En pantallas táctiles no hay mousemove: el dedo sobre la gráfica enseña el
+// tooltip igual que el ratón y se borra al soltar.
+function attachChartTouch(canvas) {
+  if (canvas._chartTouchAttached) return;
+  canvas._chartTouchAttached = true;
+  const toHover = e => {
+    const t = e.touches && e.touches[0];
+    if (!t) return;
+    onChartHover({ target: canvas, clientX: t.clientX, clientY: t.clientY });
+  };
+  canvas.addEventListener('touchstart', toHover, { passive: true });
+  canvas.addEventListener('touchmove', toHover, { passive: true });
+  canvas.addEventListener('touchend', () => onChartLeave({ target: canvas }), { passive: true });
+  canvas.addEventListener('touchcancel', () => onChartLeave({ target: canvas }), { passive: true });
 }
 
 function onChartHover(e) {

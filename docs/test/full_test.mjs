@@ -3463,6 +3463,152 @@ async function testDataPerf(page) {
   });
   log('Datos', 'Los logs y el popup generados usan clases CSS, no estilos en línea',
     !noInlineStyles.style, JSON.stringify(noInlineStyles));
+
+  // --- accesibilidad: etiquetas, foco y teclado (#18) ---
+  const a11yLabels = await page.evaluate(() => {
+    const ids = ['favToggleBtn', 'pushNotifBtn', 'geolocBtn', 'maxDistance',
+      'searchToggleBtn', 'refreshBtn', 'resetFiltersBtn', 'search',
+      'fuelFilter', 'provFilter', 'locFilter', 'mapStyle'];
+    const missing = ids.filter(id => {
+      const el = document.getElementById(id);
+      return !el || !(el.getAttribute('aria-label') || '').trim();
+    });
+    const searchBtn = document.getElementById('searchToggleBtn');
+    searchBtn.click();
+    const first = searchBtn.getAttribute('aria-expanded');
+    searchBtn.click();
+    const second = searchBtn.getAttribute('aria-expanded');
+    return { missing, first, second };
+  });
+  log('Accesibilidad', 'Los controles de icono y los filtros tienen aria-label, y el buscador anuncia si está abierto',
+    a11yLabels.missing.length === 0 && a11yLabels.first !== a11yLabels.second,
+    JSON.stringify(a11yLabels));
+
+  // --- la geolocalización informa en la barra, sin alert() ---
+  const geoloc = await page.evaluate(() => {
+    const prev = Object.getOwnPropertyDescriptor(navigator, 'geolocation');
+    const realAlert = window.alert;
+    const info = document.getElementById('infoText');
+    const prevText = info.textContent;
+    let alerts = 0;
+    window.alert = () => { alerts++; };
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: { getCurrentPosition: (ok, err) => err({ message: 'permiso denegado' }) }
+    });
+    info.textContent = '';
+    locateUser();
+    const text = info.textContent;
+    delete navigator.geolocation;
+    if (prev) Object.defineProperty(navigator, 'geolocation', prev);
+    window.alert = realAlert;
+    info.textContent = prevText;
+    return { text, alerts };
+  });
+  log('Accesibilidad', 'El error de geolocalización sale en la barra de información y no usa alert()',
+    /No se pudo obtener la ubicación/.test(geoloc.text) && geoloc.alerts === 0,
+    JSON.stringify(geoloc));
+
+  // --- el comparador atrapa el foco y lo devuelve al cerrar ---
+  const cmpFocus = await page.evaluate(async () => {
+    const prevFav = STATE.favorites.slice();
+    STATE.favorites = [];
+    const btn = document.getElementById('compareBtn');
+    btn.focus();
+    await openCompareModal();
+    const modal = document.getElementById('compareModal');
+    const items = cmpFocusable();
+    const first = items[0];
+    const last = items[items.length - 1];
+    const openFocus = document.activeElement.id;
+    last.focus();
+    last.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+    const wrapForward = document.activeElement === first;
+    first.focus();
+    first.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true }));
+    const wrapBack = document.activeElement === last;
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    const closed = !modal.classList.contains('show');
+    const returned = document.activeElement === btn;
+    STATE.favorites = prevFav;
+    return { openFocus, wrapForward, wrapBack, closed, returned, count: items.length };
+  });
+  log('Accesibilidad', 'El comparador recibe el foco, cicla Tab dentro y lo devuelve al botón al cerrar',
+    cmpFocus.openFocus === 'compareClose' && cmpFocus.wrapForward && cmpFocus.wrapBack &&
+    cmpFocus.closed && cmpFocus.returned,
+    JSON.stringify(cmpFocus));
+
+  // --- las filas de la tabla se abren con el teclado ---
+  const tableKeys = await page.evaluate(() => {
+    const prev = {
+      data: STATE.data, filtered: STATE.filtered, prov: STATE.selectedProv,
+      fuel: STATE.selectedFuel, id: STATE.selectedId, fav: STATE.favorites.slice(),
+      tab: window._lastDetailTab
+    };
+    STATE.data = [{
+      IDEESS: '9101', 'Rótulo': 'Estación teclado', Localidad: 'Madrid',
+      'Dirección': 'Calle Tecla', Provincia: 'Madrid', Latitud: '40.4',
+      'Longitud (WGS84)': '-3.7', 'Precio Gasolina 95 E5': '1,500', _dist: null
+    }];
+    STATE.filtered = STATE.data.slice();
+    STATE.selectedProv = 'Madrid';
+    STATE.selectedFuel = '';
+    STATE.selectedId = null;
+    STATE.favorites = [];
+    window._lastDetailTab = 'info';
+    doSort();
+    const tr = document.querySelector('#tableBody tr');
+    const tabindex = tr ? tr.getAttribute('tabindex') : null;
+    tr.focus();
+    tr.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    const out = {
+      tabindex,
+      selected: STATE.selectedId,
+      shown: document.getElementById('detailPanel').classList.contains('show'),
+      brand: document.getElementById('detailBrand').textContent
+    };
+    document.getElementById('detailPanel').classList.remove('show');
+    STATE.data = prev.data;
+    STATE.filtered = prev.filtered;
+    STATE.selectedProv = prev.prov;
+    STATE.selectedFuel = prev.fuel;
+    STATE.selectedId = prev.id;
+    STATE.favorites = prev.fav;
+    window._lastDetailTab = prev.tab;
+    doSort();
+    return out;
+  });
+  log('Accesibilidad', 'Las filas de la tabla son enfocables y abren el detalle con Enter',
+    tableKeys.tabindex === '0' && tableKeys.selected === '9101' && tableKeys.shown &&
+    /Estación teclado/.test(tableKeys.brand),
+    JSON.stringify(tableKeys));
+
+  // --- las gráficas responden al dedo, no solo al ratón ---
+  const chartTouch = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.style.cssText = 'position:fixed;left:0;top:0;width:300px;height:160px;visibility:hidden';
+    document.body.appendChild(canvas);
+    drawPriceChart(canvas, [
+      { date: '01-12-2026', price: 1.5 },
+      { date: '02-12-2026', price: 1.52 },
+      { date: '03-12-2026', price: 1.49 }
+    ]);
+    const p = canvas._chartPoints[1];
+    const rect = canvas.getBoundingClientRect();
+    const start = new Event('touchstart', { bubbles: true });
+    start.touches = [{ clientX: rect.left + p.x, clientY: rect.top + p.y }];
+    canvas.dispatchEvent(start);
+    const shown = canvas._chartHoverKey !== '';
+    const end = new Event('touchend', { bubbles: true });
+    canvas.dispatchEvent(end);
+    const cleared = canvas._chartHoverKey === '';
+    const out = { attached: canvas._chartTouchAttached === true, shown, cleared };
+    canvas.remove();
+    return out;
+  });
+  log('Accesibilidad', 'Las gráficas muestran el tooltip con touchstart/touchmove y lo borran al soltar',
+    chartTouch.attached && chartTouch.shown && chartTouch.cleared,
+    JSON.stringify(chartTouch));
 }
 
 async function testFILE(browser) {

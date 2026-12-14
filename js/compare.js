@@ -16,6 +16,21 @@ let _cmpRecords = null;
 let _cmpStations = new Map();
 let _cmpProvince = new Map();
 let _cmpToken = 0;
+let _cmpReturnFocus = null;
+
+function cmpOpen() {
+  const modal = document.getElementById('compareModal');
+  return !!modal && modal.classList.contains('show');
+}
+
+// Elementos tabulables y visibles del modal, para ciclar el foco dentro.
+function cmpFocusable() {
+  const modal = document.getElementById('compareModal');
+  if (!modal) return [];
+  return [...modal.querySelectorAll(
+    'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+  )].filter(el => el.offsetWidth > 0 || el.offsetHeight > 0);
+}
 
 function cmpEsc(v) {
   return escapeHtml(v);
@@ -96,7 +111,17 @@ function initCompare() {
   document.getElementById('compareCountPlus').addEventListener('click', () => cmpStepCount(1));
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeCompareModal();
+    if (!cmpOpen()) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeCompareModal(); return; }
+    if (e.key !== 'Tab') return;
+    const modal = document.getElementById('compareModal');
+    const items = cmpFocusable();
+    if (!modal || !items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (!modal.contains(document.activeElement)) { e.preventDefault(); first.focus(); return; }
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
 }
 
@@ -122,13 +147,20 @@ async function openCompareModal() {
   cmpLoading();
   document.getElementById('compareOverlay').classList.add('show');
   document.getElementById('compareModal').classList.add('show');
+  // Accesibilidad: el foco entra al modal y vuelve al botón que lo abrió.
+  _cmpReturnFocus = document.activeElement;
+  document.getElementById('compareClose').focus();
   await cmpRefresh();
 }
 
 function closeCompareModal() {
+  const modal = document.getElementById('compareModal');
+  const wasOpen = modal.classList.contains('show');
   document.getElementById('compareOverlay').classList.remove('show');
-  document.getElementById('compareModal').classList.remove('show');
+  modal.classList.remove('show');
   _cmpToken++;
+  if (wasOpen && _cmpReturnFocus && document.contains(_cmpReturnFocus)) _cmpReturnFocus.focus();
+  _cmpReturnFocus = null;
 }
 
 function cmpUpdateControls() {

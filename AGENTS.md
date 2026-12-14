@@ -67,6 +67,7 @@ Romper cualquiera de estas ya ha costado un commit o un bug en producción.
 - **HTML generado**: cualquier dato externo (API del Ministerio, localStorage, mensaje de error de un proveedor o del proxy) entra en `innerHTML` **solo** a través de `escapeHtml()` (`js/helpers.js`). `cmpEsc()`, `cacheEscapeHtml()` y `escapeAiHtml()` delegan en ella: no añadir copias nuevas.
 - **Repintado**: el buscador va con `debounce(…, 200)` y las gráficas solo se repintan cuando cambia el punto señalado (`chartHoverKey()`); no volver a llamar a `render()` en cada `input` ni a redibujar en cada `mousemove`. Hay un **renderer único** (`renderPriceChart()`): `drawPriceChart()` y `drawPopupPriceChart()` solo cambian el modo `compact`. Los marcadores tampoco se recrean: `updateMarkers()` reutiliza las capas por `IDEESS` y solo actualiza posición, estilo y popup.
 - **HTML generado**: usa clases de `css/styles.css`, no estilos de presentación en línea. Solo se admite `style` para valores dinámicos que no caben en una clase (por ejemplo el ancho de la barra de caché).
+- **Accesibilidad**: botones de solo icono con `aria-label` (y `aria-pressed`/`aria-expanded` sincronizados), filas de tabla con `tabindex="0"` que abren el detalle con Enter o espacio, modales que reciben el foco al abrir, atrapan Tab y lo devuelven al cerrar, y gráficas con `touchstart`/`touchmove` además del ratón. Los errores de usuario van a `#infoText`, nunca a `alert()`.
 
 ## Índice de documentación
 
