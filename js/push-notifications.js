@@ -150,11 +150,11 @@ function renderPushLog() {
   const el = document.getElementById('pushLogEntries');
   if (!el) return;
   if (!PUSH_LOG_RING.all().length) {
-    el.innerHTML = '<span style="color:#999">Sin eventos registrados</span>';
+    el.innerHTML = '<span class="muted">Sin eventos registrados</span>';
     return;
   }
   el.innerHTML = PUSH_LOG_RING.all().slice().reverse().map(l =>
-    `<div style="margin-bottom:0.1rem">${escapeHtml(l.time)} <b>${escapeHtml(l.event)}</b> ${escapeHtml(l.detail)}</div>`
+    `<div class="log-line">${escapeHtml(l.time)} <b>${escapeHtml(l.event)}</b> ${escapeHtml(l.detail)}</div>`
   ).join('');
 }
 

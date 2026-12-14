@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 278 tests: 271 contra HTTP + 7 contra `file://`
+- Ejecuta 280 tests: 273 contra HTTP + 7 contra `file://`
 - Empieza por la sección 18 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -202,9 +202,16 @@ node docs/test/full_test.mjs
 | 22.2 | Dos `render()` seguidos sin cambiar filtro/combustible/descuentos | ✅ | — | Conserva el DOM de `#legend`; al cambiar un descuento, lo recalcula |
 | 22.3 | Histórico de 7 días con `onProgress` | ✅ | — | Avisa por tandas de 5 y termina en `done === total === 7` |
 
+### 23. Renderer único de gráficas y estilos (#20)
+
+| # | Acción | HTTP | file:// | Resultado esperado |
+|---|--------|------|---------|-------------------|
+| 23.1 | `drawPriceChart()` y `drawPopupPriceChart()` sobre el mismo canvas | ✅ | — | Mismo renderer: `_chartCompact` false/true, 3 puntos y hover activo; el popup repinta por su función pública |
+| 23.2 | Renderizar logs vacíos, con entradas y un popup | ✅ | — | El HTML generado usa clases CSS, sin atributos `style=` |
+
 ## Resultados actuales
 
-**278 tests — 278 ✅ 0 ❌**
+**280 tests — 280 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -236,10 +243,11 @@ node docs/test/full_test.mjs
 | Rendimiento (#19) | 4 ✅ | — |
 | Marcadores reutilizados (#19) | 3 ✅ | — |
 | IndexedDB y progreso (#19) | 3 ✅ | — |
+| Renderer único y estilos (#20) | 2 ✅ | — |
 | Build (sección 18) | 5 ✅ | — |
 | Comparador de litros (sección 19) | 7 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 15 ✅ | — |
-| **Total** | **271 ✅** | **7 ✅** |
+| **Total** | **273 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 

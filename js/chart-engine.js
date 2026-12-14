@@ -2,25 +2,40 @@
 // Copyright (C) 2026 Juan Blanco Antelo — Localiza tu Gasolinera
 
 function drawPriceChart(canvas, data) {
+  renderPriceChart(canvas, data, { compact: false });
+}
+
+// Renderer único para las dos gráficas (panel de detalle y popup del mapa).
+// `compact` solo cambia márgenes, rejilla, tamaños de fuente y separación de
+// las etiquetas; línea, puntos, extremos, hover y tooltip son los mismos.
+function renderPriceChart(canvas, data, opts) {
+  const compact = !!(opts && opts.compact);
   canvas._chartHoverKey = '';
+  canvas._chartData = data;
+  canvas._chartCompact = compact;
+  // El repintado del hover pasa por la función pública de cada vista para que
+  // siga siendo sustituible en los tests (window.drawPriceChart /
+  // window.drawPopupPriceChart).
+  canvas._chartRedraw = () => {
+    if (compact) window.drawPopupPriceChart(canvas, canvas._chartData);
+    else window.drawPriceChart(canvas, canvas._chartData);
+  };
+
   const { ctx, W, H } = chartSetupCanvas(canvas);
-  const PAD = { top: 24, right: 24, bottom: 22, left: 56 };
+  const PAD = compact
+    ? { top: 14, right: 14, bottom: 18, left: 38 }
+    : { top: 24, right: 24, bottom: 22, left: 56 };
   const plotW = Math.max(1, W - PAD.left - PAD.right);
   const plotH = Math.max(1, H - PAD.top - PAD.bottom);
 
-  if (data.length < 2) {
+  if (!compact && data.length < 2) {
     ctx.fillStyle = '#999';
     ctx.font = '13px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('Datos insuficientes para mostrar histórico', W / 2, H / 2);
     canvas._chartPoints = [];
-    canvas._chartData = data;
-    if (!canvas._chartTooltipAttached) {
-      canvas._chartTooltipAttached = true;
-      canvas.addEventListener('mousemove', onChartHover);
-      canvas.addEventListener('mouseleave', onChartLeave);
-    }
+    attachChartHover(canvas);
     return;
   }
 
@@ -28,10 +43,10 @@ function drawPriceChart(canvas, data) {
   const xPos = i => PAD.left + (i / Math.max(1, data.length - 1)) * plotW;
   const yPos = p => PAD.top + plotH - ((p - minP) / (maxP - minP)) * plotH;
 
-  const indices = chartIndices(data, 8);
-  chartAxes(ctx, W, H, PAD, plotW, plotH, minP, maxP, 4, {
-    indices, data, dataLen: data.length, count: indices.length
-  });
+  const indices = chartIndices(data, compact ? 6 : 8);
+  chartAxes(ctx, W, H, PAD, plotW, plotH, minP, maxP, compact ? 3 : 4,
+    { indices, data, dataLen: data.length, count: indices.length },
+    compact ? { priceFont: '9px system-ui, sans-serif', dateFont: '8px system-ui, sans-serif', priceOffset: 8, dateOffset: 3 } : null);
 
   ctx.strokeStyle = '#1a73e8';
   ctx.lineWidth = 2;
@@ -50,10 +65,15 @@ function drawPriceChart(canvas, data) {
     x: xPos(i), y: yPos(d.price), price: d.price, date: d.date
   }));
   canvas._chartPoints = points;
-  canvas._chartData = data;
+
+  const plainFont = compact ? '8px system-ui, sans-serif' : '9px system-ui, sans-serif';
+  const extremeFont = compact ? 'bold 9px system-ui, sans-serif' : 'bold 10px system-ui, sans-serif';
+  const plainGap = compact ? 5 : 6;
+  const extremeGap = compact ? 4 : 5;
 
   data.forEach((d, i) => {
-    const x = xPos(i); const y = yPos(d.price);
+    const x = points[i].x;
+    const y = points[i].y;
     ctx.beginPath();
     ctx.arc(x, y, 3, 0, Math.PI * 2);
     if (d === maxD && maxD !== minD) ctx.fillStyle = '#c62828';
@@ -63,37 +83,37 @@ function drawPriceChart(canvas, data) {
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = 1;
     ctx.stroke();
-    if (d !== minD && d !== maxD) {
-      ctx.fillStyle = '#555';
-      ctx.font = '9px system-ui, sans-serif';
+
+    const price = d.price.toFixed(3).replace('.', ',');
+    if (d === minD) {
+      ctx.fillStyle = '#2e7d32';
+      ctx.font = extremeFont;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
-      ctx.fillText(d.price.toFixed(3).replace('.', ','), x, y - 6);
+      ctx.fillText(price + '▼', x, y - extremeGap);
+    } else if (d === maxD) {
+      ctx.fillStyle = '#c62828';
+      ctx.font = extremeFont;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText('▲' + price, x, y + extremeGap);
+    } else {
+      ctx.fillStyle = '#555';
+      ctx.font = plainFont;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(price, x, y - plainGap);
     }
   });
 
-  ctx.fillStyle = '#2e7d32';
-  ctx.font = 'bold 10px system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'bottom';
-  const minIdx = data.indexOf(minD);
-  const maxIdx = data.indexOf(maxD);
-  const minX = xPos(minIdx); const minY = yPos(minD.price);
-  ctx.fillText(minD.price.toFixed(3).replace('.', ',') + '▼', minX, minY - 5);
-  if (maxD !== minD) {
-    ctx.fillStyle = '#c62828';
-    ctx.font = 'bold 10px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    const maxX = xPos(maxIdx); const maxY = yPos(maxD.price);
-    ctx.fillText('▲' + maxD.price.toFixed(3).replace('.', ','), maxX, maxY + 5);
-  }
+  attachChartHover(canvas);
+}
 
-  if (!canvas._chartTooltipAttached) {
-    canvas._chartTooltipAttached = true;
-    canvas.addEventListener('mousemove', onChartHover);
-    canvas.addEventListener('mouseleave', onChartLeave);
-  }
+function attachChartHover(canvas) {
+  if (canvas._chartTooltipAttached) return;
+  canvas._chartTooltipAttached = true;
+  canvas.addEventListener('mousemove', onChartHover);
+  canvas.addEventListener('mouseleave', onChartLeave);
 }
 
 function onChartHover(e) {
@@ -103,7 +123,7 @@ function onChartHover(e) {
   const key = chartHoverKey(nearest);
   if (key === (canvas._chartHoverKey || '')) return;
 
-  drawPriceChart(canvas, canvas._chartData);
+  if (canvas._chartRedraw) canvas._chartRedraw();
   canvas._chartHoverKey = key;
   if (nearest) drawTooltip(canvas, nearest);
 }
@@ -112,7 +132,7 @@ function onChartLeave(e) {
   const canvas = e.target;
   // Sin tooltip visible no hay nada que borrar: no repintar por gusto.
   if (!canvas._chartData || !canvas._chartHoverKey) return;
-  drawPriceChart(canvas, canvas._chartData);
+  if (canvas._chartRedraw) canvas._chartRedraw();
 }
 
 function drawTooltip(canvas, point) {

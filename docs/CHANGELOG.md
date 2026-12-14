@@ -11,6 +11,30 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-14] — Refactor: renderer único de gráficas y estilos fuera del HTML (#20)
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/chart-engine.js` | `renderPriceChart()` es el **renderer único**; `drawPriceChart()` lo llama con `{ compact: false }`. El hover (`onChartHover`/`onChartLeave`) pasa a ser común y repinta vía `canvas._chartRedraw` |
+| `js/map.js` | `drawPopupPriceChart()` se queda en un wrapper de 5 líneas (guarda la serie, comprueba layout y llama con `{ compact: true }`). Eliminados `onPopupChartHover()`/`onPopupChartLeave()` |
+| `js/chart-core.js` | `chartAxes()` acepta un `style` opcional (fuentes y separaciones) para el modo compacto |
+| `css/styles.css` | Clases nuevas: `.muted`, `.log-line`, `.log-ok`, `.log-err`, `.reload-btn`, `.ia-vis-label`, `.popup-chart-controls`, `.is-hidden` |
+| `js/api.js`, `js/push-notifications.js`, `js/main.js`, `js/ai-chat.js`, `js/map.js`, `js/storage.js` | El HTML generado usa esas clases; solo quedan los dos `width` dinámicos de la barra de caché |
+| `docs/test/full_test.mjs` | 2 tests nuevos; la suite pasa a **280 tests** (273 HTTP + 7 `file://`) |
+| `sw.js`, `manifest.json` | `APP_VERSION` 69 → 70 y `?v=70` en los iconos |
+
+### Por qué hacía falta
+
+- `drawPriceChart()` y `drawPopupPriceChart()` eran dos copias de ~100 líneas con los mismos ejes, puntos, extremos y tooltip: cualquier cambio había que hacerlo dos veces y se desincronizaban.
+- Muchos avisos y logs se construían con `style=` incrustado, lo que impide tematizarlos desde CSS (necesario para el modo oscuro de #21).
+
+### Qué se hizo
+
+- Un solo renderer con un modo `compact` que solo cambia márgenes, rejilla, fuentes y separación de etiquetas; misma lógica de hover selectivo y mismo tooltip.
+- `chartAxes()` parametriza lo poco que era distinto entre las dos vistas.
+- Estilos de presentación movidos a clases; se mantienen en línea únicamente los anchos calculados de la barra de caché.
+- Verificado con `check-syntax.mjs`, `check-docs.mjs` y la suite completa (**280 tests**).
+
 ## [2026-12-14] — Calidad: CI, limpieza del repo y quick wins (#20)
 
 | Cambio | Detalle |

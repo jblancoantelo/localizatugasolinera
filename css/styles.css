@@ -613,6 +613,27 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 .hide { display: none !important; }
 
 
+/* === Utilidades compartidas === */
+
+/* Texto secundario (logs vacíos, avisos). */
+.muted { color: #999; }
+/* Líneas de los registros de actividad. */
+.log-line { margin-bottom: 0.1rem; }
+.log-ok { color: #2e7d32; }
+.log-err { color: #c62828; }
+/* Botón de "Recargar ahora" del aviso de nueva versión. */
+.reload-btn {
+  background: #1a73e8; color: #fff; border: none; padding: 0.2rem 0.5rem;
+  border-radius: 4px; cursor: pointer; font-size: 0.72rem;
+}
+.reload-btn:hover { background: #1557b0; }
+/* Fila de casillas de proveedores visibles en Config. */
+.ia-vis-label { display: flex; align-items: center; gap: 0.3rem; cursor: pointer; }
+/* Controles de combustible/días del popup del mapa. */
+.popup-chart-controls { display: flex; gap: 4px; margin-bottom: 6px; }
+/* Oculto de arranque; el JS lo muestra con style.display. */
+.is-hidden { display: none; }
+
 /* === Responsive === */
 @media (max-width: 1024px) {
   .toolbar-groups { flex-wrap: wrap; row-gap: 0.3rem; }

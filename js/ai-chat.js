@@ -1005,7 +1005,7 @@ function renderAiProviderVisibilityConfig() {
   const ocultos = loadAiHiddenProviders();
   cont.innerHTML = Object.keys(AI_PROVIDERS).map(p => {
     const id = 'iaVis' + p.replace(/(^|-)([a-z])/g, (_, d, c) => c.toUpperCase());
-    return '<label for="' + id + '" style="display:flex;align-items:center;gap:0.3rem;cursor:pointer">'
+    return '<label for="' + id + '" class="ia-vis-label">'
       + '<input type="checkbox" id="' + id + '" data-ia-provider="' + p + '"'
       + (ocultos.includes(p) ? '' : ' checked') + '> ' + (AI_PROVIDER_LABELS[p] || p) + '</label>';
   }).join('');

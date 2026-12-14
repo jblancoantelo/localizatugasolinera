@@ -124,8 +124,8 @@ function popupHtml(d) {
     <div class="popup-addr">${escapeHtml(d.Dirección||'')}, ${escapeHtml(d.Localidad||'')}</div>
     ${fuelsHtml}
   </div>
-  <div class="popup-tab-content" data-ptab-content="history" style="display:none" data-id="${siteId}">
-    <div style="display:flex;gap:4px;margin-bottom:6px">
+  <div class="popup-tab-content is-hidden" data-ptab-content="history" data-id="${siteId}">
+    <div class="popup-chart-controls">
       <select class="popup-history-fuel"></select>
       <select class="popup-history-days">
         ${HISTORY_DAYS_OPTIONS.map(d => `<option value="${d}"${d === clampHistoryDays(STATE.historyDays) ? ' selected' : ''}>${d}d</option>`).join('')}
@@ -134,7 +134,7 @@ function popupHtml(d) {
     <div class="popup-chart-wrap">
       <canvas class="popup-price-chart"></canvas>
       <div class="popup-history-loading">Cargando histórico...</div>
-      <div class="popup-history-error" style="display:none"></div>
+      <div class="popup-history-error is-hidden"></div>
       <div class="popup-history-meta"></div>
     </div>
   </div>
@@ -296,136 +296,7 @@ function drawPopupPriceChart(canvas, data) {
   if (!data || !data.length) return;
   canvas._chartData = data;
   if (!canDrawPopupChart(canvas)) return;
-  canvas._chartHoverKey = '';
-
-  const { ctx, W, H } = chartSetupCanvas(canvas);
-
-  const PAD = { top: 14, right: 14, bottom: 18, left: 38 };
-  const plotW = Math.max(1, W - PAD.left - PAD.right);
-  const plotH = Math.max(1, H - PAD.top - PAD.bottom);
-
-  let minP = Infinity, maxP = -Infinity;
-  data.forEach(d => { if (d.price < minP) minP = d.price; if (d.price > maxP) maxP = d.price; });
-  const range = maxP - minP;
-  const pad = Math.max(range * 0.1, 0.005);
-  minP -= pad;
-  maxP += pad;
-
-  const xPos = i => PAD.left + (i / Math.max(1, data.length - 1)) * plotW;
-  const yPos = p => PAD.top + plotH - ((p - minP) / (maxP - minP)) * plotH;
-
-  const indices = chartIndices(data, 6);
-  ctx.strokeStyle = '#e8e8e8';
-  ctx.lineWidth = 1;
-  const gridCount = 3;
-  for (let i = 0; i <= gridCount; i++) {
-    const y = PAD.top + (i / gridCount) * plotH;
-    ctx.beginPath();
-    ctx.moveTo(PAD.left, y);
-    ctx.lineTo(W - PAD.right, y);
-    ctx.stroke();
-    const price = maxP - (i / gridCount) * (maxP - minP);
-    ctx.fillStyle = '#999';
-    ctx.font = '9px system-ui, sans-serif';
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(price.toFixed(3).replace('.', ','), PAD.left - 8, y);
-  }
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'top';
-  ctx.font = '8px system-ui, sans-serif';
-  for (let i = 0; i < indices.length; i++) {
-    const idx = indices[i];
-    const d = data[idx];
-    if (!d) continue;
-    const parts = String(d.date).split('-');
-    const dd = parseInt(parts[0], 10);
-    const mm = parseInt(parts[1], 10);
-    ctx.fillStyle = '#999';
-    ctx.fillText(dd + '-' + mm, xPos(idx), H - PAD.bottom + 3);
-  }
-
-  ctx.strokeStyle = '#1a73e8';
-  ctx.lineWidth = 2;
-  ctx.lineJoin = 'round';
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  data.forEach((d, i) => {
-    const x = xPos(i);
-    const y = yPos(d.price);
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  });
-  ctx.stroke();
-
-  const { minD, maxD } = chartMinMax(data);
-
-  const points = data.map((d, i) => ({
-    x: xPos(i), y: yPos(d.price), price: d.price, date: d.date
-  }));
-  canvas._chartPoints = points;
-
-  data.forEach((d, i) => {
-    const x = xPos(i);
-    const y = yPos(d.price);
-    ctx.beginPath();
-    ctx.arc(x, y, 3, 0, Math.PI * 2);
-    if (d === maxD && maxD !== minD) ctx.fillStyle = '#c62828';
-    else if (d === minD) ctx.fillStyle = '#2e7d32';
-    else ctx.fillStyle = '#1a73e8';
-    ctx.fill();
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-  });
-
-  data.forEach((d, i) => {
-    const x = xPos(i);
-    const y = yPos(d.price);
-    if (d === minD) {
-      ctx.fillStyle = '#2e7d32';
-      ctx.font = 'bold 9px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText(d.price.toFixed(3).replace('.', ',') + '▼', x, y - 4);
-    } else if (d === maxD && maxD !== minD) {
-      ctx.fillStyle = '#c62828';
-      ctx.font = 'bold 9px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      ctx.fillText('▲' + d.price.toFixed(3).replace('.', ','), x, y + 4);
-    } else {
-      ctx.fillStyle = '#555';
-      ctx.font = '8px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText(d.price.toFixed(3).replace('.', ','), x, y - 5);
-    }
-  });
-
-  if (!canvas._chartTooltipAttached) {
-    canvas._chartTooltipAttached = true;
-    canvas.addEventListener('mousemove', onPopupChartHover);
-    canvas.addEventListener('mouseleave', onPopupChartLeave);
-  }
-}
-
-function onPopupChartHover(e) {
-  const canvas = e.target;
-  const rect = canvas.getBoundingClientRect();
-  const nearest = chartNearestPoint(canvas._chartPoints, e.clientX - rect.left, e.clientY - rect.top, 12);
-  const key = chartHoverKey(nearest);
-  if (key === (canvas._chartHoverKey || '')) return;
-
-  drawPopupPriceChart(canvas, canvas._chartData);
-  canvas._chartHoverKey = key;
-  if (nearest) drawTooltip(canvas, nearest);
-}
-
-function onPopupChartLeave(e) {
-  const canvas = e.target;
-  if (!canvas._chartData || !canvas._chartHoverKey) return;
-  drawPopupPriceChart(canvas, canvas._chartData);
+  renderPriceChart(canvas, data, { compact: true });
 }
 
 async function loadPopupChartForFuel(container, station, fuelName) {

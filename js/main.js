@@ -543,7 +543,7 @@ document.addEventListener('DOMContentLoaded', () => {
     statusEl.textContent = '🔄 Buscando actualizaciones...';
 
     async function showUpdateFound(serverLabel, versionLabel) {
-      statusEl.innerHTML = '🔄 Nueva versión disponible ' + (serverLabel || '') + ' (actual ' + (versionLabel || '') + ') <button class="reload-btn btn" style="background:#1a73e8;color:#fff;border:none;padding:0.2rem 0.5rem;border-radius:4px;cursor:pointer;font-size:0.72rem">Recargar ahora</button>';
+      statusEl.innerHTML = '🔄 Nueva versión disponible ' + (serverLabel || '') + ' (actual ' + (versionLabel || '') + ') <button class="reload-btn">Recargar ahora</button>';
       statusEl.querySelector('.reload-btn').addEventListener('click', () => location.reload());
     }
 
