@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
     STATE.userLat = e.latlng.lat;
     STATE.userLng = e.latlng.lng;
     updateUserMarker(STATE.userLat, STATE.userLng);
-    document.getElementById('infoText').textContent = 'Posición manual establecida';
+    setInfoText('Posición manual establecida');
     render(false);
   });
 

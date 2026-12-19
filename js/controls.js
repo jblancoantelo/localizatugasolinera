@@ -100,7 +100,7 @@ function render(fitBounds) {
     }
   }
   doSort();
-  document.getElementById('infoText').textContent = `${arr.length}${s.selectedProv ? ' de ' + s.data.length + ' en ' + s.selectedProv : ''}${_cacheExpiryLabel}`;
+  setInfoText(`${arr.length}${s.selectedProv ? ' de ' + s.data.length + ' en ' + s.selectedProv : ''}${_cacheExpiryLabel}`);
 
 
   if (filteredChanged || selectionChanged || dataChanged) {

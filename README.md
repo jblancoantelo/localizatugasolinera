@@ -118,7 +118,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 - **Descuentos por marca**: descuento en céntimos/litro para ajustar precios
 - **Caché de datos**: tabs IndexedDB / localStorage con resumen de entradas y tamaño, datos vivos con su caducidad, histórico por provincia/fecha con borrado individual y retención de 180 días (cada provincia se muestra como una tarjeta con sus fechas)
 - **Histórico inmutable**: los días ya publicados no se vuelven a descargar; los que faltan se marcan y se reintentan (**🔄** junto a 🔍 para forzar la actualización)
-- **Aviso de API caída**: indicador rojo junto a la expiración de la barra inferior si el Ministerio responde 5xx o no hay red
+- **Aviso de API caída**: indicador rojo junto a la expiración de la barra inferior si el Ministerio responde 5xx o no hay red; los errores al cargar provincias o estaciones también salen en rojo en la barra de estado
 - **Paginación**: número de filas por página en las dos tablas (tabla y vista Ambos; 0 = todas)
 - **Registro de actividad**: tabs API / Push
 - **Notificaciones push**: activación, intervalo, días, modo de detección
@@ -134,7 +134,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 ```powershell
 npm install                # playwright (dev)
 
-npm test                   # 292 tests (285 HTTP + 7 file://) - suite completa
+npm test                   # 293 tests (286 HTTP + 7 file://) - suite completa
 node check-syntax.mjs      # sintaxis de todo el JS (incluye el <script> inline del HTML)
 npm run bump               # regenera ASSETS de sw.js + incrementa APP_VERSION y BUILD_TIME
 npm run sync-assets        # solo regenera la lista ASSETS de sw.js

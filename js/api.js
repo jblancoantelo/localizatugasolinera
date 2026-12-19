@@ -192,6 +192,16 @@ function setLoading(active) {
   document.getElementById('contentArea').classList.toggle('loading', active);
 }
 
+// Pinta un mensaje en la barra de estado. Los errores de carga se muestran en
+// rojo (clase .error); cualquier mensaje normal la retira.
+function setInfoText(text, isError) {
+  const el = document.getElementById('infoText');
+  if (!el) return null;
+  el.textContent = text;
+  el.classList.toggle('error', !!isError);
+  return el;
+}
+
 function showProvinceScreen() {
   document.getElementById('contentArea').classList.add('no-province');
   STATE.data = [];
@@ -205,14 +215,14 @@ function showDataScreen() {
 
 async function fetchProvinces() {
   showProvinceScreen();
-  document.getElementById('infoText').textContent = 'Cargando lista de provincias...';
+  setInfoText('Cargando lista de provincias...');
   setActiveTab('tab-map');
 
   let provinces = await getCachedProvinces();
   if (provinces && provinces.length && typeof provinces[0].id === 'string') {
     STATE.provinces = provinces;
     populateProvinceSelect(provinces);
-    document.getElementById('infoText').textContent = 'Selecciona una provincia para ver los precios';
+    setInfoText('Selecciona una provincia para ver los precios');
     tryAutoRestoreProvince();
     return;
   }
@@ -227,10 +237,10 @@ async function fetchProvinces() {
     STATE.provinces = provinces;
     populateProvinceSelect(provinces);
     await setCachedProvinces(provinces);
-    document.getElementById('infoText').textContent = 'Selecciona una provincia para ver los precios';
+    setInfoText('Selecciona una provincia para ver los precios');
     tryAutoRestoreProvince();
   } catch (e) {
-    document.getElementById('infoText').textContent = 'Error al cargar provincias: ' + e.message;
+    setInfoText('Error al cargar provincias: ' + e.message, true);
     STATE.booting = false;
   }
   try { await dbDelete('cache', 'main_cache'); } catch(e) {}
@@ -255,11 +265,11 @@ async function fetchProvinceData(provinceName, options) {
   const fitBounds = opts.fitBounds !== false;
   const provId = STATE.provinceIdMap[provinceName];
   if (!provId) {
-    document.getElementById('infoText').textContent = 'Error: provincia no válida';
+    setInfoText('Error: provincia no válida', true);
     return false;
   }
 
-  document.getElementById('infoText').textContent = (force ? 'Actualizando ' : 'Cargando datos de ') + provinceName + '...';
+  setInfoText((force ? 'Actualizando ' : 'Cargando datos de ') + provinceName + '...');
   setLoading(true);
 
   let data = force ? null : await getCachedProvinceData(provinceName);
@@ -273,7 +283,7 @@ async function fetchProvinceData(provinceName, options) {
       if (!data.length) throw new Error('Sin datos');
       await cacheProvinceData(provinceName, data, getCacheTtl());
     } catch (e) {
-      document.getElementById('infoText').textContent = 'Error al cargar ' + provinceName + ': ' + e.message;
+      setInfoText('Error al cargar ' + provinceName + ': ' + e.message, true);
       setLoading(false);
       return false;
     }
@@ -333,7 +343,7 @@ async function fetchProvinceData(provinceName, options) {
   STATE.booting = false;
 
   showDataScreen();
-  document.getElementById('infoText').textContent = data.length + ' gasolineras en ' + provinceName;
+  setInfoText(data.length + ' gasolineras en ' + provinceName);
   // Solo se recalcula la etiqueta de caducidad: la ficha completa de Config se
   // pinta al abrir la pestaña (leer cientos de histmeta_ en cada carga no tiene
   // sentido y ralentizaba el arranque).
@@ -372,11 +382,10 @@ async function refreshCurrentData() {
     if (!ok || !provId) return;
 
     const days = clampHistoryDays(STATE.historyDays);
-    const info = document.getElementById('infoText');
-    if (info) info.textContent = 'Completando histórico (' + days + ' días)…';
+    setInfoText('Completando histórico (' + days + ' días)…');
     const data = await refreshHistoryByProvinceId(provId, days, {
       onProgress: (done, total) => {
-        if (info) info.textContent = 'Completando histórico… ' + done + ' de ' + total + ' días';
+        setInfoText('Completando histórico… ' + done + ' de ' + total + ' días');
       }
     });
     const st = getHistoryFetchStats(provId, days);
@@ -396,7 +405,7 @@ async function refreshCurrentData() {
       if (panel && panel.classList.contains('show') && station) loadHistory(station);
     }
 
-    if (info) info.textContent = STATE.data.length + ' gasolineras en ' + provName + _cacheExpiryLabel + ' · histórico ' + received + '/' + days;
+    setInfoText(STATE.data.length + ' gasolineras en ' + provName + _cacheExpiryLabel + ' · histórico ' + received + '/' + days);
     if (btn) btn.title = 'Actualizar datos de ' + provName + ' · histórico ' + received + '/' + days + ' días';
   } finally {
     if (btn) { btn.disabled = false; btn.classList.remove('spinning'); }
@@ -425,7 +434,7 @@ async function clearCache() {
   window._aiHistoryCache = null;
   HISTORY_FETCH_STATS.clear();
   showProvinceScreen();
-  document.getElementById('infoText').textContent = 'Caché limpiada. Selecciona una provincia.';
+  setInfoText('Caché limpiada. Selecciona una provincia.');
   await fetchProvinces();
   if (typeof renderCacheInfo === 'function') await renderCacheInfo();
 }
@@ -500,9 +509,8 @@ async function deleteProvinceHistory(provinceId) {
 }
 
 function locateUser() {
-  const info = document.getElementById('infoText');
   if (!navigator.geolocation) {
-    if (info) info.textContent = '📍 Geolocalización no soportada en este navegador';
+    setInfoText('📍 Geolocalización no soportada en este navegador', true);
     return;
   }
   const btn = document.getElementById('geolocBtn');
@@ -519,15 +527,15 @@ function locateUser() {
       render(true);
       // Sin provincia no hay nada que filtrar por distancia: se avisa en la
       // barra en vez de dejar el botón sin efecto visible.
-      if (!STATE.selectedProv && info) {
-        info.textContent = '📍 Ubicación detectada. Elige una provincia para ver precios.';
+      if (!STATE.selectedProv) {
+        setInfoText('📍 Ubicación detectada. Elige una provincia para ver precios.');
       }
     },
     err => {
       btn.textContent = '📍';
       btn.classList.remove('locating');
       btn.blur();
-      if (info) info.textContent = '📍 No se pudo obtener la ubicación: ' + err.message;
+      setInfoText('📍 No se pudo obtener la ubicación: ' + err.message, true);
     },
     { enableHighAccuracy: true, timeout: 10000 }
   );

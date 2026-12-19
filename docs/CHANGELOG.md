@@ -11,6 +11,26 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-19] — Error al cargar en rojo en la barra de estado
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/api.js` | **Nuevo** `setInfoText(text, isError)` pinta el mensaje en `#infoText` y activa/desactiva la clase `.error`; todos los avisos de carga, error y geolocalización pasan por él |
+| `js/controls.js`, `js/main.js` | Los mensajes normales de la barra también llaman a `setInfoText()` para retirar la clase `.error` |
+| `css/styles.css` | `#infoText.error`: texto rojo (`#c62828`) en negrita |
+| `docs/test/full_test.mjs` | Test nuevo en Accesibilidad; la suite pasa a **293 tests** (286 HTTP + 7 `file://`) |
+| `sw.js`, `manifest.json` | `APP_VERSION` 74 → 75 y `?v=75` en los iconos |
+
+### Por qué hacía falta
+
+- Cuando fallaba la carga de provincias o de una provincia, el mensaje de error aparecía en la barra de estado con el mismo gris que los avisos normales y pasaba desapercibido.
+
+### Qué se hizo
+
+- Los mensajes «Error al cargar provincias», «Error: provincia no válida», «Error al cargar <provincia>» y los fallos de geolocalización se muestran ahora en rojo y negrita en `#infoText`.
+- Al llegar cualquier mensaje normal (cargando, gasolineras, posición manual, etc.) se retira la clase `.error`, así que el rojo no se queda pegado.
+- Verificado con `check-syntax.mjs` (25/25), `check-docs.mjs` y la suite completa (**293 tests**).
+
 ## [2026-12-19] — Log de API resumido: OK/KO y nº de registros devueltos
 
 | Cambio | Detalle |

@@ -84,6 +84,10 @@ En `controls.js`, `setActiveTab()` cierra automáticamente:
 
 ## Toolbar y tabla
 
+### Barra de estado (`#infoText`)
+
+Los mensajes de la barra inferior se pintan siempre con `setInfoText(text, isError)` (`js/api.js`), que actualiza el texto y activa o retira la clase `.error` (`#infoText.error` en `css/styles.css`, rojo `#c62828` en negrita). Los errores al cargar provincias o estaciones y los fallos de geolocalización pasan `isError = true`; cualquier mensaje normal (cargando, gasolineras, posición manual, filtros) la retira. El aviso de API caída es independiente y vive en `#apiStatus` (`renderApiStatus()`).
+
 ### Toolbar — grupos de filtros
 
 Orden actual de grupos:

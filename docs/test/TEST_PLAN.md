@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 292 tests: 285 contra HTTP + 7 contra `file://`
+- Ejecuta 293 tests: 286 contra HTTP + 7 contra `file://`
 - Empieza por la sección 18 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -220,10 +220,11 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | 24.3 | Abrir el comparador, ciclar Tab y cerrar con Escape | ✅ | — | El foco entra en `#compareClose`, cicla dentro y vuelve al botón 🧮 |
 | 24.4 | Enfocar una fila de la tabla y pulsar Enter | ✅ | — | La fila tiene `tabindex="0"` y abre el panel de detalle |
 | 24.5 | Disparar `touchstart`/`touchend` sobre una gráfica | ✅ | — | Aparece el tooltip con el dedo y se borra al soltar |
+| 24.6 | Mostrar un error de carga con `setInfoText(…, true)` y luego un mensaje normal | ✅ | — | `#infoText` lleva la clase `.error` con color rojo (`rgb(198, 40, 40)`) y la pierde al volver a un mensaje normal |
 
 ## Resultados actuales
 
-**292 tests — 292 ✅ 0 ❌**
+**293 tests — 293 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -256,11 +257,11 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | Marcadores reutilizados (#19) | 3 ✅ | — |
 | IndexedDB y progreso (#19) | 3 ✅ | — |
 | Renderer único y estilos (#20) | 2 ✅ | — |
-| Accesibilidad y teclado (#18) | 5 ✅ | — |
+| Accesibilidad y teclado (#18) | 6 ✅ | — |
 | Build (sección 18) | 6 ✅ | — |
 | Comparador de litros (sección 19) | 7 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 15 ✅ | — |
-| **Total** | **285 ✅** | **7 ✅** |
+| **Total** | **286 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 

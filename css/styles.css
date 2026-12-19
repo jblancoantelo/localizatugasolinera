@@ -367,6 +367,7 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
   padding: 0.2rem 0.75rem; display: flex; align-items: center; gap: 0.5rem;
   font-size: 0.7rem; color: #666; flex-shrink: 0;
 }
+#infoText.error { color: #c62828; font-weight: 600; }
 .info-bar .pagination { margin-left: auto; display: none; align-items: center; gap: 0.2rem; }
 .info-bar .pagination button {
   background: transparent; border: 1px solid #ccc; border-radius: 3px;

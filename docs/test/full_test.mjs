@@ -3627,6 +3627,24 @@ async function testDataPerf(page) {
     /No se pudo obtener la ubicación/.test(geoloc.text) && geoloc.alerts === 0,
     JSON.stringify(geoloc));
 
+  // --- el error de carga de la barra de estado se pinta en rojo ---
+  const infoError = await page.evaluate(() => {
+    const info = document.getElementById('infoText');
+    const prevText = info.textContent;
+    const prevClass = info.className;
+    setInfoText('Error al cargar Prueba: fallo', true);
+    const isError = info.classList.contains('error');
+    const color = getComputedStyle(info).color;
+    setInfoText('Mensaje normal');
+    const cleared = !info.classList.contains('error');
+    info.textContent = prevText;
+    info.className = prevClass;
+    return { isError, color, cleared };
+  });
+  log('Accesibilidad', 'El aviso de error al cargar de la barra de estado sale en rojo y se limpia con un mensaje normal',
+    infoError.isError && infoError.color === 'rgb(198, 40, 40)' && infoError.cleared,
+    JSON.stringify(infoError));
+
   // --- el comparador atrapa el foco y lo devuelve al cerrar ---
   const cmpFocus = await page.evaluate(async () => {
     const prevFav = STATE.favorites.slice();
