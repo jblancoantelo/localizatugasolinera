@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 288 tests: 281 contra HTTP + 7 contra `file://`
+- Ejecuta 292 tests: 285 contra HTTP + 7 contra `file://`
 - Empieza por la sección 18 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -30,6 +30,8 @@ node docs/test/full_test.mjs
 |---------|-----|-------------|
 | **HTTP** | `http://localhost:8080` | API funcional (CORS ok), Service Worker activo |
 | **file://** | `../../index.html` (relativo a `docs/test/`) | API bloqueada por CORS, solo UI básica |
+
+Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía), el fixture de emergencia de `full_test.mjs` sustituye las respuestas de estaciones y provincias por datos locales para que la suite HTTP pueda completarse.
 
 ## Casos de prueba
 
@@ -221,7 +223,7 @@ node docs/test/full_test.mjs
 
 ## Resultados actuales
 
-**288 tests — 288 ✅ 0 ❌**
+**292 tests — 292 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -247,7 +249,7 @@ node docs/test/full_test.mjs
 | Push Notifications | 8 ✅ | — |
 | Helpers (norm/parsePrice/comparePrices) | 14 ✅ | — |
 | Chat IA (sección 15) | 129 ✅ | — |
-| Ring logs (sección 16) | 7 ✅ | — |
+| Ring logs (sección 16) | 11 ✅ | — |
 | Seguridad (sección 17) | 7 ✅ | — |
 | Correcciones de bugs (#17) | 13 ✅ | — |
 | Rendimiento (#19) | 4 ✅ | — |
@@ -258,7 +260,7 @@ node docs/test/full_test.mjs
 | Build (sección 18) | 6 ✅ | — |
 | Comparador de litros (sección 19) | 7 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 15 ✅ | — |
-| **Total** | **281 ✅** | **7 ✅** |
+| **Total** | **285 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 
@@ -383,7 +385,7 @@ provincia.
 ## 16. Ring logs (automatizado)
 
 Los dos logs de actividad comparten `createRingLog(max)` de `js/storage.js`
-(7 tests nuevos). Cubierto:
+(11 tests). Cubierto:
 
 - `createRingLog(3)` conserva las **últimas N** entradas y descarta la más antigua,
   `all()` devuelve una **copia** (mutarla no toca el ring), `load()` recorta a N y
@@ -396,6 +398,12 @@ Los dos logs de actividad comparten `createRingLog(max)` de `js/storage.js`
   `load()` las recorta a 30 empezando por la correcta y el render muestra la más
   reciente. Ojo: `API_LOG_RING`/`PUSH_LOG_RING` son `const` de nivel superior, así
   que **no** existen en `window` y hay que referenciarlas por su identificador
+- **Resumen del log de API** (4 tests nuevos): `apiFetch()` registra `OK` con el
+  nº de estaciones de `ListaEESSPrecio` y la ruta corta; un `200` con la lista
+  vacía se registra como **KO** con `0 estaciones` (`empty: true`, contador en
+  ámbar); los listados por array cuentan `N regs.`; un `503` y un fallo de red se
+  registran como KO con `HTTP 503` o el mensaje del error. `apiResponseSummary()`
+  clona la respuesta para contarla sin consumir el cuerpo del llamante
 
 ## 17. Build (automatizado, sin navegador)
 

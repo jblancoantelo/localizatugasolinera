@@ -629,5 +629,6 @@ Mismas variantes de filtro que estaciones terrestres:
 - Los `Listados/Municipios/` (todos los municipios) es un endpoint muy pesado (~3 MB).
 - En el cliente, `apiFetch()` (`js/api.js`) corta a los **30 s** con `AbortSignal.timeout`; el fallback de `historyRequest()` en el SW usa el mismo límite. Así una conexión que no cierra el socket no deja la app en «Cargando…».
 - El Service Worker **solo cachea respuestas `res.ok`** de este host: un 5xx/404 no se guarda como si fuera un listado válido.
+- El log de actividad (Config → Registro de actividad → API) resume cada llamada con `OK`/`KO`, duración, nº de registros devueltos (`N estaciones` / `N regs.`) y la ruta. Un `200` con `ListaEESSPrecio` vacía se registra como **KO** (el Ministerio puede devolver `ResultadoConsulta: "OK"` sin datos, como el 2026-12-19): así el log delata el fallo aunque el HTTP sea 200.
 - No hay paginación ni filtros por nombre/marca.
 - La fecha de los endpoints de histórico va en la ruta con guiones (`dd-mm-aaaa`). Es el único punto donde el formato se separa del resto de la API, que usa `dd/mm/aaaa hh:mm:ss` en el campo `Fecha` de la respuesta.

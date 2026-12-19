@@ -43,6 +43,16 @@ const OFFLINE_FIXTURE = `(() => {
     try {
       const res = await real(input, opts);
       if (res.status >= 500) throw new Error('HTTP ' + res.status);
+      // Un 200 con ListaEESSPrecio vacía también es un fallo de la API (pasó el
+      // 19/12/2026): si no se detecta, la suite aborta en «Datos» y no corre.
+      if (res.ok && url.includes('energia.serviciosmin.gob.es') &&
+          (url.includes('/EstacionesTerrestres/') || url.includes('/EstacionesTerrestresHist/'))) {
+        let j = null;
+        try { j = await res.clone().json(); } catch (e) { j = null; }
+        if (!j || !Array.isArray(j.ListaEESSPrecio) || j.ListaEESSPrecio.length === 0) {
+          throw new Error('Lista vacía');
+        }
+      }
       return res;
     } catch (e) {
       if (!url.includes('energia.serviciosmin.gob.es')) throw e;
@@ -2832,6 +2842,75 @@ async function testRingLogs(page) {
   log('Ring log', 'La restauración desde localStorage existe (no depende de window)',
     restore.api === 30 && restore.primero === 'u15' && restore.apiPintado && restore.pushPintado,
     `api=${restore.api} primero=${restore.primero} apiPintado=${restore.apiPintado} pushPintado=${restore.pushPintado}`);
+
+  // --- Resumen del log de API: OK/KO, nº de registros, HTTP y ruta corta ---
+  const apiSummary = await page.evaluate(async () => {
+    const real = window.fetch;
+    const resp = (body, status) => new Response(JSON.stringify(body), {
+      status: status || 200, headers: { 'Content-Type': 'application/json' }
+    });
+    const stations = [{ IDEESS: '1' }, { IDEESS: '2' }, { IDEESS: '3' }];
+    const out = {};
+    try {
+      clearApiLog();
+      window.fetch = async () => resp({ ListaEESSPrecio: stations });
+      await apiFetch(API_BASE + 'EstacionesTerrestres/FiltroProvincia/28');
+      const e = API_LOG_RING.all()[0];
+      const html = document.getElementById('apiLogEntries').innerHTML;
+      out.ok = { ok: e.ok, n: e.n, kind: e.kind };
+      out.okPinta = html.includes('OK') && html.includes('3 estaciones') &&
+        html.includes('EstacionesTerrestres/FiltroProvincia/28') && html.includes('log-ok');
+
+      clearApiLog();
+      window.fetch = async () => resp({ ListaEESSPrecio: [] });
+      await apiFetch(API_BASE + 'EstacionesTerrestres/FiltroProvincia/28');
+      const v = API_LOG_RING.all()[0];
+      const htmlVacia = document.getElementById('apiLogEntries').innerHTML;
+      out.vacia = { ok: v.ok, n: v.n, empty: v.empty };
+      out.vaciaPinta = htmlVacia.includes('KO') && htmlVacia.includes('0 estaciones') &&
+        htmlVacia.includes('log-warn');
+
+      clearApiLog();
+      window.fetch = async () => resp([{ IDPovincia: '28' }, { IDPovincia: '08' }]);
+      await apiFetch(API_BASE + 'Listados/Provincias/');
+      const l = API_LOG_RING.all()[0];
+      out.lista = { n: l.n, kind: l.kind, html: document.getElementById('apiLogEntries').innerHTML };
+
+      clearApiLog();
+      window.fetch = async () => new Response('caída', { status: 503 });
+      try { await apiFetch(API_BASE + 'EstacionesTerrestres/FiltroProvincia/28'); } catch (e) {}
+      const h = API_LOG_RING.all()[0];
+      const htmlHttp = document.getElementById('apiLogEntries').innerHTML;
+      out.http = { ok: h.ok, http: h.http };
+      out.httpPinta = htmlHttp.includes('KO') && htmlHttp.includes('HTTP 503');
+
+      clearApiLog();
+      window.fetch = async () => { throw new Error('Failed to fetch'); };
+      try { await apiFetch(API_BASE + 'EstacionesTerrestres/FiltroProvincia/28'); } catch (e) {}
+      const n = API_LOG_RING.all()[0];
+      const htmlNet = document.getElementById('apiLogEntries').innerHTML;
+      out.net = { ok: n.ok, error: n.error };
+      out.netPinta = htmlNet.includes('KO') && htmlNet.includes('Failed to fetch');
+    } finally {
+      window.fetch = real;
+      setApiDown(null);
+      clearApiLog();
+    }
+    return out;
+  });
+  log('Ring log', 'El log de API resume OK y el nº de estaciones devueltas',
+    apiSummary.ok.ok === true && apiSummary.ok.n === 3 && apiSummary.ok.kind === 'estaciones' && apiSummary.okPinta,
+    JSON.stringify(apiSummary.ok) + ' pinta=' + apiSummary.okPinta);
+  log('Ring log', 'Un 200 con la lista vacía se registra como KO con 0 estaciones',
+    apiSummary.vacia.ok === false && apiSummary.vacia.n === 0 && apiSummary.vacia.empty === true && apiSummary.vaciaPinta,
+    JSON.stringify(apiSummary.vacia) + ' pinta=' + apiSummary.vaciaPinta);
+  log('Ring log', 'Los listados del Ministerio cuentan sus elementos como regs.',
+    apiSummary.lista.n === 2 && apiSummary.lista.kind === 'items' && apiSummary.lista.html.includes('2 regs.'),
+    JSON.stringify({ n: apiSummary.lista.n, kind: apiSummary.lista.kind }));
+  log('Ring log', 'Los HTTP 5xx y errores de red se registran como KO con su motivo',
+    apiSummary.http.ok === false && apiSummary.http.http === 503 && apiSummary.httpPinta &&
+    apiSummary.net.ok === false && apiSummary.netPinta,
+    JSON.stringify({ http: apiSummary.http, httpPinta: apiSummary.httpPinta, net: apiSummary.net, netPinta: apiSummary.netPinta }));
 }
 
 // ============================================================================

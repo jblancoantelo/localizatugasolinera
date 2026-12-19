@@ -71,7 +71,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 - Log de actividad con todos los eventos en la UI de configuración
 
 ### 📝 Registro de actividad
-- **Log de llamadas API**: últimas 30 llamadas con timestamp, duración y estado
+- **Log de llamadas API**: últimas 30 llamadas resumidas con timestamp, estado **OK/KO**, duración, nº de registros devueltos (`N estaciones` / `N regs.`), HTTP/error y ruta. Un 200 con la lista vacía sale como KO
 - **Log de Push**: últimas 30 notificaciones y eventos del SW
 - Tabs en la UI de configuración para alternar entre ambos
 - Ambos logs usan el mismo buffer circular (`createRingLog()`): guardan de más antiguo a más reciente, se pintan invertidos y se restauran tras F5 desde `localStorage`
@@ -134,7 +134,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 ```powershell
 npm install                # playwright (dev)
 
-npm test                   # 288 tests (281 HTTP + 7 file://) - suite completa
+npm test                   # 292 tests (285 HTTP + 7 file://) - suite completa
 node check-syntax.mjs      # sintaxis de todo el JS (incluye el <script> inline del HTML)
 npm run bump               # regenera ASSETS de sw.js + incrementa APP_VERSION y BUILD_TIME
 npm run sync-assets        # solo regenera la lista ASSETS de sw.js

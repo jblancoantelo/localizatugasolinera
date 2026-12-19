@@ -36,6 +36,20 @@ function renderApiStatus() {
   el.title = 'Último fallo: ' + formatCacheDate(_apiDown.at) + ' · ' + motivo;
 }
 
+// Resumen de una respuesta JSON para el log de actividad: nº de registros
+// (estaciones de ListaEESSPrecio o elementos de un listado) sin consumir el
+// cuerpo que después parsea el llamante. Devuelve n = null si no es JSON útil.
+async function apiResponseSummary(res) {
+  try {
+    const json = await res.clone().json();
+    if (Array.isArray(json)) return { n: json.length, kind: 'items' };
+    if (json && Array.isArray(json.ListaEESSPrecio)) {
+      return { n: json.ListaEESSPrecio.length, kind: 'estaciones' };
+    }
+  } catch (e) {}
+  return { n: null, kind: null };
+}
+
 async function apiFetch(url) {
   const start = performance.now();
   try {
@@ -47,7 +61,17 @@ async function apiFetch(url) {
     }
     const res = await fetch(url, opts);
     const ms = (performance.now() - start).toFixed(0);
-    API_LOG_RING.push({ url, ms: ms + 'ms', time: formatLogTime(), ok: res.ok });
+    const summary = res.ok ? await apiResponseSummary(res) : { n: null, kind: null };
+    // Un 200 con 0 registros (p. ej. FiltroProvincia devolviendo la lista vacía)
+    // se registra como KO: la API está respondiendo pero sin datos.
+    const vacia = res.ok && summary.n === 0;
+    const entry = {
+      url, ms: ms + 'ms', time: formatLogTime(),
+      ok: res.ok && !vacia, http: res.status
+    };
+    if (summary.n !== null) { entry.n = summary.n; entry.kind = summary.kind; }
+    if (vacia) entry.empty = true;
+    API_LOG_RING.push(entry);
     try { localStorage.setItem('gasolineras_api_log', JSON.stringify(API_LOG_RING.all())); } catch(e) {}
     renderApiLog();
     if (res.status >= 500) setApiDown({ status: res.status, at: Date.now() });
@@ -63,6 +87,20 @@ async function apiFetch(url) {
   }
 }
 
+// Ruta corta para el log: quita la base del Ministerio y la barra final.
+function apiLogShortUrl(url) {
+  const s = String(url || '');
+  const base = typeof API_BASE === 'string' ? API_BASE : '';
+  const rel = base && s.indexOf(base) === 0 ? s.slice(base.length) : s;
+  return rel.replace(/\/$/, '') || s;
+}
+
+function apiLogCountText(l) {
+  if (typeof l.n !== 'number') return '';
+  if (l.kind === 'estaciones') return l.n + (l.n === 1 ? ' estación' : ' estaciones');
+  return l.n + (l.n === 1 ? ' reg.' : ' regs.');
+}
+
 function renderApiLog() {
   const el = document.getElementById('apiLogEntries');
   if (!el) return;
@@ -72,9 +110,23 @@ function renderApiLog() {
     return;
   }
   // El ring guarda de más antiguo a más reciente; la UI muestra al revés.
-  el.innerHTML = entries.slice().reverse().map(l =>
-    `<div class="log-line">${escapeHtml(l.time)} <span class="${l.ok ? 'log-ok' : 'log-err'}">${escapeHtml(l.ms)}</span> ${escapeHtml(l.url)}</div>`
-  ).join('');
+  // Cada línea resume: hora, OK/KO, duración, nº de registros, error/HTTP y ruta.
+  el.innerHTML = entries.slice().reverse().map(l => {
+    const ok = !!l.ok;
+    const cls = ok ? 'log-ok' : 'log-err';
+    const badge = `<span class="${cls}">${ok ? 'OK' : 'KO'}</span>`;
+    const ms = l.ms ? ` <span class="${cls}">${escapeHtml(l.ms)}</span>` : '';
+    let extra = '';
+    if (l.error) extra = ` <span class="log-err">${escapeHtml(l.error)}</span>`;
+    else if (!ok && l.http) extra = ` <span class="log-err">HTTP ${escapeHtml(l.http)}</span>`;
+    const countText = apiLogCountText(l);
+    const count = countText
+      ? ` <span class="log-count${l.n === 0 ? ' log-warn' : ''}">${escapeHtml(countText)}</span>`
+      : '';
+    const short = apiLogShortUrl(l.url);
+    const title = l.url && short !== String(l.url) ? ` title="${escapeHtml(l.url)}"` : '';
+    return `<div class="log-line">${escapeHtml(l.time)} ${badge}${ms}${extra}${count} <span class="log-url"${title}>${escapeHtml(short)}</span></div>`;
+  }).join('');
 }
 
 function clearApiLog() {

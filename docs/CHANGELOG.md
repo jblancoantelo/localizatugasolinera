@@ -11,6 +11,27 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-19] — Log de API resumido: OK/KO y nº de registros devueltos
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/api.js` | `apiResponseSummary()` clona la respuesta y cuenta `ListaEESSPrecio` (`estaciones`) o los elementos de un listado (`items`); `apiFetch()` guarda `http`, `n`, `kind` y `empty` |
+| `js/api.js` | Un `200` con 0 registros se registra como **KO** (`ok: false`, `empty: true`); red caída y 5xx siguen siendo KO con su motivo |
+| `js/api.js` | `renderApiLog()` pinta hora, `OK`/`KO`, duración, `N estaciones`/`N regs.`, `HTTP 5xx`/error y la ruta sin la base del Ministerio (`apiLogShortUrl()`), con la URL completa en `title` |
+| `css/styles.css` | `.log-warn` (contador 0 en ámbar) y `.log-count` |
+| `docs/test/full_test.mjs` | 4 tests nuevos en Ring logs; la suite pasa a **292 tests** (285 HTTP + 7 `file://`) |
+| `sw.js`, `manifest.json` | `APP_VERSION` 73 → 74 y `?v=74` en los iconos |
+
+### Por qué hacía falta
+
+- El log solo mostraba hora, duración y la URL: un `200 OK` con `ListaEESSPrecio: []` (como la caída parcial del Ministerio del 19/12/2026) parecía correcto aunque no devolviera ninguna gasolinera.
+
+### Qué se hizo
+
+- Cada línea del log de API indica ahora el resultado real de la llamada: `OK` o `KO`, cuántas estaciones/registros devolvió y, si falló, el HTTP o el error de red. La ruta se muestra recortada para que quepa de un vistazo y la URL completa queda en el `title`.
+- Si el HTTP es 200 pero la lista llega vacía, se marca KO con el contador `0` en ámbar: así la caída parcial del Ministerio se detecta a simple vista.
+- Verificado con `check-syntax.mjs` (25/25), `check-docs.mjs` y la suite completa (**292 tests**).
+
 ## [2026-12-14] — Chat IA: fecha y hora en cada mensaje
 
 | Cambio | Detalle |

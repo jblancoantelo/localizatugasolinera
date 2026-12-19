@@ -74,7 +74,7 @@ con borde, fondo y cabecera tintada) y su lista de fechas va dentro de
 - Tarjeta "Registro de actividad" en config con tabs `.config-log-tab` (API/Push) igual que los de caché.
 - `initLogTabs()` en `storage.js` maneja el cambio entre tabs.
 - **Buffer circular** `createRingLog(max)` en `storage.js`: `push()` (descarta la más antigua al llegar a `max`), `all()` (**devuelve una copia**), `clear()`, `load(lista)` (recorta a `max`).
-- **API**: `API_LOG_RING` en `api.js` (max 30), render en `#apiLogEntries`, botón `#clearApiLogBtn`.
+- **API**: `API_LOG_RING` en `api.js` (max 30), render en `#apiLogEntries`, botón `#clearApiLogBtn`. Cada entrada guarda `url`, `ms`, `time`, `ok`, `http`, y cuando la respuesta es JSON `n` + `kind` (`estaciones` para `ListaEESSPrecio`, `items` para listados como `Listados/Provincias`). Un **200 con 0 registros** se marca `ok:false` + `empty:true` y se pinta como **KO** con el contador `0 …` en ámbar (`apiResponseSummary()` clona la respuesta para contarla sin consumir el cuerpo). El render muestra `OK`/`KO`, duración, `N estaciones`/`N regs.`, `HTTP 5xx` o el error de red, y la ruta sin la base del Ministerio (`apiLogShortUrl()`), con la URL completa en `title`.
 - **Push**: `PUSH_LOG_RING` en `push-notifications.js` (max 30), render en `#pushLogEntries`, botón `#clearPushLogBtn`.
 - El ring guarda **de más antiguo a más reciente**, así que el render hace `.slice().reverse()`; lo que se persiste en `localStorage` (`gasolineras_api_log`, `gasolineras_push_log`) va en ese mismo orden y `load()` lo restaura recortando.
 - ⚠️ **`API_LOG_RING` y `PUSH_LOG_RING` son `const` de nivel superior en scripts clásicos**: viven en el entorno léxico global, **no en `window`**. `main.js` los referencia por su identificador; escribir `window.API_LOG_RING` da `undefined` y el log no se restaura tras F5 (pasó).
@@ -87,6 +87,6 @@ con borde, fondo y cabecera tintada) y su lista de fechas va dentro de
 - **Caché datos provincia**: IndexedDB + TTL configurable desde UI
 - **Caché config**: tabs IndexedDB (provincias/histórico) + localStorage (solo claves `gasolineras_`)
 - **Log de actividad**: tabs API/Push en config (`.config-log-tab`/`.config-log-panel`, mismo estilo que cache tabs). `initLogTabs()` en storage.js
-- **API Log**: `API_LOG_RING` (buffer circular de 30) con timestamp, duración y estado. Visible en config
+- **API Log**: `API_LOG_RING` (buffer circular de 30) con timestamp, duración, estado OK/KO, nº de registros devueltos y ruta. Visible en config
 - **Push Log**: `PUSH_LOG_RING` (buffer circular de 30). `logPushEvent()` en push-notifications.js. El SW envía eventos al cliente via `postMessage({type:'push-log',...})` y la función `sendPushLog()` en sw.js
 - **Timestamp logs**: formato `dd/mm/yy hh:mm:ss` mediante `formatLogTime()` en helpers.js

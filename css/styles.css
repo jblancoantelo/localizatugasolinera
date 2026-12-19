@@ -623,6 +623,8 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 .log-line { margin-bottom: 0.1rem; }
 .log-ok { color: #2e7d32; }
 .log-err { color: #c62828; }
+.log-warn { color: #e65100; }
+.log-count { color: #555; }
 /* Botón de "Recargar ahora" del aviso de nueva versión. */
 .reload-btn {
   background: #1a73e8; color: #fff; border: none; padding: 0.2rem 0.5rem;
