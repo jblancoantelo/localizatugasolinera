@@ -2985,15 +2985,16 @@ async function testSecurity(page) {
     doSort();
     const out = {
       img: !!document.querySelector('#tableBody img, #tableBothBody img'),
-      svg: !!document.querySelector('#tableBody svg, #tableBothBody svg'),
-      escapo: document.getElementById('tableBody').innerHTML.includes('&lt;img')
+      svg: !!document.querySelector('#tableBody svg:not(.fuel-pump), #tableBothBody svg:not(.fuel-pump)'),
+      escapo: document.getElementById('tableBody').innerHTML.includes('&lt;img'),
+      escapaSvg: document.getElementById('tableBody').innerHTML.includes('&lt;svg')
     };
     STATE.filtered = prev.filtered; STATE.selectedId = prev.sel; STATE.page = prev.page;
     doSort();
     return out;
   });
   log('Seguridad', 'Las dos tablas escapan la marca, la localidad y la dirección',
-    tabla.escapo && !tabla.img && !tabla.svg, JSON.stringify(tabla));
+    tabla.escapo && tabla.escapaSvg && !tabla.img && !tabla.svg, JSON.stringify(tabla));
 
   const logs = await page.evaluate(() => {
     clearPushLog();
@@ -3443,14 +3444,17 @@ async function testPerf(page) {
     const m3 = s.markerMap['900'];
     const m3Changed = s.markerMap['901'];
     const popup = String(m3Changed.getPopup().getContent());
+    const iconHtml = m3Changed.options.icon.options.html;
     const refresco = m3 === m1 && m3Changed === m901 &&
-      m3Changed.options.fillColor === '#b71c1c' && popup.includes('1,999');
+      iconHtml.includes('#b71c1c') && popup.includes('1,999');
 
-    // Cambiar la selección solo actualiza el estilo de la capa existente.
+    // Cambiar la selección solo actualiza el icono de la capa existente.
     s.selectedId = '900';
     render(false);
     const m4 = s.markerMap['900'];
-    const seleccion = m4 === m1 && m4.options.radius === 14 && m4.options.fillColor === '#ffeb3b';
+    const selHtml = m4.options.icon.options.html;
+    const seleccion = m4 === m1 && m4.options.icon.options.iconSize[0] === 34 &&
+      m4.options.icon.options.className.includes('selected') && selHtml.includes('fuel-pump');
 
     // Al filtrar, se retira solo la capa que sobra.
     s.filtered = [s.data[0]];

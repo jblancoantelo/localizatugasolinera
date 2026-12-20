@@ -208,7 +208,7 @@ function doSort() {
     const cheap = d._cheapest ? ' cheapest' : '';
     const disc = getDiscount(d);
     const priceStr = p!==null ? p.toFixed(3).replace('.',',')+' €' + (disc ? ' (-'+disc+')' : '') : '—';
-    const dot = p !== null ? `<span class="dot ${fuelColor(p)}"></span> ` : '';
+    const dot = p !== null ? fuelPumpSvg(fuelColor(p), 15) + ' ' : '';
     const star = `<span class="fav-btn${isFav?' on':''}" data-id="${escapeHtml(d.IDEESS)}">${isFav?'★':'☆'}</span> `;
     const cheapBadge = d._cheapest ? ' <span class="cheap-badge" title="Más barato de la provincia">↓</span>' : '';
     return `<tr class="${sel}${cheap}" data-id="${escapeHtml(d.IDEESS)}" tabindex="0"><td>${star}${dot}${escapeHtml(d.Rótulo||'')}${cheapBadge}</td><td>${priceStr}</td><td>${distStr}</td><td>${escapeHtml(d.Localidad||'')}</td><td>${escapeHtml(d.Dirección||'')}</td></tr>`;
@@ -221,7 +221,7 @@ function doSort() {
     const sel = s.selectedId===d.IDEESS ? ' selected' : '';
     const cheap = d._cheapest ? ' cheapest' : '';
     const priceStr = p!==null ? p.toFixed(3).replace('.',',')+' €' : '—';
-    const dot = p !== null ? `<span class="dot ${fuelColor(p)}"></span> ` : '';
+    const dot = p !== null ? fuelPumpSvg(fuelColor(p), 15) + ' ' : '';
     const star = `<span class="fav-btn${isFav?' on':''}" data-id="${escapeHtml(d.IDEESS)}">${isFav?'★':'☆'}</span> `;
     const cheapBadge = d._cheapest ? ' <span class="cheap-badge" title="Más barato de la provincia">↓</span>' : '';
     return `<tr class="${sel}${cheap}" data-id="${escapeHtml(d.IDEESS)}" tabindex="0"><td>${star}${dot}${escapeHtml(d.Rótulo||'')}${cheapBadge}</td><td>${priceStr}</td><td>${distStr}</td><td>${escapeHtml(d.Localidad||'')}</td><td>${escapeHtml(d.Dirección||'')}</td></tr>`;

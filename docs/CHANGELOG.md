@@ -11,6 +11,30 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-20] — Icono de surtidor en el mapa y en la tabla
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/helpers.js` | **Nuevo** `fuelPumpSvg(colorClass, size)`: SVG inline de una chapa blanca con borde y surtidor en el color del semáforo (`g`/`o`/`r`) |
+| `js/map.js` | **Nuevo** `stationIcon()`: `L.divIcon` con `fuelPumpSvg()`. `updateMarkers()` cambia `L.circleMarker` por `L.marker`; al reutilizar una capa llama a `setIcon()` y refresca el `title` en vez de `setRadius()`/`setStyle()` |
+| `js/table.js` | Las dos tablas (`#tableBody` y `#tableBothBody`) sustituyen el punto `.dot` de la marca por `fuelPumpSvg()` de 15 px |
+| `css/styles.css` | `.station-icon` quita fondo y borde de `.leaflet-div-icon` y da sombra al SVG; `.station-icon.selected` añade halo amarillo; `.table-wrap .fuel-pump` alinea el icono con el texto |
+| `docs/test/full_test.mjs` | Tests 21.2/21.3 comprueban color y tamaño en `options.icon.options`; el test de XSS de la tabla ignora el SVG propio (`svg:not(.fuel-pump)`) y exige que el `<svg>` inyectado salga escapado |
+| `README.md`, `docs/dev/arquitectura.md`, `docs/test/TEST_PLAN.md` | Marcadores e icono de la tabla documentados |
+| `sw.js`, `manifest.json` | `APP_VERSION` 76 → 77 y `?v=77` en los iconos |
+
+### Por qué hacía falta
+
+- Las estaciones eran puntos de color (`circleMarker` en el mapa, `.dot` de 7 px en la tabla) sin ninguna seña de que fueran gasolineras: no se distinguían de otros marcadores de color.
+
+### Qué se hizo
+
+- Un único icono de surtidor (`fuelPumpSvg`) se comparte entre mapa y tabla: chapa blanca con **borde y glifo del color del semáforo** (verde/naranja/rojo), de modo que el código de precio no se pierde.
+- En el mapa cada estación es un `L.marker` con `divIcon` de 26 px; la seleccionada crece a 34 px y lleva un halo amarillo por CSS, sin cambiar el color del semáforo.
+- El SVG va en `js/helpers.js`, así que no hay imágenes nuevas que añadir a `ASSETS` ni que cachear.
+- Se mantiene la reutilización de capas por `IDEESS` (solo se cambia el icono, no se recrea el marcador) y cada marcador lleva `title` con el rótulo.
+- Verificado con `check-syntax.mjs` (25/25), `check-docs.mjs` y la suite completa (**294 tests**).
+
 ## [2026-12-20] — Respaldo con caché si la API del Ministerio falla
 
 | Cambio | Detalle |

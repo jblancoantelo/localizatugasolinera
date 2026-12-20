@@ -213,6 +213,20 @@ function mapTabActive() {
   return STATE.activeTab === 'tab-map' || STATE.activeTab === 'tab-both';
 }
 
+// Icono de estación: chapa blanca con surtidor y borde del color del semáforo
+// de precio (fuelPumpSvg en helpers.js). Al ser SVG inline no hay assets que
+// precachear; la estación seleccionada se agranda y se rodea de un halo
+// amarillo por CSS (.station-icon.selected).
+function stationIcon(size, colorClass, selected) {
+  return L.divIcon({
+    className: 'station-icon' + (selected ? ' selected' : ''),
+    html: fuelPumpSvg(colorClass, size),
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    popupAnchor: [0, -size / 2]
+  });
+}
+
 function updateMarkers(fitBounds, onMarkerClick) {
   const s = STATE;
   const previous = s.markerMap || {};
@@ -225,27 +239,24 @@ function updateMarkers(fitBounds, onMarkerClick) {
     if (isNaN(lat)||isNaN(lng)) return;
     const p = getSelectedFuelPrice(d);
     const isSelected = d.IDEESS === s.selectedId;
-    const radius = isSelected ? 14 : 9;
-    const fillColor = isSelected ? '#ffeb3b' : fuelColorHex(p);
-    const color = isSelected ? '#d50000' : '#000';
-    const weight = isSelected ? 3 : 2;
+    const size = isSelected ? 34 : 26;
+    const colorClass = fuelColor(p);
+    const icon = stationIcon(size, colorClass, isSelected);
 
     let m = previous[d.IDEESS];
     if (m) {
       // Reutilizar la capa evita destruir y recrear cientos de marcadores (y
-      // sus popups) en cada render; solo cambia posición, estilo y contenido.
+      // sus popups) en cada render; solo cambia posición, icono y contenido.
       m.setLatLng([lat, lng]);
-      m.setRadius(radius);
-      m.setStyle({ fillColor, color, weight, opacity: 1, fillOpacity: 1 });
+      m.setIcon(icon);
       m.setPopupContent(popupHtml(d));
+      if (m._icon) m._icon.setAttribute('title', d.Rótulo || 'Gasolinera');
     } else {
-      m = L.circleMarker([lat, lng], {
-        radius: radius,
-        fillColor: fillColor,
-        color: color,
-        weight: weight,
-        opacity: 1,
-        fillOpacity: 1
+      m = L.marker([lat, lng], {
+        icon: icon,
+        title: d.Rótulo || 'Gasolinera',
+        riseOnHover: true,
+        keyboard: true
       });
       m.bindPopup(popupHtml(d), { maxWidth: 320 });
       m.on('click', () => {

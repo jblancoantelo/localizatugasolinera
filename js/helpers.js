@@ -86,6 +86,21 @@ function fuelColorHex(price) {
   return price <= lo ? '#2e7d32' : price <= hi ? '#f57c00' : '#b71c1c';
 }
 
+// Icono de surtidor compartido por el mapa y la tabla: chapa blanca con el
+// borde y el glifo en el color del semáforo de precio (verde/naranja/rojo).
+// SVG inline para no depender de fuentes ni assets que precachear.
+function fuelPumpSvg(colorClass, size) {
+  const hex = { g: '#2e7d32', o: '#f57c00', r: '#b71c1c' }[colorClass] || '#999';
+  const s = size || 24;
+  return '<svg class="fuel-pump" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="' + s + '" height="' + s + '" aria-hidden="true" focusable="false">' +
+    '<rect x="1.2" y="1.2" width="21.6" height="21.6" rx="5" fill="#fff" stroke="' + hex + '" stroke-width="2.4"/>' +
+    '<path fill="' + hex + '" d="M6.5 17.5V7.4c0-0.8 0.6-1.4 1.4-1.4h5.8c0.8 0 1.4 0.6 1.4 1.4v10.1z"/>' +
+    '<rect x="8" y="7.8" width="5.5" height="3.2" rx="0.7" fill="#fff"/>' +
+    '<path fill="none" stroke="' + hex + '" stroke-width="1.6" stroke-linecap="round" d="M15.1 8.3h1.3c0.7 0 1.2 0.5 1.2 1.2v5.2"/>' +
+    '<rect x="5.2" y="17.2" width="11" height="1.8" rx="0.9" fill="' + hex + '"/>' +
+    '</svg>';
+}
+
 function normalizeStr(s) {
   return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }

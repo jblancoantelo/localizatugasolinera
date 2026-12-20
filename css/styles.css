@@ -599,6 +599,15 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 .compare-warn { color: #b71c1c; }
 .compare-note { font-size: 0.61rem; color: #999; margin-top: 0.4rem; line-height: 1.35; }
 
+/* Marcador de estación: el SVG va incrustado en el divIcon; se quita el fondo
+   y el borde que Leaflet pone por defecto a .leaflet-div-icon. El semáforo de
+   precio va en el borde y el glifo; la selección se marca con un halo amarillo. */
+.station-icon { background: none; border: 0; }
+.station-icon svg { display: block; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.45)); }
+.station-icon.selected svg { filter: drop-shadow(0 0 3px #ffd600) drop-shadow(0 0 1px #ffd600) drop-shadow(0 1px 1px rgba(0,0,0,0.5)); }
+/* Icono de surtidor de la tabla (fuelPumpSvg), alineado con el texto de la fila. */
+.table-wrap .fuel-pump { vertical-align: -0.3em; margin-right: 3px; }
+
 /* === Leaflet overrides === */
 .leaflet-popup-content { font-size: 0.85rem; line-height: 1.4; margin: 10px 14px; }
 .leaflet-popup-content strong { display: block; margin-bottom: 3px; font-size: 0.95rem; }

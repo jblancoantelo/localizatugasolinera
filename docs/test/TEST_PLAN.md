@@ -193,8 +193,8 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | # | Acción | HTTP | file:// | Resultado esperado |
 |---|--------|------|---------|-------------------|
 | 21.1 | Dos `updateMarkers()` seguidos con el mismo filtro | ✅ | — | Devuelve las mismas capas y retira solo la estación filtrada |
-| 21.2 | `render()` con los mismos IDEESS pero `STATE.data` nuevo | ✅ | — | Reutiliza la capa y actualiza color y popup con el precio nuevo |
-| 21.3 | Cambiar `STATE.selectedId` | ✅ | — | Radio 14 y relleno amarillo sobre la misma capa |
+| 21.2 | `render()` con los mismos IDEESS pero `STATE.data` nuevo | ✅ | — | Reutiliza la capa y actualiza el SVG del icono (color nuevo) y el popup |
+| 21.3 | Cambiar `STATE.selectedId` | ✅ | — | Mismo marcador con icono de 34 px y clase `selected` (halo amarillo) |
 
 ### 22. IndexedDB compartida y progreso del histórico (#19, parte 2b)
 
