@@ -20,6 +20,7 @@ técnico está enlazado; aquí va lo que hay que recordar **antes** de tocar esa
 
 - `dbGet`/`dbPut`/`dbDelete`/… exigen **`storeName` como primer argumento**. Llamarlo con una clave lanza `NotFoundError` y como las funciones resuelven en el `catch`, el fallo es **silencioso**: "Limpiar caché" no borraba nada y la fila borrada seguía en Config.
 - `dbPut`/`dbDelete` resuelven en `tx.oncomplete`, no en `req.onsuccess`; si no, un `dbGet` inmediato lee el valor viejo.
+- No borrar una caché caducada al leerla: es el único respaldo si la API del Ministerio falla (19/12/2026). Solo se borra a mano desde Config o al limpiar caché.
 - Detalle: [`storage-db.md`](./storage-db.md).
 
 ## Persistencia tras F5

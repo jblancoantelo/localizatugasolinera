@@ -15,16 +15,18 @@ async function aiResolveFavoriteStation(fav) {
   const provId = fav.provinceId || (provName && STATE.provinceIdMap ? STATE.provinceIdMap[provName] : null);
   if (!provName || !provId) return null;
   let data = await getCachedProvinceData(provName);
+  // Respaldo de caché caducada si la API no responde.
+  const stale = data ? null : await getCachedProvinceData(provName, { allowStale: true });
   if (!data) {
     try {
       const r = await apiFetch(API_BASE + 'EstacionesTerrestres/FiltroProvincia/' + provId);
-      if (!r.ok) return null;
+      if (!r.ok) return (stale || []).find(d => String(d.IDEESS) === id) || null;
       const json = await r.json();
       data = Array.isArray(json.ListaEESSPrecio) ? json.ListaEESSPrecio : [];
       if (data.length) await cacheProvinceData(provName, data, getCacheTtl());
-    } catch (e) { return null; }
+    } catch (e) { return (stale || []).find(d => String(d.IDEESS) === id) || null; }
   }
-  return (data || []).find(d => String(d.IDEESS) === id) || null;
+  return (data || stale || []).find(d => String(d.IDEESS) === id) || null;
 }
 
 async function getAiContext(userText) {

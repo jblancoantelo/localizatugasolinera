@@ -230,16 +230,18 @@ function cmpLoadProvince(provName, provId) {
   if (_cmpProvince.has(provName)) return _cmpProvince.get(provName);
   const p = (async () => {
     let data = await getCachedProvinceData(provName);
+    // Si la API falla, se sigue usando la caché caducada como respaldo.
+    const stale = data ? null : await getCachedProvinceData(provName, { allowStale: true });
     if (!data && provId) {
       try {
         const r = await apiFetch(API_BASE + 'EstacionesTerrestres/FiltroProvincia/' + provId);
-        if (!r.ok) return [];
+        if (!r.ok) return stale || [];
         const json = await r.json();
         data = Array.isArray(json.ListaEESSPrecio) ? json.ListaEESSPrecio : [];
         if (data.length) await cacheProvinceData(provName, data, getCacheTtl());
-      } catch (e) { return []; }
+      } catch (e) { return stale || []; }
     }
-    return data || [];
+    return data || stale || [];
   })();
   _cmpProvince.set(provName, p);
   return p;

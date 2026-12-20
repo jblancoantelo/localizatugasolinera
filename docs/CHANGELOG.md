@@ -11,6 +11,29 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-20] — Respaldo con caché si la API del Ministerio falla
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/db.js` | `getCachedProvinceData()` y `getCachedProvinces()` **ya no borran** la entrada caducada al leerla; aceptan `{ allowStale: true }` para devolverla como respaldo. `getCachedProvinceEntry()` expone `{ data, timestamp, ttl }` y `provinceCacheMap` guarda el registro completo |
+| `js/api.js` | `fetchProvinces()` usa la lista de provincias caducada al instante y la refresca en segundo plano (`refreshProvincesInBackground()`); `fetchProvinceData()` pinta la provincia caducada al instante (`refreshProvinceInBackground()`) y, si falla el 🔄, cae a la caché en vez de dejar el mapa vacío. `refreshCurrentData()` no encadena el histórico si la API está caída |
+| `js/storage.js` | `updateCacheExpiryLabel()` muestra «caché del dd/mm/aaaa hh:mm (caducada)» cuando la entrada ya venció |
+| `js/compare.js`, `js/ai-context.js` | Las favoritas y el comparador también usan la caché caducada si la API no responde |
+| `docs/test/full_test.mjs` | Test nuevo en Caché (entrada caducada conservada y recuperable con `allowStale`); la suite pasa a **294 tests** (287 HTTP + 7 `file://`) |
+| `sw.js`, `manifest.json` | `APP_VERSION` 75 → 76 y `?v=76` en los iconos |
+
+### Por qué hacía falta
+
+- Con la API del Ministerio caída, la app borraba las cachés caducadas (`prov_*` y `provinces_list`) al leerlas y luego intentaba la petición; al fallar, el mapa, la lista de filtros y el desplegable de provincias quedaban vacíos aunque hubiera datos guardados.
+- La lista de provincias es prácticamente inmutable y los precios de hace unas horas son mucho más útiles que una pantalla vacía.
+
+### Qué se hizo
+
+- Una entrada caducada ya no se borra al leerla: sigue en IndexedDB (en ámbar en Config → Caché) y se usa como último respaldo. Solo desaparece si se borra a mano o se limpia la caché.
+- Si hay caché caducada, se pinta de inmediato y se lanza un refresco silencioso en segundo plano; si la API responde se actualizan datos y desplegable, y si no, se mantiene la caché y la barra lo indica con «caché del … (caducada)».
+- El mismo respaldo se aplica a las favoritas del chat IA y al comparador de litros.
+- Verificado con `check-syntax.mjs` (25/25), `check-docs.mjs` y la suite completa (**294 tests**).
+
 ## [2026-12-19] — Error al cargar en rojo en la barra de estado
 
 | Cambio | Detalle |

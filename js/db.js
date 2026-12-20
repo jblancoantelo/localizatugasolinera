@@ -163,39 +163,55 @@ function dbGetAll(storeName) {
 
 // ---- Cache operations (store: 'cache') ----
 
-async function getCachedProvinceData(province) {
-  if (provinceCacheMap.has(province)) {
-    return provinceCacheMap.get(province);
-  }
+// Entrada completa de la caché de una provincia (datos + timestamp + TTL).
+// El Map evita releer IndexedDB y guarda el registro entero para poder saber
+// si está caducado sin perder los datos.
+async function getCachedProvinceEntry(province) {
+  if (provinceCacheMap.has(province)) return provinceCacheMap.get(province);
   try {
     const cached = await dbGet('cache', 'prov_' + province);
     if (!cached || !cached.timestamp || !Array.isArray(cached.data)) return null;
-    const ttl = (cached.ttl || 12) * 60 * 60 * 1000;
-    if (Date.now() - cached.timestamp > ttl) {
-      await dbDelete('cache', 'prov_' + province);
-      return null;
-    }
-    provinceCacheMap.set(province, cached.data);
-    return cached.data;
+    const entry = {
+      data: cached.data,
+      timestamp: cached.timestamp,
+      ttl: typeof cached.ttl === 'number' ? cached.ttl : 12
+    };
+    provinceCacheMap.set(province, entry);
+    return entry;
   } catch(e) { return null; }
+}
+
+// `allowStale` devuelve también la caché caducada: es el respaldo cuando la
+// API del Ministerio falla (mejor un precio de hace horas que un mapa vacío).
+// Una entrada caducada NO se borra al leerla: antes se borraba y se perdía
+// justo cuando hacía falta. Sigue visible en ámbar en Config → Caché y se
+// sobrescribe en el siguiente refresco bueno.
+async function getCachedProvinceData(province, opts) {
+  const entry = await getCachedProvinceEntry(province);
+  if (!entry) return null;
+  const fresh = Date.now() - entry.timestamp <= entry.ttl * 3600000;
+  if (!fresh && !(opts && opts.allowStale)) return null;
+  return entry.data;
 }
 
 async function cacheProvinceData(province, data, ttl) {
   if (!province || !data) return;
-  provinceCacheMap.set(province, data);
+  const t = ttl || 12;
+  const timestamp = Date.now();
+  provinceCacheMap.set(province, { data, timestamp, ttl: t });
   try {
-    await dbPut('cache', 'prov_' + province, { data, timestamp: Date.now(), ttl: ttl || 12 });
+    await dbPut('cache', 'prov_' + province, { data, timestamp, ttl: t });
   } catch(e) {}
 }
 
-async function getCachedProvinces() {
+// La lista de provincias no cambia, así que `allowStale` es el respaldo natural
+// si la API no responde. Igual que con las provincias, no se borra al caducar.
+async function getCachedProvinces(opts) {
   try {
     const cached = await dbGet('cache', 'provinces_list');
     if (!cached || !cached.timestamp || !Array.isArray(cached.data)) return null;
-    if (Date.now() - cached.timestamp > PROVINCES_CACHE_TTL_MS) {
-      await dbDelete('cache', 'provinces_list');
-      return null;
-    }
+    const stale = Date.now() - cached.timestamp > PROVINCES_CACHE_TTL_MS;
+    if (stale && !(opts && opts.allowStale)) return null;
     return cached.data;
   } catch(e) { return null; }
 }

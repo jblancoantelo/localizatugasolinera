@@ -213,20 +213,72 @@ function showDataScreen() {
   if (STATE.map) setTimeout(() => STATE.map.invalidateSize(), 50);
 }
 
+function provincesLookValid(provinces) {
+  return Array.isArray(provinces) && provinces.length > 0 &&
+    provinces.every(p => p && p.id != null && p.name != null);
+}
+
+// Pinta la lista de provincias conservando la opción seleccionada (se usa
+// también al refrescar en segundo plano).
+function applyProvincesList(provinces) {
+  STATE.provinces = provinces;
+  const sel = document.getElementById('provFilter');
+  const current = sel ? sel.value : '';
+  populateProvinceSelect(provinces);
+  if (sel && current) sel.value = current;
+}
+
+// Refresco silencioso de una lista de provincias caducada: si la API responde
+// actualiza caché y desplegable; si falla se sigue usando la caché.
+let _provincesRefreshing = false;
+async function refreshProvincesInBackground() {
+  if (_provincesRefreshing) return;
+  _provincesRefreshing = true;
+  try {
+    const r = await apiFetch(API_BASE + 'Listados/Provincias/');
+    if (!r.ok) return;
+    const json = await r.json();
+    if (!Array.isArray(json)) return;
+    const provinces = json.map(p => ({ id: p.IDPovincia, name: p.Provincia }));
+    if (!provincesLookValid(provinces)) return;
+    await setCachedProvinces(provinces);
+    applyProvincesList(provinces);
+  } catch (e) {
+    // API caída: nos quedamos con la lista en caché (el aviso ya está activo).
+  } finally {
+    _provincesRefreshing = false;
+  }
+}
+
 async function fetchProvinces() {
   showProvinceScreen();
   setInfoText('Cargando lista de provincias...');
   setActiveTab('tab-map');
 
   let provinces = await getCachedProvinces();
-  if (provinces && provinces.length && typeof provinces[0].id === 'string') {
-    STATE.provinces = provinces;
-    populateProvinceSelect(provinces);
+  if (provinces && !provincesLookValid(provinces)) {
+    // Formato antiguo/inválido: se descarta para no pintar un desplegable roto.
+    await dbDelete('cache', 'provinces_list');
+    provinces = null;
+  }
+  if (provinces) {
+    applyProvincesList(provinces);
     setInfoText('Selecciona una provincia para ver los precios');
     tryAutoRestoreProvince();
     return;
   }
-  if (provinces) await dbDelete('cache', 'provinces_list');
+
+  // Sin caché fresca: si hay una caducada se pinta YA (la lista de provincias
+  // no cambia) y se intenta refrescar en segundo plano. Con la API caída no se
+  // espera 30 s a un timeout para dejar ver el desplegable.
+  const stale = await getCachedProvinces({ allowStale: true });
+  if (provincesLookValid(stale)) {
+    applyProvincesList(stale);
+    setInfoText('API no disponible: usando la lista de provincias en caché');
+    tryAutoRestoreProvince();
+    refreshProvincesInBackground();
+    return;
+  }
 
   try {
     const r = await apiFetch(API_BASE + 'Listados/Provincias/');
@@ -234,9 +286,8 @@ async function fetchProvinces() {
     const json = await r.json();
     if (!Array.isArray(json)) throw new Error('Formato inesperado');
     provinces = json.map(p => ({ id: p.IDPovincia, name: p.Provincia }));
-    STATE.provinces = provinces;
-    populateProvinceSelect(provinces);
     await setCachedProvinces(provinces);
+    applyProvincesList(provinces);
     setInfoText('Selecciona una provincia para ver los precios');
     tryAutoRestoreProvince();
   } catch (e) {
@@ -258,21 +309,49 @@ function tryAutoRestoreProvince() {
   }
 }
 
+// Refresco silencioso en segundo plano de una provincia mostrada desde caché
+// caducada. Evita repetir la misma provincia mientras hay una en curso.
+const _bgProvinceRefresh = new Set();
+function refreshProvinceInBackground(provinceName) {
+  if (_bgProvinceRefresh.has(provinceName)) return;
+  _bgProvinceRefresh.add(provinceName);
+  Promise.resolve()
+    .then(() => fetchProvinceData(provinceName, { force: true, background: true }))
+    .catch(() => {})
+    .finally(() => _bgProvinceRefresh.delete(provinceName));
+}
+
 async function fetchProvinceData(provinceName, options) {
   const opts = options || {};
   const force = !!opts.force;          // ignora la caché y el TTL (botón 🔄)
-  const keepFilters = !!opts.keepFilters; // no recarga filtros ni pestaña guardados
-  const fitBounds = opts.fitBounds !== false;
+  const background = !!opts.background; // refresco silencioso (no toca la barra ni la carga)
+  const keepFilters = !!opts.keepFilters || background; // no recarga filtros ni pestaña guardados
+  const fitBounds = opts.fitBounds !== false && !background;
   const provId = STATE.provinceIdMap[provinceName];
   if (!provId) {
     setInfoText('Error: provincia no válida', true);
     return false;
   }
 
-  setInfoText((force ? 'Actualizando ' : 'Cargando datos de ') + provinceName + '...');
-  setLoading(true);
+  if (!background) {
+    setInfoText((force ? 'Actualizando ' : 'Cargando datos de ') + provinceName + '...');
+    setLoading(true);
+  }
 
+  // Caché fresca: se usa sin llamar a la API (como hasta ahora).
   let data = force ? null : await getCachedProvinceData(provinceName);
+  let usedStale = false;
+
+  // Sin caché fresca y sin forzar: si queda una caducada se usa YA y se
+  // refresca después en segundo plano. Antes se borraba y, con la API caída,
+  // el mapa y los filtros se quedaban vacíos.
+  if (!data && !force && !background) {
+    const staleEntry = await getCachedProvinceEntry(provinceName);
+    if (staleEntry) {
+      data = staleEntry.data;
+      usedStale = true;
+    }
+  }
 
   if (!data) {
     try {
@@ -283,11 +362,23 @@ async function fetchProvinceData(provinceName, options) {
       if (!data.length) throw new Error('Sin datos');
       await cacheProvinceData(provinceName, data, getCacheTtl());
     } catch (e) {
-      setInfoText('Error al cargar ' + provinceName + ': ' + e.message, true);
-      setLoading(false);
-      return false;
+      if (background) return false;
+      // Respaldo final (p. ej. falló el 🔄): aunque esté caducada, es mejor
+      // mostrar la última caché conocida que dejar el mapa vacío.
+      const stale = await getCachedProvinceData(provinceName, { allowStale: true });
+      if (!stale) {
+        setInfoText('Error al cargar ' + provinceName + ': ' + e.message, true);
+        setLoading(false);
+        return false;
+      }
+      data = stale;
+      usedStale = true;
     }
   }
+
+  // Si se está mostrando caché caducada, se intenta traer datos frescos sin
+  // bloquear la vista (el 🔄 y el refresco en segundo plano no se re-disparan).
+  const shouldBgRefresh = usedStale && !force && !background;
 
   STATE.data = data;
   STATE.selectedProv = provinceName;
@@ -350,7 +441,7 @@ async function fetchProvinceData(provinceName, options) {
   await updateCacheExpiryLabel();
   render(fitBounds);
   saveState();
-  setLoading(false);
+  if (!background) setLoading(false);
 
   // Si la estación abierta desapareció, cierra el panel de detalle; si sigue,
   // refresca sus precios (un 🔄 no debe dejar el panel con los datos viejos).
@@ -365,6 +456,7 @@ async function fetchProvinceData(provinceName, options) {
       if (items.length) document.getElementById('detailFuels').innerHTML = items.join('');
     }
   }
+  if (shouldBgRefresh) refreshProvinceInBackground(provinceName);
   return true;
 }
 
@@ -380,6 +472,9 @@ async function refreshCurrentData() {
     const provId = STATE.provinceIdMap[provName];
     const ok = await fetchProvinceData(provName, { force: true, keepFilters: true, fitBounds: false });
     if (!ok || !provId) return;
+    // API caída: fetchProvinceData ya ha caído al respaldo de caché; no tiene
+    // sentido encadenar decenas de peticiones de histórico con timeout.
+    if (_apiDown) return;
 
     const days = clampHistoryDays(STATE.historyDays);
     setInfoText('Completando histórico (' + days + ' días)…');

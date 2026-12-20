@@ -68,7 +68,11 @@ async function updateCacheExpiryLabel() {
     if (!cached || !cached.timestamp) return;
     const ttlHours = typeof cached.ttl === 'number' ? cached.ttl : 12;
     const expires = cached.timestamp + ttlHours * 3600000;
-    _cacheExpiryLabel = ' · Expira ' + formatCacheDate(expires);
+    // Una entrada caducada se conserva como respaldo si la API falla; la barra
+    // lo deja claro en vez de anunciar una caducidad en el pasado.
+    _cacheExpiryLabel = expires <= Date.now()
+      ? ' · caché del ' + formatCacheDate(cached.timestamp) + ' (caducada)'
+      : ' · Expira ' + formatCacheDate(expires);
   } catch (e) {}
 }
 

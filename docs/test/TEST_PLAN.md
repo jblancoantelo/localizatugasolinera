@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 293 tests: 286 contra HTTP + 7 contra `file://`
+- Ejecuta 294 tests: 287 contra HTTP + 7 contra `file://`
 - Empieza por la sección 18 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -224,7 +224,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 
 ## Resultados actuales
 
-**293 tests — 293 ✅ 0 ❌**
+**294 tests — 294 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -260,8 +260,8 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | Accesibilidad y teclado (#18) | 6 ✅ | — |
 | Build (sección 18) | 6 ✅ | — |
 | Comparador de litros (sección 19) | 7 ✅ | — |
-| Histórico inmutable, purga y ficha de caché (sección 19) | 15 ✅ | — |
-| **Total** | **286 ✅** | **7 ✅** |
+| Histórico inmutable, purga y ficha de caché (sección 19) | 16 ✅ | — |
+| **Total** | **287 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 
@@ -453,7 +453,7 @@ Al terminar se restauran favoritas, datos, combustible, litros y contador.
 
 ## 19. Histórico inmutable, purga y ficha de caché (automatizado)
 
-15 tests sin depender de la red: las peticiones de histórico se mockean con
+16 tests sin depender de la red: las peticiones de histórico se mockean con
 `window.fetch` y las claves de prueba (`*_TEST_*`) se borran al terminar.
 
 **Histórico (`hist_`)**
@@ -478,6 +478,9 @@ Al terminar se restauran favoritas, datos, combustible, litros y contador.
 **API**
 - Un `503` en `apiFetch()` enciende `#apiStatus` («no responde»)
 - La siguiente respuesta correcta lo apaga
+
+**Respaldo con caché caducada**
+- Una entrada caducada (`prov_*` o `provinces_list`) no se borra al leerla: `getCachedProvinceData()`/`getCachedProvinces()` devuelven `null` sin `allowStale` y los datos con `{ allowStale: true }`, y siguen estando en IndexedDB como respaldo
 
 ## 13. Validación de claves IA (verificación manual asistida)
 

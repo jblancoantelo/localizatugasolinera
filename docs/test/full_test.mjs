@@ -2588,6 +2588,38 @@ async function testHistoryCache(page) {
   log('API', 'Un 503 enciende el aviso rojo junto a la barra inferior', /no responde/.test(alert.down.text) && /down/.test(alert.down.cls), alert.down.text);
   log('API', 'La siguiente respuesta correcta apaga el aviso', alert.up.text === '' && !/down/.test(alert.up.cls), 'limpio=' + (alert.up.text === ''));
 
+  // --- Respaldo de caché caducada cuando la API falla ---
+  const stale = await page.evaluate(async () => {
+    const provEntry = await dbGet('cache', 'provinces_list');
+    const provKey = 'prov_TEST_STALE_' + Date.now();
+    const name = provKey.slice(5);
+    const oldTs = Date.now() - 48 * 3600000; // 48 h > TTL de 12 h
+    await dbPut('cache', provKey, { data: [{ IDEESS: 's1' }], timestamp: oldTs, ttl: 12 });
+    const freshMiss = await getCachedProvinceData(name);
+    const fallback = await getCachedProvinceData(name, { allowStale: true });
+    const kept = !!(await dbGet('cache', provKey));
+    const oldProv = Date.now() - (PROVINCES_CACHE_TTL_DAYS + 1) * 86400000;
+    await dbPut('cache', 'provinces_list', { data: [{ id: '28', name: 'Madrid' }], timestamp: oldProv, ttlDays: PROVINCES_CACHE_TTL_DAYS });
+    const provFreshMiss = await getCachedProvinces();
+    const provFallback = await getCachedProvinces({ allowStale: true });
+    const provKept = !!(await dbGet('cache', 'provinces_list'));
+    if (provEntry) await dbPut('cache', 'provinces_list', provEntry);
+    else await dbDelete('cache', 'provinces_list');
+    await dbDelete('cache', provKey);
+    clearProvinceCacheMap();
+    return {
+      freshMiss: !freshMiss,
+      fallback: Array.isArray(fallback) && fallback.length === 1,
+      kept,
+      provFreshMiss: !provFreshMiss,
+      provFallback: Array.isArray(provFallback) && provFallback.length === 1 && provFallback[0].name === 'Madrid',
+      provKept
+    };
+  });
+  log('Caché', 'Una entrada caducada se conserva y sirve de respaldo (allowStale)',
+    stale.freshMiss && stale.fallback && stale.kept && stale.provFreshMiss && stale.provFallback && stale.provKept,
+    JSON.stringify(stale));
+
   await page.evaluate(async () => {
     const all = await dbGetAllKeys('cache');
     for (const k of all) if (typeof k === 'string' && k.includes('_TEST_')) await dbDelete('cache', k);
