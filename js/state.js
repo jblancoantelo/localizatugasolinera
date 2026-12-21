@@ -13,7 +13,7 @@ const STATE = {
   provinces: [], provinceIdMap: {},
   booting: true,
   pushNotificationsEnabled: false, pushOnPriceRise: false, checkInterval: 8, priceFallDays: 14, priceCheckMode: 'average', cacheTtl: 12,
-  _prevFilteredIds: '', _prevSelectedId: null, _prevRenderedData: null, _prevLegendSig: ''
+  _prevFilteredIds: '', _prevSelectedId: null, _prevRenderedData: null, _prevFavoritesKey: '', _prevLegendSig: ''
 };
 
 const FUEL_KEYS = {

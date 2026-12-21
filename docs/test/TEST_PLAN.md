@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 294 tests: 287 contra HTTP + 7 contra `file://`
+- Ejecuta 295 tests: 288 contra HTTP + 7 contra `file://`
 - Empieza por la sección 18 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -195,6 +195,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | 21.1 | Dos `updateMarkers()` seguidos con el mismo filtro | ✅ | — | Devuelve las mismas capas y retira solo la estación filtrada |
 | 21.2 | `render()` con los mismos IDEESS pero `STATE.data` nuevo | ✅ | — | Reutiliza la capa y actualiza el SVG del icono (color nuevo) y el popup |
 | 21.3 | Cambiar `STATE.selectedId` | ✅ | — | Mismo marcador con icono de 34 px y clase `selected` (halo amarillo) |
+| 21.4 | Marcar y desmarcar una estación como favorita | ✅ | — | Mismo marcador; el SVG gana `polygon.fuel-pump-fav` (`#f9a825`) al marcarla y lo pierde al desmarcarla |
 
 ### 22. IndexedDB compartida y progreso del histórico (#19, parte 2b)
 
@@ -224,7 +225,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 
 ## Resultados actuales
 
-**294 tests — 294 ✅ 0 ❌**
+**295 tests — 295 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -254,14 +255,14 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | Seguridad (sección 17) | 7 ✅ | — |
 | Correcciones de bugs (#17) | 13 ✅ | — |
 | Rendimiento (#19) | 4 ✅ | — |
-| Marcadores reutilizados (#19) | 3 ✅ | — |
+| Marcadores reutilizados (#19) | 4 ✅ | — |
 | IndexedDB y progreso (#19) | 3 ✅ | — |
 | Renderer único y estilos (#20) | 2 ✅ | — |
 | Accesibilidad y teclado (#18) | 6 ✅ | — |
 | Build (sección 18) | 6 ✅ | — |
 | Comparador de litros (sección 19) | 7 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 16 ✅ | — |
-| **Total** | **287 ✅** | **7 ✅** |
+| **Total** | **288 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 

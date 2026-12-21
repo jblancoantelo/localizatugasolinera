@@ -47,9 +47,13 @@ function render(fitBounds) {
   const filteredChanged = idsHash !== s._prevFilteredIds;
   const selectionChanged = s.selectedId !== s._prevSelectedId;
   const dataChanged = s.data !== s._prevRenderedData;
+  // Marcar o desmarcar una favorita cambia la estrella de su marcador.
+  const favsKey = s.favorites.join(',');
+  const favoritesChanged = favsKey !== s._prevFavoritesKey;
   s._prevFilteredIds = idsHash;
   s._prevSelectedId = s.selectedId;
   s._prevRenderedData = s.data;
+  s._prevFavoritesKey = favsKey;
 
   // Leyenda y percentiles dependen de los precios filtrados, el combustible
   // activo y los descuentos. Antes se recalculaban (y se reescribía el DOM) en
@@ -103,7 +107,7 @@ function render(fitBounds) {
   setInfoText(`${arr.length}${s.selectedProv ? ' de ' + s.data.length + ' en ' + s.selectedProv : ''}${_cacheExpiryLabel}`);
 
 
-  if (filteredChanged || selectionChanged || dataChanged) {
+  if (filteredChanged || selectionChanged || dataChanged || favoritesChanged) {
     updateMarkers(fitBounds, (id) => {
       render(false);
       const m2 = STATE.markerMap[id];

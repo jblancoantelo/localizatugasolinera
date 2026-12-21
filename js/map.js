@@ -217,10 +217,10 @@ function mapTabActive() {
 // de precio (fuelPumpSvg en helpers.js). Al ser SVG inline no hay assets que
 // precachear; la estación seleccionada se agranda y se rodea de un halo
 // amarillo por CSS (.station-icon.selected).
-function stationIcon(size, colorClass, selected) {
+function stationIcon(size, colorClass, selected, isFav) {
   return L.divIcon({
     className: 'station-icon' + (selected ? ' selected' : ''),
-    html: fuelPumpSvg(colorClass, size),
+    html: fuelPumpSvg(colorClass, size, isFav),
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
     popupAnchor: [0, -size / 2]
@@ -241,7 +241,7 @@ function updateMarkers(fitBounds, onMarkerClick) {
     const isSelected = d.IDEESS === s.selectedId;
     const size = isSelected ? 34 : 26;
     const colorClass = fuelColor(p);
-    const icon = stationIcon(size, colorClass, isSelected);
+    const icon = stationIcon(size, colorClass, isSelected, s.favorites.includes(d.IDEESS));
 
     let m = previous[d.IDEESS];
     if (m) {

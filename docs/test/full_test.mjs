@@ -3399,7 +3399,9 @@ async function testPerf(page) {
       selectedBrands: s.selectedBrands, maxDistance: s.maxDistance,
       showFavoritesOnly: s.showFavoritesOnly, userLat: s.userLat, userLng: s.userLng,
       markerMap: s.markerMap, markers: s.markers, lo: s._lo, hi: s._hi,
+      favorites: s.favorites.slice(),
       sigIds: s._prevFilteredIds, sigSel: s._prevSelectedId, sigData: s._prevRenderedData,
+      sigFavs: s._prevFavoritesKey,
       search: input.value, max: maxEl.value, fuel: fuelEl.value, loc: locEl.value
     };
     const station = (id, price) => ({
@@ -3423,12 +3425,14 @@ async function testPerf(page) {
     s.userLat = null;
     s.userLng = null;
     s.selectedId = null;
+    s.favorites = [];
 
     s.data = [station(900, '1,500'), station(901, '1,500')];
     s.filtered = s.data.slice();
     s._prevFilteredIds = null;
     s._prevSelectedId = null;
     s._prevRenderedData = null;
+    s._prevFavoritesKey = null;
     render(false);
 
     const m1 = s.markerMap['900'];
@@ -3456,6 +3460,17 @@ async function testPerf(page) {
     const seleccion = m4 === m1 && m4.options.icon.options.iconSize[0] === 34 &&
       m4.options.icon.options.className.includes('selected') && selHtml.includes('fuel-pump');
 
+    // Marcar como favorita añade la estrella al icono sin recrear la capa.
+    const htmlSinFav = m4.options.icon.options.html;
+    toggleFavorite('900');
+    const m5 = s.markerMap['900'];
+    const htmlConFav = m5.options.icon.options.html;
+    const estrella = m5 === m1 && !htmlSinFav.includes('fuel-pump-fav') &&
+      htmlConFav.includes('fuel-pump-fav') && htmlConFav.includes('#f9a825');
+    toggleFavorite('900');
+    const htmlTrasQuitar = s.markerMap['900'].options.icon.options.html;
+    const estrellaQuitada = !htmlTrasQuitar.includes('fuel-pump-fav');
+
     // Al filtrar, se retira solo la capa que sobra.
     s.filtered = [s.data[0]];
     updateMarkers(false);
@@ -3477,6 +3492,8 @@ async function testPerf(page) {
     s._prevFilteredIds = prev.sigIds;
     s._prevSelectedId = prev.sigSel;
     s._prevRenderedData = prev.sigData;
+    s._prevFavoritesKey = prev.sigFavs;
+    s.favorites = prev.favorites;
     input.value = prev.search;
     maxEl.value = prev.max;
     fuelEl.value = prev.fuel;
@@ -3487,7 +3504,7 @@ async function testPerf(page) {
     prev.markers.forEach(m => { m.addTo(s.map); });
     render(false);
 
-    return { reuso, refresco, seleccion, retira };
+    return { reuso, refresco, seleccion, estrella, estrellaQuitada, retira };
   });
   log('Rendimiento', 'updateMarkers() reutiliza los marcadores por IDEESS y retira solo los filtrados',
     markers.reuso && markers.retira, JSON.stringify(markers));
@@ -3495,6 +3512,8 @@ async function testPerf(page) {
     markers.refresco, JSON.stringify(markers));
   log('Rendimiento', 'Cambiar la estación seleccionada actualiza el estilo sin recrear la capa',
     markers.seleccion, JSON.stringify(markers));
+  log('Rendimiento', 'Marcar una favorita añade la estrella al marcador sin recrear la capa y la quita al desmarcarla',
+    markers.estrella && markers.estrellaQuitada, JSON.stringify(markers));
 }
 
 // ============================================================================
