@@ -11,6 +11,24 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-21] — Estrella de favorita más grande, sobresaliendo de la esquina
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/helpers.js` | **Nuevo** `fuelFavStarSvg()` y `FUEL_FAV_STAR_POINTS`: estrella de favorita más grande que la chapa, con borde oscuro y `overflow="visible"` en el SVG para que sobresalga por la esquina superior derecha |
+| `docs/test/full_test.mjs` | El test 21.4 comprueba además `overflow="visible"` y que la estrella sale del viewBox (`-1.70`); la suite sigue en **295 tests** (288 HTTP + 7 `file://`) |
+| `docs/dev/arquitectura.md`, `docs/test/TEST_PLAN.md` | Estrella grande y `fuelFavStarSvg()` documentados |
+| `sw.js`, `manifest.json` | `APP_VERSION` 78 → 79 y `?v=79` en los iconos |
+
+### Por qué hacía falta
+
+- La estrella de favorita anterior era demasiado pequeña y quedaba dentro de la chapa, por lo que costaba verla sobre el mapa.
+
+### Qué se hizo
+
+- La estrella dorada se ha agrandado y lleva `overflow="visible"` en el SVG para sobresalir un poco por la esquina superior derecha del marcador, tanto en estaciones seleccionadas como normales.
+- Verificado con `check-syntax.mjs` (25/25), `check-docs.mjs` y la suite completa (**295 tests**).
+
 ## [2026-12-21] — Estrella de favorita en el marcador del mapa
 
 | Cambio | Detalle |

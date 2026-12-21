@@ -195,7 +195,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | 21.1 | Dos `updateMarkers()` seguidos con el mismo filtro | ✅ | — | Devuelve las mismas capas y retira solo la estación filtrada |
 | 21.2 | `render()` con los mismos IDEESS pero `STATE.data` nuevo | ✅ | — | Reutiliza la capa y actualiza el SVG del icono (color nuevo) y el popup |
 | 21.3 | Cambiar `STATE.selectedId` | ✅ | — | Mismo marcador con icono de 34 px y clase `selected` (halo amarillo) |
-| 21.4 | Marcar y desmarcar una estación como favorita | ✅ | — | Mismo marcador; el SVG gana `polygon.fuel-pump-fav` (`#f9a825`) al marcarla y lo pierde al desmarcarla |
+| 21.4 | Marcar y desmarcar una estación como favorita | ✅ | — | Mismo marcador; el SVG gana `polygon.fuel-pump-fav` (`#f9a825`, grande y sobresaliendo por la esquina) al marcarla y lo pierde al desmarcarla |
 
 ### 22. IndexedDB compartida y progreso del histórico (#19, parte 2b)
 
