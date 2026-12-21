@@ -115,10 +115,12 @@ function popupHtml(d) {
   const routeHtml = route
     ? `<a class="popup-route" href="${route}" target="_blank" rel="noopener noreferrer">🧭 Cómo llegar</a>`
     : '';
+  const popupPrice = getSelectedFuelPrice(d);
+  const badge = brandBadgeHtml(d.Rótulo, popupPrice !== null ? fuelColor(popupPrice) : '', 20);
   return `<div class="popup-container">
   <div class="popup-tab-content" data-ptab-content="info">
     <div class="popup-head">
-      <strong>${star}${escapeHtml(d.Rótulo||'')}</strong>
+      <strong>${star}${badge} ${escapeHtml(d.Rótulo||'')}</strong>
       ${routeHtml}
     </div>
     <div class="popup-addr">${escapeHtml(d.Dirección||'')}, ${escapeHtml(d.Localidad||'')}</div>
@@ -213,17 +215,19 @@ function mapTabActive() {
   return STATE.activeTab === 'tab-map' || STATE.activeTab === 'tab-both';
 }
 
-// Icono de estación: chapa blanca con surtidor y borde del color del semáforo
-// de precio (fuelPumpSvg en helpers.js). Al ser SVG inline no hay assets que
-// precachear; la estación seleccionada se agranda y se rodea de un halo
-// amarillo por CSS (.station-icon.selected).
-function stationIcon(size, colorClass, selected, isFav) {
+// Icono de estación: chapa blanca con el logo de la marca (o el surtidor de
+// respaldo) y borde del color del semáforo de precio (brandBadgeHtml en
+// brand-logos.js). Al ser SVG inline con `<image>` local no depende de
+// peticiones externas; la estación seleccionada se agranda y se rodea de un
+// halo amarillo por CSS (.station-icon.selected).
+function stationIcon(size, colorClass, selected, isFav, rotulo) {
+  const dims = brandBadgeDims(rotulo, size);
   return L.divIcon({
     className: 'station-icon' + (selected ? ' selected' : ''),
-    html: fuelPumpSvg(colorClass, size, isFav),
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
-    popupAnchor: [0, -size / 2]
+    html: brandBadgeHtml(rotulo, colorClass, size, isFav),
+    iconSize: [dims.w, dims.h],
+    iconAnchor: [dims.w / 2, dims.h / 2],
+    popupAnchor: [0, -dims.h / 2]
   });
 }
 
@@ -241,7 +245,7 @@ function updateMarkers(fitBounds, onMarkerClick) {
     const isSelected = d.IDEESS === s.selectedId;
     const size = isSelected ? 34 : 26;
     const colorClass = fuelColor(p);
-    const icon = stationIcon(size, colorClass, isSelected, s.favorites.includes(d.IDEESS));
+    const icon = stationIcon(size, colorClass, isSelected, s.favorites.includes(d.IDEESS), d.Rótulo);
 
     let m = previous[d.IDEESS];
     if (m) {

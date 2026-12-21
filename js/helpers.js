@@ -94,9 +94,9 @@ function fuelPumpSvg(colorClass, size, isFav) {
   const hex = { g: '#2e7d32', o: '#f57c00', r: '#b71c1c' }[colorClass] || '#999';
   const s = size || 24;
   const star = isFav
-    ? '<polygon class="fuel-pump-fav" points="18.80,1.10 19.77,3.67 22.51,3.79 20.37,5.51 21.09,8.16 18.80,6.65 16.51,8.16 17.23,5.51 15.09,3.79 17.83,3.67" fill="#f9a825" stroke="#5d4037" stroke-width="0.9" stroke-linejoin="round"/>'
+    ? '<polygon class="fuel-pump-fav" points="19.60,-1.70 21.01,2.06 25.02,2.24 21.88,4.74 22.95,8.61 19.60,6.40 16.25,8.61 17.32,4.74 14.18,2.24 18.19,2.06" fill="#f9a825" stroke="#5d4037" stroke-width="1" stroke-linejoin="round"/>'
     : '';
-  return '<svg class="fuel-pump" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="' + s + '" height="' + s + '" aria-hidden="true" focusable="false">' +
+  return '<svg class="fuel-pump" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="' + s + '" height="' + s + '" overflow="visible" aria-hidden="true" focusable="false">' +
     '<rect x="1.2" y="1.2" width="21.6" height="21.6" rx="5" fill="#fff" stroke="' + hex + '" stroke-width="2.4"/>' +
     '<path fill="' + hex + '" d="M6.5 17.5V7.4c0-0.8 0.6-1.4 1.4-1.4h5.8c0.8 0 1.4 0.6 1.4 1.4v10.1z"/>' +
     '<rect x="8" y="7.8" width="5.5" height="3.2" rx="0.7" fill="#fff"/>' +

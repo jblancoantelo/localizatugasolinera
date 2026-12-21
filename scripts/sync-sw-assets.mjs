@@ -8,12 +8,17 @@
 //
 // Uso:  node scripts/sync-sw-assets.mjs [--check]
 //   --check  solo verifica, no escribe (devuelve 1 si hay diferencias)
-import { readFileSync, writeFileSync } from 'fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync } from 'fs';
 
 const START = '// assets:start';
 const END = '// assets:end';
 const IGNORED = new Set(['/', '#']);
 const EXTRA = ['index.html', 'offline.html', 'manifest.json'];
+// Los logos de marca no se referencian en index.html: los elige js/brand-logos.js
+// en tiempo de ejecución (según el rótulo de cada estación), así que se añaden
+// todos los ficheros de icons/brands/ menos las notas (.md).
+const BRAND_DIR = 'icons/brands';
+const BRAND_FILE = /\.(svg|png|jpe?g|webp)$/i;
 
 function collectAssets() {
   const found = new Set(EXTRA);
@@ -32,6 +37,11 @@ function collectAssets() {
     // Solo ficheros reales del repo: css, js, manifest, offline e iconos.
     if (!/^(css|js|icons)\//.test(ref) && !/^(index|offline)\.html$/.test(ref) && !/^manifest\.json$/.test(ref)) continue;
     found.add(ref.split('?')[0].split('#')[0]);
+  }
+  if (existsSync(BRAND_DIR)) {
+    for (const f of readdirSync(BRAND_DIR)) {
+      if (BRAND_FILE.test(f)) found.add(BRAND_DIR + '/' + f);
+    }
   }
   // Orden estable y predecible: primero index/offline, luego css, luego js.
   const rank = p => (/^index\.html$/.test(p) ? 0 : /^offline\.html$/.test(p) ? 1 : /^manifest\.json$/.test(p) ? 2
@@ -63,7 +73,7 @@ export function syncAssets({ check = false } = {}) {
   const changed = norm(before) !== norm(after);
 
   if (changed && check) {
-    console.error('ERROR: la lista ASSETS de sw.js no coincide con index.html/manifest.json. Ejecuta: node scripts/sync-sw-assets.mjs');
+    console.error('ERROR: la lista ASSETS de sw.js no coincide con index.html/manifest.json/icons/brands. Ejecuta: node scripts/sync-sw-assets.mjs');
     process.exit(1);
   }
   if (changed) {
@@ -89,6 +99,6 @@ export function syncAssets({ check = false } = {}) {
 if (process.argv[1] && process.argv[1].endsWith('sync-sw-assets.mjs')) {
   const r = syncAssets({ check: process.argv.includes('--check') });
   console.log(r.changed
-    ? 'ASSETS de sw.js sincronizados con index.html/manifest.json (' + r.count + ' ficheros' + (r.added && r.added.length ? ', nuevos: ' + r.added.join(', ') : '') + ')'
+    ? 'ASSETS de sw.js sincronizados con index.html/manifest.json/icons/brands (' + r.count + ' ficheros' + (r.added && r.added.length ? ', nuevos: ' + r.added.join(', ') : '') + ')'
     : 'ASSETS de sw.js ya sincronizados (' + r.count + ' ficheros)');
 }

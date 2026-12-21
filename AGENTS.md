@@ -10,7 +10,7 @@ que saber **siempre**; el detalle de cada área vive en `docs/dev/` y se lee
    ```powershell
    node scripts/bump-version.mjs
    ```
-   Regenera `ASSETS` de `sw.js` desde `index.html`/`manifest.json`, sube `APP_VERSION` + `BUILD_TIME` y añade `?v=` a los iconos del manifest. Sin esto el SW no detecta el cambio, los usuarios se quedan con los assets viejos y Android con el icono cacheado por URL. Solo assets: `node scripts/sync-sw-assets.mjs` (`--check` verifica sin escribir y sale con 1 si no cuadra). El test "Build > ASSETS de sw.js cubre…" falla si se desincroniza.
+   Regenera `ASSETS` de `sw.js` desde `index.html`/`manifest.json` (y todos los ficheros de `icons/brands/`), sube `APP_VERSION` + `BUILD_TIME` y añade `?v=` a los iconos del manifest. Sin esto el SW no detecta el cambio, los usuarios se quedan con los assets viejos y Android con el icono cacheado por URL. Solo assets: `node scripts/sync-sw-assets.mjs` (`--check` verifica sin escribir y sale con 1 si no cuadra). El test "Build > ASSETS de sw.js cubre…" falla si se desincroniza.
 
 2. **Comprobar sintaxis** de todo el JS (rápido, sin navegador):
    ```powershell
@@ -67,6 +67,7 @@ Romper cualquiera de estas ya ha costado un commit o un bug en producción.
 - **HTML generado**: cualquier dato externo (API del Ministerio, localStorage, mensaje de error de un proveedor o del proxy) entra en `innerHTML` **solo** a través de `escapeHtml()` (`js/helpers.js`). `cmpEsc()`, `cacheEscapeHtml()` y `escapeAiHtml()` delegan en ella: no añadir copias nuevas.
 - **Repintado**: el buscador va con `debounce(…, 200)` y las gráficas solo se repintan cuando cambia el punto señalado (`chartHoverKey()`); no volver a llamar a `render()` en cada `input` ni a redibujar en cada `mousemove`. Hay un **renderer único** (`renderPriceChart()`): `drawPriceChart()` y `drawPopupPriceChart()` solo cambian el modo `compact`. Los marcadores tampoco se recrean: `updateMarkers()` reutiliza las capas por `IDEESS` y solo actualiza posición, estilo y popup.
 - **HTML generado**: usa clases de `css/styles.css`, no estilos de presentación en línea. Solo se admite `style` para valores dinámicos que no caben en una clase (por ejemplo el ancho de la barra de caché).
+- **Logos de marca**: los elige `brandLogoSlug()`/`brandBadgeHtml()` (`js/brand-logos.js`) a partir del rótulo; nunca se construye una ruta de imagen con datos de la API. Toda marca nueva necesita su fichero en `icons/brands/` y su fila en `icons/brands/SOURCES.md` (fuente y licencia); `sync-sw-assets.mjs` mete `icons/brands/` en `ASSETS` automáticamente. Las marcas sin logo caen a `fuelPumpSvg()`.
 - **Accesibilidad**: botones de solo icono con `aria-label` (y `aria-pressed`/`aria-expanded` sincronizados), filas de tabla con `tabindex="0"` que abren el detalle con Enter o espacio, modales que reciben el foco al abrir, atrapan Tab y lo devuelven al cerrar, y gráficas con `touchstart`/`touchmove` además del ratón. Los errores de usuario van a `#infoText`, nunca a `alert()`.
 
 ## Índice de documentación
@@ -83,6 +84,7 @@ Romper cualquiera de estas ya ha costado un commit o un bug en producción.
 | licencia, CLA, cabeceras SPDX | [`docs/dev/licencia-cla.md`](./docs/dev/licencia-cla.md) |
 | añadir un combustible, un proveedor de IA, una tarjeta de Config o un test | [`docs/dev/playbooks.md`](./docs/dev/playbooks.md) |
 | push: flujos, config, VAPID, log, checklist, problemas | [`docs/PUSH_NOTIFICATIONS.md`](./docs/PUSH_NOTIFICATIONS.md) |
+| logos de marca, fuentes y licencias | [`icons/brands/SOURCES.md`](./icons/brands/SOURCES.md) |
 | API del Ministerio (endpoints, campos, errores) | [`docs/API.md`](./docs/API.md) |
 | tests: secciones y contadores | [`docs/test/TEST_PLAN.md`](./docs/test/TEST_PLAN.md) |
 | ideas futuras y descartadas | [`docs/ROADMAP.md`](./docs/ROADMAP.md) |
@@ -138,6 +140,7 @@ node -e "const h=require('http'),fs=require('fs');h.createServer((q,r)=>{let p=q
 | `js/db.js` | IndexedDB compartido (cliente + SW): cache, favoritos, config |
 | `js/storage.js` | localStorage (estado/filtros) + `createRingLog()` + tabs caché + logs + initLogTabs + ficha de caché (`renderProvinceCacheInfo`) y `populateHistoryDaysSelect()` |
 | `js/history.js` | Histórico compartido (página + chat IA + SW): fechas, caché inmutable `hist_`, huecos `histfail_`, ficha `histmeta_`, `pruneHistoryCache()`, `fetchHistoryByProvinceId()`, `getStationHistory()` |
+| `js/brand-logos.js` | Logos locales de marca: `BRAND_LOGOS`, `BRAND_ALIASES`, `brandLogoSlug()`, `brandBadgeDims()`, `brandBadgeHtml()`, `detailBrandHtml()` |
 | `js/api.js` | Fetch datos, `apiFetch()` con log y aviso de API caída, `fetchProvinceData({force,keepFilters,fitBounds})`, `refreshCurrentData()` (🔄), borrados de caché, `tryAutoRestoreProvince()` |
 | `js/map.js` | Inicialización mapa Leaflet, marcadores, popups, chart popup con tooltip |
 | `js/controls.js` | `render()`, `setActiveTab()`, filtros, `toggleFavorite()` |

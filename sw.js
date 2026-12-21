@@ -5,8 +5,8 @@ const CACHE = 'gasolineras-v5';
 const CDN_CACHE = 'gasolineras-cdn-v1';
 const API_HOST = 'energia.serviciosmin.gob.es';
 const API_BASE = 'https://' + API_HOST + '/ServiciosRestCarburantes/PreciosCarburantes/';
-const APP_VERSION = 78;
-const BUILD_TIME = '20261220-121157';
+const APP_VERSION = 80;
+const BUILD_TIME = '20261221-231433';
 
 importScripts('js/state.js', 'js/helpers.js', 'js/db.js', 'js/history.js');
 
@@ -24,6 +24,7 @@ const ASSETS = [
   BASE + 'js/ai-markdown.js',
   BASE + 'js/ai-providers.js',
   BASE + 'js/api.js',
+  BASE + 'js/brand-logos.js',
   BASE + 'js/chart-core.js',
   BASE + 'js/chart-engine.js',
   BASE + 'js/compare.js',
@@ -37,6 +38,45 @@ const ASSETS = [
   BASE + 'js/state.js',
   BASE + 'js/storage.js',
   BASE + 'js/table.js',
+  BASE + 'icons/brands/agla.svg',
+  BASE + 'icons/brands/agropal.png',
+  BASE + 'icons/brands/alcampo.png',
+  BASE + 'icons/brands/asc.svg',
+  BASE + 'icons/brands/autonetoil.svg',
+  BASE + 'icons/brands/avia.svg',
+  BASE + 'icons/brands/ballenoil.png',
+  BASE + 'icons/brands/beroil.png',
+  BASE + 'icons/brands/bonarea.png',
+  BASE + 'icons/brands/bp.svg',
+  BASE + 'icons/brands/campsa.jpg',
+  BASE + 'icons/brands/carrefour.svg',
+  BASE + 'icons/brands/cepsa.svg',
+  BASE + 'icons/brands/disa.svg',
+  BASE + 'icons/brands/easygas.png',
+  BASE + 'icons/brands/eni.svg',
+  BASE + 'icons/brands/eroski.svg',
+  BASE + 'icons/brands/esclatoil.svg',
+  BASE + 'icons/brands/familyenergy.png',
+  BASE + 'icons/brands/farruco.png',
+  BASE + 'icons/brands/galp.svg',
+  BASE + 'icons/brands/gasexpress.svg',
+  BASE + 'icons/brands/ham.png',
+  BASE + 'icons/brands/iberdoex.svg',
+  BASE + 'icons/brands/meroil.png',
+  BASE + 'icons/brands/moeve.svg',
+  BASE + 'icons/brands/molgas.webp',
+  BASE + 'icons/brands/naturgy.svg',
+  BASE + 'icons/brands/nieves.svg',
+  BASE + 'icons/brands/pcan.jpg',
+  BASE + 'icons/brands/petromiralles.png',
+  BASE + 'icons/brands/petronor.png',
+  BASE + 'icons/brands/petroprix.png',
+  BASE + 'icons/brands/plenergy.png',
+  BASE + 'icons/brands/q8.svg',
+  BASE + 'icons/brands/repsol.svg',
+  BASE + 'icons/brands/shell.svg',
+  BASE + 'icons/brands/tamoil.svg',
+  BASE + 'icons/brands/valcarce.png',
   BASE + 'icons/icon-192.png',
   BASE + 'icons/icon-192.svg',
   BASE + 'icons/icon-512.png',

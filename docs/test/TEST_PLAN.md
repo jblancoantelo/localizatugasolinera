@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 295 tests: 288 contra HTTP + 7 contra `file://`
+- Ejecuta 299 tests: 292 contra HTTP + 7 contra `file://`
 - Empieza por la sección 18 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -195,7 +195,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | 21.1 | Dos `updateMarkers()` seguidos con el mismo filtro | ✅ | — | Devuelve las mismas capas y retira solo la estación filtrada |
 | 21.2 | `render()` con los mismos IDEESS pero `STATE.data` nuevo | ✅ | — | Reutiliza la capa y actualiza el SVG del icono (color nuevo) y el popup |
 | 21.3 | Cambiar `STATE.selectedId` | ✅ | — | Mismo marcador con icono de 34 px y clase `selected` (halo amarillo) |
-| 21.4 | Marcar y desmarcar una estación como favorita | ✅ | — | Mismo marcador; el SVG gana `polygon.fuel-pump-fav` (`#f9a825`) al marcarla y lo pierde al desmarcarla |
+| 21.4 | Marcar y desmarcar una estación como favorita | ✅ | — | Mismo marcador; el SVG gana `polygon.fuel-pump-fav` (`#f9a825`, sobresale por la esquina) al marcarla y lo pierde al desmarcarla |
 
 ### 22. IndexedDB compartida y progreso del histórico (#19, parte 2b)
 
@@ -223,9 +223,17 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | 24.5 | Disparar `touchstart`/`touchend` sobre una gráfica | ✅ | — | Aparece el tooltip con el dedo y se borra al soltar |
 | 24.6 | Mostrar un error de carga con `setInfoText(…, true)` y luego un mensaje normal | ✅ | — | `#infoText` lleva la clase `.error` con color rojo (`rgb(198, 40, 40)`) y la pierde al volver a un mensaje normal |
 
+### 25. Logos de marca (mapa, tabla, ficha y popup)
+
+| # | Acción | HTTP | file:// | Resultado esperado |
+|---|--------|------|---------|-------------------|
+| 25.1 | `brandLogoSlug()` con alias, prefijos, tildes, mojibake y marcas sin logo | ✅ | — | `BP NASSICA 365` → `bp`, `BONÀREA` → `bonarea`, `REPSOL ENERG�DA` → `repsol`, `GM OIL`/`PETROCAT`/`LA HAMBRE` → `null` |
+| 25.2 | `brandBadgeHtml()` y `brandBadgeDims()` con logo, favorita, chapa oscura y sin logo | ✅ | — | El logo va dentro del SVG con el borde del semáforo; Fantasma cae al surtidor; `farruco` usa chapa `#1f2933`; el ancho crece con el `ratio` y no con las marcas sin logo |
+| 25.3 | Render con una estación con logo y otra sin logo | ✅ | — | El logo aparece en `#tableBody`, `popupHtml()`, `#detailBrand` y `stationIcon()`; la estación sin logo usa el surtidor (`svg.fuel-pump`) |
+
 ## Resultados actuales
 
-**295 tests — 295 ✅ 0 ❌**
+**299 tests — 299 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -259,10 +267,11 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | IndexedDB y progreso (#19) | 3 ✅ | — |
 | Renderer único y estilos (#20) | 2 ✅ | — |
 | Accesibilidad y teclado (#18) | 6 ✅ | — |
-| Build (sección 18) | 6 ✅ | — |
+| Build (sección 18) | 7 ✅ | — |
 | Comparador de litros (sección 19) | 7 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 16 ✅ | — |
-| **Total** | **288 ✅** | **7 ✅** |
+| Logos de marca (sección 25) | 3 ✅ | — |
+| **Total** | **292 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 
@@ -409,13 +418,16 @@ Los dos logs de actividad comparten `createRingLog(max)` de `js/storage.js`
 
 ## 17. Build (automatizado, sin navegador)
 
-Lee los ficheros del disco antes de lanzar Chromium (6 tests):
+Lee los ficheros del disco antes de lanzar Chromium (7 tests):
 
-- La lista `ASSETS` de `sw.js` cubre **todo** lo que referencian `index.html` y
-  `manifest.json` (los `src`/`href` del HTML y el `"src"` de los iconos del JSON,
+- La lista `ASSETS` de `sw.js` cubre **todo** lo que referencian `index.html`,
+  `manifest.json` y los logos de `icons/brands/` (los `src`/`href` del HTML,
+  el `"src"` de los iconos del JSON y todos los ficheros de `icons/brands/`,
   recortando el `?v=` de query). Se comprueba con el mismo criterio que
   `scripts/sync-sw-assets.mjs`, así que el precaché no puede quedarse desfasado
   en silencio
+- Cada logo declarado en `BRAND_LOGOS` (`js/brand-logos.js`) existe en
+  `icons/brands/` y está precacheado en `ASSETS`
 - Todo lo que el SW importa con `importScripts` está precacheado (si no, el SW
   arranca sin esas funciones)
 - `APP_VERSION` y `BUILD_TIME` existen y `BUILD_TIME` tiene formato `aaaammdd-hhmmss`

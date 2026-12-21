@@ -68,8 +68,8 @@ const OFFLINE_FIXTURE = `(() => {
 function startServer(port) {
   const types = {
     '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript',
-    '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json',
-    '.ico': 'image/x-icon'
+    '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
+    '.svg': 'image/svg+xml', '.json': 'application/json', '.ico': 'image/x-icon'
   };
   return new Promise((resolve, reject) => {
     const srv = http.createServer((req, res) => {
@@ -877,6 +877,8 @@ async function testHTTP(browser, server) {
   await testHistoryCache(page);
 
   await testCompare(page);
+
+  await testBrandLogos(page);
 
   await ctx.close();
 }
@@ -2799,7 +2801,113 @@ async function testCompare(page) {
 }
 
 // ============================================================================
-// 16. Ring logs — createRingLog() + logs de API y push
+// 23. Logos de marca en mapa, tabla, ficha y popup (top 40 de estaciones)
+// ============================================================================
+async function testBrandLogos(page) {
+  console.log('\n## 🏷️ Logos de marca');
+
+  const mapping = await page.evaluate(() => {
+    const casos = [
+      ['REPSOL', 'repsol'],
+      [' BP NASSICA 365 ', 'bp'],
+      ['E.S. SHELL LA JONQUERA', 'shell'],
+      ['ASC CARBURANTES', 'asc'],
+      ['REPSOL ENERG\uFFFDA', 'repsol'],
+      ['BONÀREA AGRUPA', 'bonarea'],
+      ['EASY GAS', 'easygas'],
+      ['GAS EXPRESS', 'gasexpress'],
+      ['IBER DOEX', 'iberdoex'],
+      ['FAMILY ENERGY', 'familyenergy'],
+      ['GM OIL', null],
+      ['PETROCAT', null],
+      ['ALIARA ENERG\uFFFDA', null],
+      ['LA HAMBRE', null]
+    ];
+    return casos.map(([rot, esperado]) => ({ rot, esperado, real: brandLogoSlug(rot) }));
+  });
+  const mapOk = mapping.every(x => x.real === x.esperado);
+  log('Marcas', 'brandLogoSlug() reconoce rótulos con alias, prefijos y mojibake, y no confunde marcas sin logo',
+    mapOk, mapOk ? mapping.length + ' casos' : JSON.stringify(mapping.filter(x => x.real !== x.esperado)));
+
+  const badge = await page.evaluate(() => {
+    const conLogo = brandBadgeHtml('REPSOL', 'r', 26);
+    const sinLogo = brandBadgeHtml('LA HAMBRE', 'g', 26);
+    const favorita = brandBadgeHtml('BP NASSICA 365', 'o', 26, true);
+    const oscuro = brandBadgeHtml('FARRUCO', 'g', 18);
+    return {
+      conLogo: conLogo.includes('icons/brands/repsol.svg') && conLogo.includes('#b71c1c') && conLogo.includes('brand-badge'),
+      sinLogo: sinLogo.includes('class="fuel-pump"') && !sinLogo.includes('brand-badge') && !sinLogo.includes('<image'),
+      favorita: favorita.includes('fuel-pump-fav') && favorita.includes('icons/brands/bp.svg'),
+      oscuro: oscuro.includes('fill="#1f2933"'),
+      dims: brandBadgeDims('REPSOL', 26).w > 26 && brandBadgeDims('LA HAMBRE', 26).w === 26
+    };
+  });
+  log('Marcas', 'brandBadgeHtml() pinta el logo en la chapa del semáforo y cae al surtidor si la marca no tiene logo',
+    badge.conLogo && badge.sinLogo && badge.favorita && badge.oscuro && badge.dims, JSON.stringify(badge));
+
+  const render = await page.evaluate(() => {
+    const prev = {
+      data: STATE.data, filtered: STATE.filtered, selectedId: STATE.selectedId,
+      page: STATE.page, selectedFuel: STATE.selectedFuel, favorites: STATE.favorites
+    };
+    const est = {
+      IDEESS: 'L1', 'Rótulo': 'REPSOL', Localidad: 'Madrid', 'Dirección': 'Calle 1',
+      'Latitud': '40,4', 'Longitud (WGS84)': '-3,7', 'Precio Gasolina 95 E5': '1,500',
+      'Precio Gasoleo A': '1,400', _dist: 1
+    };
+    const indep = {
+      IDEESS: 'L2', 'Rótulo': 'LA HAMBRE', Localidad: 'Madrid', 'Dirección': 'Calle 2',
+      'Latitud': '40,5', 'Longitud (WGS84)': '-3,8', 'Precio Gasolina 95 E5': '1,600',
+      _dist: 2
+    };
+    STATE.selectedFuel = '';
+    STATE.favorites = [];
+    STATE.filtered = [est, indep];
+    STATE.page = 1;
+    doSort();
+    const fila1 = document.querySelector('#tableBody tr[data-id="L1"]');
+    const fila2 = document.querySelector('#tableBody tr[data-id="L2"]');
+    const tablaOk = !!fila1 && fila1.innerHTML.includes('icons/brands/repsol.svg') &&
+      !!fila1.querySelector('svg.brand-badge') &&
+      !!fila2 && !!fila2.querySelector('svg.fuel-pump:not(.brand-badge)') && !fila2.querySelector('svg.brand-badge');
+
+    const popup = popupHtml(est);
+    const popupIndep = popupHtml(indep);
+    const popupOk = popup.includes('icons/brands/repsol.svg') &&
+      !popupIndep.includes('brand-badge') && popupIndep.includes('fuel-pump');
+
+    const realData = STATE.data;
+    STATE.data = [est, indep];
+    showDetail('L1');
+    const ficha = document.getElementById('detailBrand').innerHTML;
+    showDetail('L2');
+    const fichaIndep = document.getElementById('detailBrand').innerHTML;
+    document.getElementById('detailPanel').classList.remove('show');
+    const fichaOk = ficha.includes('icons/brands/repsol.svg') &&
+      !fichaIndep.includes('brand-badge') && fichaIndep.includes('fuel-pump');
+
+    const icon = stationIcon(26, 'r', false, false, 'REPSOL');
+    const iconIndep = stationIcon(26, 'g', false, false, 'LA HAMBRE');
+    const mapOk = icon.options.html.includes('icons/brands/repsol.svg') &&
+      icon.options.iconSize[0] > 26 && icon.options.iconSize[1] === 26 &&
+      iconIndep.options.iconSize[0] === 26 && iconIndep.options.html.includes('fuel-pump') &&
+      !iconIndep.options.html.includes('brand-badge');
+
+    STATE.data = realData;
+    STATE.filtered = prev.filtered;
+    STATE.selectedId = prev.selectedId;
+    STATE.page = prev.page;
+    STATE.selectedFuel = prev.selectedFuel;
+    STATE.favorites = prev.favorites;
+    doSort();
+    return { tablaOk, popupOk, fichaOk, mapOk };
+  });
+  log('Marcas', 'El logo se muestra en mapa, tabla, ficha y popup (y el surtidor de respaldo en marcas sin logo)',
+    render.tablaOk && render.popupOk && render.fichaOk && render.mapOk, JSON.stringify(render));
+}
+
+// ============================================================================
+// 16. Ring logs - createRingLog() + logs de API y push
 // ============================================================================
 // Los dos logs (API y push) comparten createRingLog() de storage.js. Antes eran
 // arrays a mano con un unshift + un recorte, y el push log se rompió entero al
@@ -3854,8 +3962,13 @@ function testBuild() {
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
+  const brandDir = path.join(ROOT, 'icons', 'brands');
+  const brandFiles = fs.existsSync(brandDir)
+    ? fs.readdirSync(brandDir).filter(f => /\.(svg|png|jpe?g|webp)$/i.test(f)).map(f => 'icons/brands/' + f)
+    : [];
   const refs = [...html.matchAll(/(?:src|href)\s*=\s*"([^"]+)"/g)].map(m => m[1])
     .concat(manifest.icons.map(i => i.src))
+    .concat(brandFiles)
     .filter(r => /^(css|js|icons)\//.test(r))
     // Los iconos del manifest llevan `?v=N` para que Chrome no reutilice el
     // bitmap cacheado; el precaché del SW guarda el fichero sin query.
@@ -3863,8 +3976,15 @@ function testBuild() {
   const block = /const ASSETS = \[([\s\S]*?)\];/.exec(sw);
   const assets = block ? [...block[1].matchAll(/'([^']+)'/g)].map(m => m[1]) : [];
   const faltan = [...new Set(refs)].filter(r => !assets.includes(r));
-  log('Build', 'ASSETS de sw.js cubre todos los ficheros que carga index.html/manifest.json',
+  log('Build', 'ASSETS de sw.js cubre todos los ficheros que carga index.html/manifest.json/icons/brands',
     faltan.length === 0 && assets.length > 0, faltan.length ? 'faltan: ' + faltan.join(', ') : assets.length + ' ficheros');
+
+  const brandJs = fs.readFileSync(path.join(ROOT, 'js', 'brand-logos.js'), 'utf8');
+  const brandRefs = [...brandJs.matchAll(/file:\s*'([^']+)'/g)].map(m => 'icons/brands/' + m[1]);
+  const brandMissing = brandRefs.filter(r => !brandFiles.includes(r) || !assets.includes(r));
+  log('Build', 'Cada logo de BRAND_LOGOS existe en icons/brands/ y está precacheado en ASSETS',
+    brandRefs.length > 0 && brandMissing.length === 0,
+    brandMissing.length ? 'faltan: ' + brandMissing.join(', ') : brandRefs.length + ' logos');
 
   // Lo que el SW importa con importScripts tiene que estar precacheado: si no, el
   // SW arranca sin esas funciones en un arranque limpio.

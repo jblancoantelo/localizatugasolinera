@@ -30,6 +30,12 @@ Componentes y servicios de terceros
 - Proveedores de IA (Groq, Mistral, OpenRouter, LLM7.io, NVIDIA, Google) y
   Chrome Built-in AI: se usan a través de sus APIs públicas con las claves del
   propio usuario, sujetas a sus términos de servicio.
+- Logos de marcas de gasolineras incluidos en `icons/brands/`: son marcas
+  registradas de sus respectivos titulares y se muestran solo con fines
+  informativos para identificar la marca de cada estación. La procedencia, los
+  autores y la licencia de cada fichero (dominio público, web oficial o
+  CC BY-SA 4.0 con atribución) están en `icons/brands/SOURCES.md`. Los ficheros
+  CC BY-SA 4.0 conservan esa licencia y su atribución.
 
 Las licencias de esos componentes y servicios prevalecen sobre la de este
 proyecto en lo que respecta a su propio código, datos y servicios.
