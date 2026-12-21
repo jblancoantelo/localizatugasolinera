@@ -2837,7 +2837,8 @@ async function testBrandLogos(page) {
     return {
       conLogo: conLogo.includes('icons/brands/repsol.svg') && conLogo.includes('#b71c1c') && conLogo.includes('brand-badge'),
       sinLogo: sinLogo.includes('class="fuel-pump"') && !sinLogo.includes('brand-badge') && !sinLogo.includes('<image'),
-      favorita: favorita.includes('fuel-pump-fav') && favorita.includes('icons/brands/bp.svg'),
+      favorita: favorita.includes('fuel-pump-fav') && favorita.includes('icons/brands/bp.svg') &&
+        favorita.includes('overflow="visible"') && favorita.includes('-1.70'),
       oscuro: oscuro.includes('fill="#1f2933"'),
       dims: brandBadgeDims('REPSOL', 26).w > 26 && brandBadgeDims('LA HAMBRE', 26).w === 26
     };
@@ -3574,7 +3575,8 @@ async function testPerf(page) {
     const m5 = s.markerMap['900'];
     const htmlConFav = m5.options.icon.options.html;
     const estrella = m5 === m1 && !htmlSinFav.includes('fuel-pump-fav') &&
-      htmlConFav.includes('fuel-pump-fav') && htmlConFav.includes('#f9a825');
+      htmlConFav.includes('fuel-pump-fav') && htmlConFav.includes('#f9a825') &&
+      htmlConFav.includes('overflow="visible"') && htmlConFav.includes('-1.70');
     toggleFavorite('900');
     const htmlTrasQuitar = s.markerMap['900'].options.icon.options.html;
     const estrellaQuitada = !htmlTrasQuitar.includes('fuel-pump-fav');

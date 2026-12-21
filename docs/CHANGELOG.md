@@ -42,7 +42,8 @@ historiales que mantener en paralelo.
 
 | Cambio | Detalle |
 |--------|---------|
-| `js/helpers.js` | `fuelPumpSvg(colorClass, size, isFav)` añade una estrella dorada grande (`polygon.fuel-pump-fav`, `#f9a825` con borde oscuro) que sobresale ligeramente por la esquina superior derecha cuando la estación es favorita (`overflow="visible"` en el SVG) |
+| `js/helpers.js` | **Nuevo** `fuelFavStarSvg(offsetX)` y `FUEL_FAV_STAR_POINTS`: estrella de favorita compartida, más grande que la chapa y con `overflow="visible"` para que sobresalga por la esquina. `fuelPumpSvg(colorClass, size, isFav)` la incrusta cuando la estación es favorita |
+| `js/brand-logos.js` | `brandBadgeHtml()` usa `fuelFavStarSvg(vbW - 24)` en la chapa con logo y añade `overflow="visible"` al SVG |
 | `js/map.js` | `stationIcon()` acepta `isFav` y `updateMarkers()` lo calcula con `s.favorites.includes(d.IDEESS)`; al alternar la favorita solo se actualiza el icono de la capa existente |
 | `js/controls.js`, `js/state.js` | La firma de refresco del render incluye ahora las favoritas (`_prevFavoritesKey`): `favoritesChanged` dispara `updateMarkers()` para que `toggleFavorite()` pinte o quite la estrella al momento |
 | `docs/test/full_test.mjs` | Test nuevo 21.4: marcar/desmarcar una favorita añade/quita `fuel-pump-fav` sin recrear la capa; la suite pasa a **295 tests** (288 HTTP + 7 `file://`) |
@@ -55,7 +56,7 @@ historiales que mantener en paralelo.
 
 ### Qué se hizo
 
-- El SVG del surtidor admite ahora una estrella dorada grande en la esquina superior derecha, con borde oscuro y `overflow="visible"` para que sobresalga un poco del icono; solo aparece en las estaciones favoritas (la tabla mantiene su columna de estrella).
+- El SVG del surtidor admite ahora una estrella dorada grande en la esquina superior derecha, con borde oscuro y `overflow="visible"` para que sobresalga un poco del icono; tanto el surtidor de respaldo como las chapas con logo de marca comparten `fuelFavStarSvg()`. Solo aparece en las estaciones favoritas (la tabla mantiene su columna de estrella).
 - Al pulsar la estrella en el popup, el detalle o la tabla, el marcador se actualiza sin recrearse: la firma del render incorpora la lista de favoritas y reutiliza la misma capa cambiando solo el icono.
 - Verificado con `check-syntax.mjs` (25/25), `check-docs.mjs` y la suite completa (**295 tests**).
 

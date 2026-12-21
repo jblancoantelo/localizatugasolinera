@@ -141,10 +141,8 @@ function brandBadgeHtml(rotulo, colorClass, heightPx, isFav) {
   const dims = brandBadgeDims(rotulo, heightPx);
   const vbW = 24 * Math.max(BRAND_BADGE_MIN_RATIO, Math.min(BRAND_BADGE_MAX_RATIO, info.ratio || 1));
   const fill = info.dark ? '#1f2933' : '#fff';
-  const star = isFav
-    ? '<polygon class="fuel-pump-fav" points="18.80,1.10 19.77,3.67 22.51,3.79 20.37,5.51 21.09,8.16 18.80,6.65 16.51,8.16 17.23,5.51 15.09,3.79 17.83,3.67" transform="translate(' + (vbW - 24).toFixed(2) + ' 0)" fill="#f9a825" stroke="#5d4037" stroke-width="0.9" stroke-linejoin="round"/>'
-    : '';
-  return '<svg class="fuel-pump brand-badge" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + vbW.toFixed(2) + ' 24" width="' + dims.w + '" height="' + dims.h + '" aria-hidden="true" focusable="false">' +
+  const star = isFav ? fuelFavStarSvg(vbW - 24) : '';
+  return '<svg class="fuel-pump brand-badge" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + vbW.toFixed(2) + ' 24" width="' + dims.w + '" height="' + dims.h + '" overflow="visible" aria-hidden="true" focusable="false">' +
     '<rect x="1.2" y="1.2" width="' + (vbW - 2.4).toFixed(2) + '" height="21.6" rx="5" fill="' + fill + '" stroke="' + hex + '" stroke-width="2.4"/>' +
     '<image href="icons/brands/' + info.file + '" x="3.6" y="3.6" width="' + (vbW - 7.2).toFixed(2) + '" height="16.8" preserveAspectRatio="xMidYMid meet"/>' +
     star +

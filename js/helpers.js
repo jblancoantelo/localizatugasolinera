@@ -86,16 +86,25 @@ function fuelColorHex(price) {
   return price <= lo ? '#2e7d32' : price <= hi ? '#f57c00' : '#b71c1c';
 }
 
+// Estrella de favorita compartida por el surtidor (`fuelPumpSvg`) y la chapa de
+// marca (`brandBadgeHtml`). Es más grande que la chapa a propósito y sobresale
+// por la esquina superior derecha; los SVG que la incrustan llevan
+// overflow="visible" para que no se recorte.
+const FUEL_FAV_STAR_POINTS = '19.60,-1.70 21.01,2.06 25.02,2.24 21.88,4.74 22.95,8.61 19.60,6.40 16.25,8.61 17.32,4.74 14.18,2.24 18.19,2.06';
+function fuelFavStarSvg(offsetX) {
+  const tr = offsetX ? ' transform="translate(' + offsetX.toFixed(2) + ' 0)"' : '';
+  return '<polygon class="fuel-pump-fav" points="' + FUEL_FAV_STAR_POINTS + '"' + tr +
+    ' fill="#f9a825" stroke="#5d4037" stroke-width="1" stroke-linejoin="round"/>';
+}
+
 // Icono de surtidor compartido por el mapa y la tabla: chapa blanca con el
 // borde y el glifo en el color del semáforo de precio (verde/naranja/rojo).
 // SVG inline para no depender de fuentes ni assets que precachear.
-// `isFav` añade una estrella dorada en la esquina para distinguir las favoritas.
+// `isFav` añade la estrella dorada que sobresale por la esquina.
 function fuelPumpSvg(colorClass, size, isFav) {
   const hex = { g: '#2e7d32', o: '#f57c00', r: '#b71c1c' }[colorClass] || '#999';
   const s = size || 24;
-  const star = isFav
-    ? '<polygon class="fuel-pump-fav" points="19.60,-1.70 21.01,2.06 25.02,2.24 21.88,4.74 22.95,8.61 19.60,6.40 16.25,8.61 17.32,4.74 14.18,2.24 18.19,2.06" fill="#f9a825" stroke="#5d4037" stroke-width="1" stroke-linejoin="round"/>'
-    : '';
+  const star = isFav ? fuelFavStarSvg(0) : '';
   return '<svg class="fuel-pump" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="' + s + '" height="' + s + '" overflow="visible" aria-hidden="true" focusable="false">' +
     '<rect x="1.2" y="1.2" width="21.6" height="21.6" rx="5" fill="#fff" stroke="' + hex + '" stroke-width="2.4"/>' +
     '<path fill="' + hex + '" d="M6.5 17.5V7.4c0-0.8 0.6-1.4 1.4-1.4h5.8c0.8 0 1.4 0.6 1.4 1.4v10.1z"/>' +
