@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 299 tests: 292 contra HTTP + 7 contra `file://`
+- Ejecuta 300 tests: 293 contra HTTP + 7 contra `file://`
 - Empieza por la sección 18 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -230,10 +230,11 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | 25.1 | `brandLogoSlug()` con alias, prefijos, tildes, mojibake y marcas sin logo | ✅ | — | `BP NASSICA 365` → `bp`, `BONÀREA` → `bonarea`, `REPSOL ENERG�DA` → `repsol`, `GM OIL`/`PETROCAT`/`LA HAMBRE` → `null` |
 | 25.2 | `brandBadgeHtml()` y `brandBadgeDims()` con logo, favorita, chapa oscura y sin logo | ✅ | — | El logo va dentro del SVG con el borde del semáforo; Fantasma cae al surtidor; `farruco` usa chapa `#1f2933`; el ancho crece con el `ratio` y no con las marcas sin logo |
 | 25.3 | Render con una estación con logo y otra sin logo | ✅ | — | El logo aparece en `#tableBody`, `popupHtml()`, `#detailBrand` y `stationIcon()`; la estación sin logo usa el surtidor (`svg.fuel-pump`) |
+| 25.4 | Abrir Config y leer `.config-legal` | ✅ | — | El aviso dice que los logos son marcas registradas, que no hay afiliación y que la AGPLv3 no cubre los logos; enlaza a `icons/brands/SOURCES.md` y a la vía de retirada |
 
 ## Resultados actuales
 
-**299 tests — 299 ✅ 0 ❌**
+**300 tests — 300 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -270,8 +271,8 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | Build (sección 18) | 7 ✅ | — |
 | Comparador de litros (sección 19) | 7 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 16 ✅ | — |
-| Logos de marca (sección 25) | 3 ✅ | — |
-| **Total** | **292 ✅** | **7 ✅** |
+| Logos de marca (sección 25) | 4 ✅ | — |
+| **Total** | **293 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 

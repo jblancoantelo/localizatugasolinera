@@ -2907,6 +2907,20 @@ async function testBrandLogos(page) {
   });
   log('Marcas', 'El logo se muestra en mapa, tabla, ficha y popup (y el surtidor de respaldo en marcas sin logo)',
     render.tablaOk && render.popupOk && render.fichaOk && render.mapOk, JSON.stringify(render));
+
+  const legal = await page.evaluate(() => {
+    const el = document.querySelector('.config-legal');
+    if (!el) return null;
+    return {
+      texto: el.textContent,
+      fuentes: !!el.querySelector('a[href="icons/brands/SOURCES.md"]'),
+      retirada: !!el.querySelector('a[href*="issues"]')
+    };
+  });
+  log('Marcas', 'Config muestra el aviso legal de logos, el enlace a fuentes/licencias y la vía de retirada',
+    !!legal && /marcas registradas/i.test(legal.texto) && /no está afiliada ni patrocinada/i.test(legal.texto)
+      && /AGPLv3/.test(legal.texto) && legal.fuentes && legal.retirada,
+    legal ? JSON.stringify({ fuentes: legal.fuentes, retirada: legal.retirada }) : 'no existe .config-legal');
 }
 
 // ============================================================================

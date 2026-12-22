@@ -269,6 +269,10 @@ usuario identifique la estación de un vistazo. Esos logos:
   `ASSETS` con `node scripts/sync-sw-assets.mjs`; sus estaciones vuelven al
   icono de surtidor.
 
+La pestaña Config muestra un aviso visible con esta misma idea (marcas de sus
+titulares, uso informativo, sin afiliación, la AGPLv3 no cubre los logos) y
+enlaces a `icons/brands/SOURCES.md` y a la vía de retirada.
+
 La licencia AGPLv3 del código de la app no cubre los logos de terceros ni
 concede derecho alguno sobre sus marcas.
 

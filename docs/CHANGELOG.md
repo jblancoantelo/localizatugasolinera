@@ -18,11 +18,11 @@ historiales que mantener en paralelo.
 | `icons/brands/` | **Nuevo** directorio con **41 logos locales** de las principales marcas (top 40 de estaciones más Carbugal y Petrocash; faltan Petrocat y GM Oil, que caen al surtidor). Incluye `SOURCES.md` con fuente, autor y licencia de cada fichero y la atribución CC BY-SA 4.0 de Ballenoil, Petroprix, Valcarce, Campsa e Iberdoex |
 | `js/brand-logos.js` | **Nuevo**: `BRAND_LOGOS` (slug → fichero, `ratio` y `dark`), `BRAND_ALIASES`, `brandLogoSlug()` (normaliza tildes, mojibake y sufijos por palabras completas), `brandBadgeDims()`, `brandBadgeHtml()` (logo dentro de la chapa del semáforo; si no hay logo delega en `fuelPumpSvg()`) y `detailBrandHtml()` |
 | `js/map.js`, `js/table.js`, `js/controls.js` | `stationIcon()`, `updateMarkers()`, `popupHtml()`, las dos tablas y la cabecera de la ficha usan la chapa con logo; el ancho del marcador se adapta al `ratio` del logo (entre 0.85 y 2.6 veces el alto) y la chapa oscura para logos de letras blancas (Farruco) |
-| `index.html` | Carga `js/brand-logos.js` tras `helpers.js` y antes de `map.js`; comentario de orden actualizado (20 scripts) |
-| `css/styles.css` | Alineación de `.brand-badge` en tabla, ficha y popup |
+| `index.html` | Carga `js/brand-logos.js` tras `helpers.js` y antes de `map.js`; comentario de orden actualizado (20 scripts) y **aviso legal visible en Config** con enlace a `icons/brands/SOURCES.md` y a la vía de retirada |
+| `css/styles.css` | Alineación de `.brand-badge` en tabla, ficha y popup; bloque `.config-legal` del aviso de logos |
 | `scripts/sync-sw-assets.mjs` | Añade automáticamente todos los ficheros de `icons/brands/` (svg/png/jpg/webp) a `ASSETS` |
 | `NOTICE`, `docs/legal/marca.md`, `AGENTS.md` | Aviso legal de logos como marcas registradas de uso informativo, fuentes/licencias y regla de código para añadir marcas |
-| `docs/test/full_test.mjs` | Nueva sección 25 con 3 tests (mapeo, chapa/fallback, render en mapa/tabla/ficha/popup) y test de Build de logos en `ASSETS`; la suite pasa a **299 tests** (292 HTTP + 7 `file://`) |
+| `docs/test/full_test.mjs` | Nueva sección 25 con 4 tests (mapeo, chapa/fallback, render en mapa/tabla/ficha/popup y aviso legal en Config) y test de Build de logos en `ASSETS`; la suite pasa a **300 tests** (293 HTTP + 7 `file://`) |
 | `README.md`, `docs/dev/arquitectura.md`, `docs/dev/build-assets.md`, `docs/test/TEST_PLAN.md`, `docs/ROADMAP.md` | Logos, precaché de `icons/brands/` y tests documentados |
 | `sw.js`, `manifest.json` | `APP_VERSION` 78 → 79 y `?v=79` en los iconos |
 
@@ -35,7 +35,7 @@ historiales que mantener en paralelo.
 - Se han descargado y preparado **41 logos locales** (SVG, PNG, JPG o WebP) de las marcas que concentran la mayor parte de las estaciones de España, usando Wikimedia Commons (dominio público o CC BY-SA 4.0 con atribución en `SOURCES.md`) y webs oficiales cuando no había original disponible. Además del top 40 se han añadido Carbugal y Petrocash, muy presentes en Galicia.
 - El marcador, la fila de la tabla, la cabecera de la ficha y el popup muestran el logo dentro de la misma chapa blanca con borde verde/naranja/rojo del precio; las marcas sin logo (Petrocat, GM Oil) y los rótulos desconocidos siguen mostrando el surtidor.
 - El emparejamiento por rótulo normaliza tildes, mojibake de la API y sufijos (`BP NASSICA 365`, `BONÀREA AGRUPA`, `ASC CARBURANTES`), sin confundir marcas por palabras sueltas (`LA HAMBRE` no es HAM).
-- Los logos se precachean en el Service Worker y se versionan con la app; los titulares conservan sus marcas y el uso es solo informativo, tal como se recoge en `NOTICE`, `docs/legal/marca.md` y `icons/brands/SOURCES.md`.
+- Los logos se precachean en el Service Worker y se versionan con la app; los titulares conservan sus marcas y el uso es solo informativo, tal como se recoge en `NOTICE`, `docs/legal/marca.md` y `icons/brands/SOURCES.md`. La pestaña Config muestra además un aviso legal visible con enlace a las fuentes/licencias y a la vía de retirada.
 - Verificado con `node check-syntax.mjs` (26/26), `node scripts/check-docs.mjs` y la suite completa (**299 tests**).
 
 ## [2026-12-21] — Estrella de favorita en el marcador del mapa
