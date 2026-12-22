@@ -25,7 +25,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 - Mapa interactivo con **Leaflet** (OpenStreetMap + CartoDB + ESRI + CyclOSM), con marcadores reutilizados por `IDEESS` entre renders
 - 10 estilos de mapa en el desplegable, ordenados de A a Z: calle, ciclismo, estándar, humanitario, NatGeo, oscuro, relieve, satélite (por defecto), satélite con nombres y topográfico
 - Si el proveedor de una vista no devuelve tiles (host bloqueado o caído) se cambia solo al proveedor de respaldo en vez de dejar el mapa en gris
-- Marcadores con el **logo local de la marca** (top 40 de estaciones más Carbugal, 40 logos en `icons/brands/`) o el icono de surtidor si la marca no tiene logo, y borde verde/naranja/rojo según el precio (chapa SVG, más grande y con halo amarillo en la estación seleccionada y una estrella dorada en la esquina si es favorita); el mismo icono abre la fila de la tabla, la ficha y el popup
+- Marcadores con el **logo local de la marca** (top 40 de estaciones más Carbugal y Petrocash, 41 logos en `icons/brands/`) o el icono de surtidor si la marca no tiene logo, y borde verde/naranja/rojo según el precio (chapa SVG, más grande y con halo amarillo en la estación seleccionada y una estrella dorada en la esquina si es favorita); el mismo icono abre la fila de la tabla, la ficha y el popup
 - Logos = marcas registradas de sus titulares, uso informativo; fuentes, autores y licencias (dominio público, web oficial o CC BY-SA 4.0) en [`icons/brands/SOURCES.md`](./icons/brands/SOURCES.md)
 - Popup con datos de la estación e histórico de precios
 - Enlace **🧭 Cómo llegar** en el popup (y en la ficha de la tabla): abre Google Maps con la ruta en coche desde tu posición actual, sin pedir permiso de geolocalización

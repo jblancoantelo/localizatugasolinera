@@ -58,6 +58,7 @@ distribuyen bajo su licencia de origen:
 | naturgy | `naturgy.svg` | Naturgy | <https://commons.wikimedia.org/wiki/File:Naturgy.svg> | Naturgy | Dominio público (`PD-textlogo`) |
 | nieves | `nieves.svg` | Nieves | <https://nievesenergia.com/wp-content/uploads/2024/11/LOGO-NIEVES-NEG.svg> | Nieves, Familia de Energías | Web oficial · uso informativo · letras recoloreadas para fondo claro |
 | pcan | `pcan.jpg` | PCAN | <https://www.pcan.es/nueva_web/wp-content/uploads/2017/02/logo_largo.jpg> | PCAN | Web oficial · uso informativo |
+| petrocash | `petrocash.webp` | Petrocash | <https://www.petrocash.es/wp-content/uploads/logo-petrocash-fondo-blanco.webp> | Petrocash | Web oficial · uso informativo |
 | petromiralles | `petromiralles.png` | Petromiralles | <https://petromiralles.com/wp-content/uploads/2023/07/LOGO-PETROMIRALLES-FONS-TRANSPARENT-423x82-1.png> | Petromiralles | Web oficial · uso informativo |
 | petronor | `petronor.png` | Petronor | <https://commons.wikimedia.org/wiki/File:Petronor_logo_2024.png> | Petronor | Dominio público (`PD-textlogo`) |
 | petroprix | `petroprix.png` | Petroprix | <https://commons.wikimedia.org/wiki/File:Logo_Petroprix.svg> | Autopistero20502020 | CC BY-SA 4.0 |

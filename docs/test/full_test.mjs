@@ -2813,6 +2813,7 @@ async function testBrandLogos(page) {
       ['E.S. SHELL LA JONQUERA', 'shell'],
       ['ASC CARBURANTES', 'asc'],
       ['CARBUGAL A GRELA', 'carbugal'],
+      ['PETROCASH PONTEVEDRA', 'petrocash'],
       ['REPSOL ENERG\uFFFDA', 'repsol'],
       ['BONÀREA AGRUPA', 'bonarea'],
       ['EASY GAS', 'easygas'],
