@@ -24,7 +24,7 @@ historiales que mantener en paralelo.
 | `NOTICE`, `docs/legal/marca.md`, `AGENTS.md` | Aviso legal de logos como marcas registradas de uso informativo, fuentes/licencias y regla de código para añadir marcas |
 | `docs/test/full_test.mjs` | Nueva sección 25 con 4 tests (mapeo, chapa/fallback, render en mapa/tabla/ficha/popup y aviso legal en Config) y test de Build de logos en `ASSETS`; la suite pasa a **300 tests** (293 HTTP + 7 `file://`) |
 | `README.md`, `docs/dev/arquitectura.md`, `docs/dev/build-assets.md`, `docs/test/TEST_PLAN.md`, `docs/ROADMAP.md` | Logos, precaché de `icons/brands/` y tests documentados |
-| `sw.js`, `manifest.json` | `APP_VERSION` 78 → 79 y `?v=79` en los iconos |
+| `sw.js`, `manifest.json` | `APP_VERSION` 82 → 83 y `?v=83` en los iconos |
 
 ### Por qué hacía falta
 
@@ -36,7 +36,25 @@ historiales que mantener en paralelo.
 - El marcador, la fila de la tabla, la cabecera de la ficha y el popup muestran el logo dentro de la misma chapa blanca con borde verde/naranja/rojo del precio; las marcas sin logo (Petrocat, GM Oil) y los rótulos desconocidos siguen mostrando el surtidor.
 - El emparejamiento por rótulo normaliza tildes, mojibake de la API y sufijos (`BP NASSICA 365`, `BONÀREA AGRUPA`, `ASC CARBURANTES`), sin confundir marcas por palabras sueltas (`LA HAMBRE` no es HAM).
 - Los logos se precachean en el Service Worker y se versionan con la app; los titulares conservan sus marcas y el uso es solo informativo, tal como se recoge en `NOTICE`, `docs/legal/marca.md` y `icons/brands/SOURCES.md`. La pestaña Config muestra además un aviso legal visible con enlace a las fuentes/licencias y a la vía de retirada.
-- Verificado con `node check-syntax.mjs` (26/26), `node scripts/check-docs.mjs` y la suite completa (**299 tests**).
+- Verificado con `node check-syntax.mjs` (26/26), `node scripts/check-docs.mjs` y la suite completa (**300 tests**).
+
+## [2026-12-21] — Estrella de favorita más grande, sobresaliendo de la esquina
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/helpers.js` | **Nuevo** `fuelFavStarSvg(offsetX)` y `FUEL_FAV_STAR_POINTS`: estrella de favorita más grande que la chapa, con borde oscuro y `overflow="visible"` en el SVG para que sobresalga por la esquina superior derecha |
+| `docs/test/full_test.mjs` | El test 21.4 comprueba además `overflow="visible"` y que la estrella sale del viewBox (`-1.70`); la suite sigue en **295 tests** (288 HTTP + 7 `file://`) |
+| `docs/dev/arquitectura.md`, `docs/test/TEST_PLAN.md` | Estrella grande y `fuelFavStarSvg()` documentados |
+| `sw.js`, `manifest.json` | `APP_VERSION` 78 → 79 y `?v=79` en los iconos |
+
+### Por qué hacía falta
+
+- La estrella de favorita anterior era demasiado pequeña y quedaba dentro de la chapa, por lo que costaba verla sobre el mapa.
+
+### Qué se hizo
+
+- La estrella dorada se ha agrandado y lleva `overflow="visible"` en el SVG para sobresalir un poco por la esquina superior derecha del marcador, tanto en estaciones seleccionadas como normales.
+- Verificado con `check-syntax.mjs` (25/25), `check-docs.mjs` y la suite completa (**295 tests**).
 
 ## [2026-12-21] — Estrella de favorita en el marcador del mapa
 
