@@ -95,7 +95,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | 7.1 | Tarjetas de configuración | ✅ | ✅ | ≥3 `.config-card` (hay 7: Descuentos, Caché, Paginación, Registro actividad, Push, IA —con pestañas Claves API / Pestañas / Prompts—, Actualización) |
 | 7.2 | Bloques colapsables | ✅ | — | Cada `.config-card` tiene `.config-card-head` y arranca plegada; el botón `#configToggleAllBtn` dice «Abrir todos» |
 | 7.3 | Abrir bloques | ✅ | — | Pulsar una cabecera abre su bloque y el botón pasa a «Cerrar todos» |
-| 7.4 | Input TTL visible | ✅ | ✅ | `#cacheTtl` visible e interactivo con el bloque de caché abierto |
+| 7.4 | Input TTL visible, junto a datos vivos y solo para precios | ✅ | ✅ | `#cacheTtl` está entre `#cacheLiveSection` y `#cacheHistorySection`; su etiqueta indica que solo afecta a los precios |
 
 ### 8. Mapa
 

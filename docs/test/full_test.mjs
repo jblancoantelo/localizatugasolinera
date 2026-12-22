@@ -308,9 +308,21 @@ async function testHTTP(browser, server) {
   await sleep(200);
   const cacheTtlOk = await page.evaluate(() => {
     const el = document.getElementById('cacheTtl');
-    return el && getComputedStyle(el).display !== 'none';
+    const live = document.getElementById('cacheLiveSection');
+    const hist = document.getElementById('cacheHistorySection');
+    const label = el ? el.closest('label') : null;
+    const afterLive = !!(live && el && (live.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING));
+    const beforeHist = !!(hist && el && (el.compareDocumentPosition(hist) & Node.DOCUMENT_POSITION_FOLLOWING));
+    return {
+      visible: !!el && getComputedStyle(el).display !== 'none',
+      afterLive,
+      beforeHist,
+      label: label ? label.textContent.replace(/\s+/g, ' ').trim() : ''
+    };
   });
-  log('Config', 'Input TTL visible', cacheTtlOk);
+  log('Config', 'Input TTL visible, junto a datos vivos y solo para precios',
+    cacheTtlOk.visible && cacheTtlOk.afterLive && cacheTtlOk.beforeHist && /solo afecta a los precios/.test(cacheTtlOk.label),
+    cacheTtlOk.label);
 
   // --- Tab: Mapa ---
   await page.locator('.bottom-tab[data-tab="tab-map"]').click();

@@ -11,6 +11,30 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-22] — El TTL de precios se coloca junto a los datos vivos y se documenta su alcance
+
+| Cambio | Detalle |
+|--------|---------|
+| `index.html` | El input `#cacheTtl` sube justo debajo de `#cacheLiveSection` (antes de `#cacheHistorySection`) y su etiqueta pasa a «horas de caché de precios (solo afecta a los precios; no al histórico)», con `title` aclaratorio |
+| `css/styles.css` | Márgenes de `.cache-ttl-label` ajustados para separar el ajuste del bloque de histórico |
+| `docs/dev/storage-db.md` | Nueva sección «TTL de caché de datos vivos»: cubre solo `prov_<provincia>`, se graba en `fetchProvinceData()`, `cmpLoadProvince()`, `aiResolveFavoriteStation()` y `checkPrices()`, solo aplica a guardados futuros, qué queda fuera (histórico, lista de provincias, `histfail_*`, modelos de IA, assets del SW), respaldo de caché caducada, 🔄 y comportamiento actual de 0 → 12 |
+| `README.md`, `docs/PUSH_NOTIFICATIONS.md` | Alcance del TTL descrito en Caché y en la tabla de `push_config`, con enlace al detalle |
+| `docs/test/full_test.mjs` | Test 7.4 ampliado: `#cacheTtl` queda entre datos vivos e histórico y su etiqueta indica que solo afecta a los precios |
+| `docs/test/TEST_PLAN.md` | Caso 7.4 actualizado al nuevo emplazamiento y etiqueta |
+| `sw.js`, `manifest.json` | `APP_VERSION` 84 → 85 y `?v=85` en los iconos |
+
+### Por qué hacía falta
+
+- El ajuste de horas de caché estaba debajo del histórico y se llamaba simplemente «datos vivos», así que parecía aplicar a toda la caché. En realidad solo fija el TTL de las entradas `prov_*` de precios vivos, y solo para los guardados posteriores; el histórico es inmutable y la lista de provincias tiene su propio TTL fijo.
+- La documentación solo lo mencionaba de pasada en la tabla de push y en una línea de decisiones, sin explicar qué entra, qué queda fuera ni el caso del valor 0.
+
+### Qué se hizo
+
+- El control se coloca entre los datos vivos y el histórico, con texto explícito de que solo afecta a los precios.
+- Se documenta el alcance completo en `docs/dev/storage-db.md` y se enlaza desde `README.md` y `docs/PUSH_NOTIFICATIONS.md`.
+- El test 7.4 comprueba el nuevo emplazamiento y el texto de la etiqueta.
+- Se deja anotado que el valor 0 se guarda como 12 h por el `|| 12` de `js/db.js` y `sw.js` (no se cambia el comportamiento en este cambio).
+
 ## [2026-12-22] — El comparador incluye todas las favoritas con el combustible filtrado
 
 | Cambio | Detalle |

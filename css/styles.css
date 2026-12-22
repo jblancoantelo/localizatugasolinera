@@ -337,7 +337,7 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 .config-card button.cache-danger { background: #c62828; }
 .cache-empty { font-size: 0.68rem; color: #999; padding: 0.5rem; }
 .cache-secret { color: #8e24aa; }
-.cache-ttl-label { font-size: 0.7rem; display: flex; align-items: center; gap: 0.3rem; margin-top: 0.4rem; }
+.cache-ttl-label { font-size: 0.7rem; display: flex; align-items: center; gap: 0.3rem; margin: 0.4rem 0 0.25rem; }
 .cache-row-ls .cache-row-main b { font-family: Consolas, monospace; }
 
 .config-card .config-log-tabs { display: flex; gap: 0; margin: 0.2rem 0 0.3rem; }

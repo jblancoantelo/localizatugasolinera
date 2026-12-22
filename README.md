@@ -56,7 +56,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 ### 💾 Caché y persistencia
 - **IndexedDB**: datos de provincia, histórico, favoritos y configuración (stores `cache`, `favorites`, `config`)
 - **localStorage**: estado de la UI, filtros por provincia, logs de actividad y el historial de cada chat de IA (una clave por pestaña)
-- TTL de caché configurable desde la UI
+- **TTL de precios configurable** junto a los datos vivos (12 h por defecto): el input «horas de caché de precios» solo afecta a la caducidad de la caché viva `prov_*` y a los guardados siguientes; no al histórico (inmutable, 180 días), ni a la lista de provincias (7 días), ni a los marcadores de reintento, ni al catálogo de modelos de IA (24 h). Detalle en [`docs/dev/storage-db.md`](./docs/dev/storage-db.md)
 - **Respaldo si la API falla**: la caché caducada ya no se borra; se usa como respaldo (lista de provincias, provincia seleccionada, favoritas y comparador) y se intenta refrescar en segundo plano. La barra inferior indica «caché del … (caducada)»
 - El estado se restaura tras recargar la página (F5)
 - Descuentos por marca (¢/litro)
@@ -118,7 +118,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 ### ⚙️ Panel de Configuración
 - **Bloques plegables**: todas las tarjetas arrancan cerradas y se abren al pulsar su cabecera; el botón superior abre o cierra todas a la vez
 - **Descuentos por marca**: descuento en céntimos/litro para ajustar precios
-- **Caché de datos**: tabs IndexedDB / localStorage con resumen de entradas y tamaño, datos vivos con su caducidad, histórico por provincia/fecha con borrado individual y retención de 180 días (cada provincia se muestra como una tarjeta con sus fechas)
+- **Caché de datos**: tabs IndexedDB / localStorage con resumen de entradas y tamaño, datos vivos con su caducidad, ajuste de horas de caché de precios junto a los datos vivos (solo afecta a los precios; no al histórico), histórico por provincia/fecha con borrado individual y retención de 180 días (cada provincia se muestra como una tarjeta con sus fechas)
 - **Histórico inmutable**: los días ya publicados no se vuelven a descargar; los que faltan se marcan y se reintentan (**🔄** junto a 🔍 para forzar la actualización)
 - **Aviso de API caída**: indicador rojo junto a la expiración de la barra inferior si el Ministerio responde 5xx o no hay red; los errores al cargar provincias o estaciones también salen en rojo en la barra de estado. Si hay datos en caché (aunque estén caducados), el mapa y los filtros siguen mostrándose con ellos en lugar de quedarse vacíos
 - **Paginación**: número de filas por página en las dos tablas (tabla y vista Ambos; 0 = todas)

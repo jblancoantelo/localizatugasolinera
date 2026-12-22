@@ -36,6 +36,32 @@ Caso que costó un bug: el TTL de caché (`#cacheTtl`) vivía solo en el input (
 - Se pone a `false` en dos sitios de `api.js`: tras restaurar los filtros en `fetchProvinceData()` y en el `catch` de `fetchProvinces()` (para no dejarlo colgado si falla la red)
 - **Al añadir una llamada a `saveState()` durante el arranque, restaurar el flag si hace falta**: restaurarla en `loadState()` sigue siendo obligatorio (defensa en profundidad), pero el flag protege el resto de filtros sin tocar `main.js`
 
+## TTL de caché de datos vivos (`#cacheTtl`)
+
+El ajuste «horas de caché de precios (solo afecta a los precios; no al histórico)»
+vive en Config → Caché, **entre los datos vivos y el histórico**. Su alcance exacto:
+
+- **Solo cubre las entradas `prov_<provincia>`** de IndexedDB, las que guardan los
+  precios vivos de una provincia como `{ data, timestamp, ttl }`.
+- El valor se graba al guardar datos frescos desde:
+  - `fetchProvinceData()` (`js/api.js`), carga normal de una provincia.
+  - `cmpLoadProvince()` (`js/compare.js`), provincias de favoritas en el comparador.
+  - `aiResolveFavoriteStation()` (`js/ai-context.js`), provincias de favoritas para la IA.
+  - `checkPrices()` del SW (`sw.js`), que copia `config.cacheTtl` al guardar los precios frescos del chequeo push.
+- `getCachedProvinceData()` (`js/db.js`) considera fresca una entrada mientras
+  `Date.now() - timestamp <= ttl * 3600000`.
+- **Solo afecta a los guardados/descargas siguientes**: cada entrada conserva el
+  `ttl` con el que se escribió; cambiar el input no recalcula las existentes.
+- **No afecta** al histórico `hist_<idProvincia>_<dd-mm-aaaa>` (inmutable, se poda a los
+  180 días), a `provinces_list` (TTL fijo de 7 días), a los marcadores `histfail_*`
+  (reintentos fijos de 10 min / 1 h / 24 h), al catálogo de modelos de IA en
+  `localStorage` (TTL 24 h) ni a la caché de assets del SW. Tampoco borra la caché
+  caducada: se conserva como respaldo (`allowStale`) y se refresca en segundo plano.
+- El botón 🔄 (`refreshCurrentData()`) ignora el TTL y fuerza datos frescos.
+- **Valor 0**: la UI lo admite, pero `cacheProvinceData()` (`ttl || 12`) y
+  `checkPrices()` (`config.cacheTtl || 12`) lo convierten en **12 h** al guardar.
+  Si se quiere caducidad inmediata de verdad hay que corregir ambos `|| 12`.
+
 ## Config — tarjetas
 
 Todas son **colapsables** (`initConfigAccordion()` en `storage.js`): el `<h3>` se

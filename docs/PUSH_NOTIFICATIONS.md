@@ -124,7 +124,7 @@ Hardcodeada en `push-notifications.js`. Clave privada no necesaria (no hay backe
 |-------|-------|---------|-------------|
 | `checkInterval` | 1-24h | 8 | Horas entre chequeos |
 | `priceFallDays` | 0-90d | 3 | Días de histórico a comparar |
-| `cacheTtl` | 0-∞ | 12 | Horas de validez de caché tras actualizar |
+| `cacheTtl` | 0-∞ | 12 | Horas de validez de la caché de precios de provincia (`prov_*`): solo datos vivos, nunca el histórico. El SW lo usa en `checkPrices()` al guardar precios frescos; el valor 0 se trata como 12 (`\|\| 12`) |
 
 En Config: toggle enable/disable, los tres campos anteriores y un estado
 `✓` verde / `✗` rojo de la suscripción (`#pushNotifStatus`).
