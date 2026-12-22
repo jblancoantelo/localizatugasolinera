@@ -19,6 +19,7 @@ entrega: es una lista viva de lo que podría venir. Lo ya entregado está en
 
 ## Otras funcionalidades exploradas
 
+- Logos de más marcas de gasolineras más allá del top 40 (y logo local para Petrocat y GM Oil)
 - Conteo de tokens (tiktoken) para no exceder límites de contexto
 - Chat dentro del panel de detalle de cada estación
 - Sugerencias de preguntas frecuentes sobre precios

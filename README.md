@@ -25,7 +25,8 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 - Mapa interactivo con **Leaflet** (OpenStreetMap + CartoDB + ESRI + CyclOSM), con marcadores reutilizados por `IDEESS` entre renders
 - 10 estilos de mapa en el desplegable, ordenados de A a Z: calle, ciclismo, estándar, humanitario, NatGeo, oscuro, relieve, satélite (por defecto), satélite con nombres y topográfico
 - Si el proveedor de una vista no devuelve tiles (host bloqueado o caído) se cambia solo al proveedor de respaldo en vez de dejar el mapa en gris
-- Marcadores con icono de surtidor y borde verde/naranja/rojo según el precio (chapa SVG, más grande y con halo amarillo en la estación seleccionada y una estrella dorada en la esquina si es favorita); el mismo icono abre la fila de la tabla
+- Marcadores con el **logo local de la marca** (top 40 de estaciones más Carbugal y Petrocash, 41 logos en `icons/brands/`) o el icono de surtidor si la marca no tiene logo, y borde verde/naranja/rojo según el precio (chapa SVG, más grande y con halo amarillo en la estación seleccionada y una estrella dorada en la esquina si es favorita); el mismo icono abre la fila de la tabla, la ficha y el popup
+- Logos = marcas registradas de sus titulares, uso informativo; fuentes, autores y licencias (dominio público, web oficial o CC BY-SA 4.0) en [`icons/brands/SOURCES.md`](./icons/brands/SOURCES.md)
 - Popup con datos de la estación e histórico de precios
 - Enlace **🧭 Cómo llegar** en el popup (y en la ficha de la tabla): abre Google Maps con la ruta en coche desde tu posición actual, sin pedir permiso de geolocalización
 - Posicionamiento manual (clic derecho) y geolocalización automática
@@ -135,7 +136,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 ```powershell
 npm install                # playwright (dev)
 
-npm test                   # 295 tests (288 HTTP + 7 file://) - suite completa
+npm test                   # 300 tests (293 HTTP + 7 file://) - suite completa
 node check-syntax.mjs      # sintaxis de todo el JS (incluye el <script> inline del HTML)
 npm run bump               # regenera ASSETS de sw.js + incrementa APP_VERSION y BUILD_TIME
 npm run sync-assets        # solo regenera la lista ASSETS de sw.js
@@ -159,6 +160,8 @@ La CI (`.github/workflows/ci.yml`) ejecuta `check-syntax.mjs`, `sync-sw-assets.m
 | `js/helpers.js` | Precios, distancia, descuentos, `escapeHtml()`, `comparePrices()`, `formatLogTime()` |
 | `js/db.js` | IndexedDB compartido cliente + SW (stores `cache`, `favorites`, `config`) |
 | `js/history.js` | **Histórico compartido**: fechas `dd-mm-aaaa`, caché inmutable (`hist_`), huecos (`histfail_`), ficha (`histmeta_`), purga y serie por estación (página, chat IA y SW) |
+| `js/brand-logos.js` | Logos locales de marca: `BRAND_LOGOS`, alias, `brandLogoSlug()`, `brandBadgeHtml()` y cabecera de ficha/popup |
+| `icons/brands/` | Logos de las principales marcas + `SOURCES.md` (fuente y licencia de cada uno) |
 | `js/chart-core.js` | **Primitivas de gráfica compartidas**: canvas, escala, ejes, mín/máx y tooltip |
 | `js/chart-engine.js` | Gráfica del panel de detalle (usa `chart-core.js`) |
 | `js/map.js` | Mapa Leaflet, marcadores, popups y su gráfica |
@@ -193,7 +196,7 @@ La CI (`.github/workflows/ci.yml`) ejecuta `check-syntax.mjs`, `sync-sw-assets.m
 | Notificaciones | Web Push API + Periodic Background Sync |
 | Service Worker | Cache-first + Network-first híbrido, precaché generado por script |
 | Chat IA | Pestaña **General** (misma pregunta a todos los proveedores visibles, en paralelo) + 7 proveedores (Groq, Mistral, OpenRouter, LLM7.io, NVIDIA vía Worker, Google Gemini, Chrome Built-in AI) |
-| Tests | Playwright (295 tests, servidor HTTP inline) |
+| Tests | Playwright (300 tests, servidor HTTP inline) |
 | Desarrollo | [OpenCode](https://opencode.ai) con modelos DeepSeek (libres) |
 
 ---

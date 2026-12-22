@@ -5,7 +5,7 @@ Cómo se versiona la app y cómo entra cada asset en el precaché del Service Wo
 ## Actualización de assets y `APP_VERSION`
 
 - `sw.js` tiene una constante `APP_VERSION` (entero) y `BUILD_TIME` (`aaaammdd-hhmmss`), incrementada por `scripts/bump-version.mjs`
-- El bloque `// assets:start … // assets:end` con `ASSETS` **está generado**: no editarlo a mano. `scripts/sync-sw-assets.mjs` lo reconstruye con lo que referencian `index.html` y `manifest.json` (los `src`/`href` del HTML y el `"src"` del JSON de los iconos) y falla si algún `importScripts` del SW no queda precacheado
+- El bloque `// assets:start … // assets:end` con `ASSETS` **está generado**: no editarlo a mano. `scripts/sync-sw-assets.mjs` lo reconstruye con lo que referencian `index.html` y `manifest.json` (los `src`/`href` del HTML y el `"src"` del JSON de los iconos), más **todos** los ficheros de `icons/brands/` (svg/png/jpg/webp; las notas Markdown de `SOURCES.md` quedan fuera), y falla si algún `importScripts` del SW no queda precacheado
 - El script se ejecuta **manualmente** antes de cada commit (ver workflow obligatorio) y `npm run bump` lo hace antes de subir la versión. La CI (`.github/workflows/ci.yml`) pasa `sync-sw-assets.mjs --check` en cada push y PR: si `ASSETS` no cuadra con `index.html`/`manifest.json`, falla
 - Motivo: `navigator.serviceWorker.ready.then(r => r.update())` solo detecta cambios en `sw.js`; si no se incrementa la versión, los nuevos assets no se descargan
 - **`?v=` en los iconos del manifest**: `manifest.json` lleva `icons/…png?v=<APP_VERSION>` para que Chrome (sobre todo Android, que reutiliza el icono cacheado por URL) descargue la imagen fresca en cada release. El query **no** entra en `ASSETS` (el sync lo recorta con `split('?')`): el SW precachea el fichero sin query y el fetch con query salta la caché del SW e irá directo a la red. El test "Build > Los iconos del manifest llevan la `?v=`…" falla si no cuadra con `APP_VERSION`
@@ -16,7 +16,7 @@ Cómo se versiona la app y cómo entra cada asset en el precaché del Service Wo
 
 ## Precaché del SW
 
-- **Precaché del SW**: generado por script desde `index.html` + `manifest.json`, con los 4 iconos (192/512, PNG y SVG)
+- **Precaché del SW**: generado por script desde `index.html` + `manifest.json` + `icons/brands/`, con los 4 iconos (192/512, PNG y SVG)
 - Todo lo que el SW importa con `importScripts` tiene que estar en `ASSETS` o el SW arranca sin esas funciones (pasó con `js/ai-chat.js`).
 - Si añades un `<script>` a `index.html`, `npm run bump` lo mete en `ASSETS`. Si además lo importa el SW, el script de sync **falla con error** si no está precacheado.
 

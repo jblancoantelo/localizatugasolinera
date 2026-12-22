@@ -155,7 +155,7 @@ function toggleFavorite(id) {
     if (m && m.getPopup()) m.setPopupContent(popupHtml(d));
     if (s.selectedId === id) {
       const isFav = s.favorites.includes(id);
-      document.getElementById('detailBrand').innerHTML = '<span class="fav-btn' + (isFav ? ' on' : '') + '" data-id="' + escapeHtml(id) + '">' + (isFav ? '★' : '☆') + '</span> ' + escapeHtml(d.Rótulo || '');
+      document.getElementById('detailBrand').innerHTML = detailBrandHtml(d, isFav);
     }
   }
 }

@@ -11,11 +11,38 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-21] — Logos de marca en mapa, tabla, ficha y popup
+
+| Cambio | Detalle |
+|--------|---------|
+| `icons/brands/` | **Nuevo** directorio con **41 logos locales** de las principales marcas (top 40 de estaciones más Carbugal y Petrocash; faltan Petrocat y GM Oil, que caen al surtidor). Incluye `SOURCES.md` con fuente, autor y licencia de cada fichero y la atribución CC BY-SA 4.0 de Ballenoil, Petroprix, Valcarce, Campsa e Iberdoex |
+| `js/brand-logos.js` | **Nuevo**: `BRAND_LOGOS` (slug → fichero, `ratio` y `dark`), `BRAND_ALIASES`, `brandLogoSlug()` (normaliza tildes, mojibake y sufijos por palabras completas), `brandBadgeDims()`, `brandBadgeHtml()` (logo dentro de la chapa del semáforo; si no hay logo delega en `fuelPumpSvg()`) y `detailBrandHtml()` |
+| `js/map.js`, `js/table.js`, `js/controls.js` | `stationIcon()`, `updateMarkers()`, `popupHtml()`, las dos tablas y la cabecera de la ficha usan la chapa con logo; el ancho del marcador se adapta al `ratio` del logo (entre 0.85 y 2.6 veces el alto) y la chapa oscura para logos de letras blancas (Farruco) |
+| `index.html` | Carga `js/brand-logos.js` tras `helpers.js` y antes de `map.js`; comentario de orden actualizado (20 scripts) y **aviso legal visible en Config** con enlace a `icons/brands/SOURCES.md` y a la vía de retirada |
+| `css/styles.css` | Alineación de `.brand-badge` en tabla, ficha y popup; bloque `.config-legal` del aviso de logos |
+| `scripts/sync-sw-assets.mjs` | Añade automáticamente todos los ficheros de `icons/brands/` (svg/png/jpg/webp) a `ASSETS` |
+| `NOTICE`, `docs/legal/marca.md`, `AGENTS.md` | Aviso legal de logos como marcas registradas de uso informativo, fuentes/licencias y regla de código para añadir marcas |
+| `docs/test/full_test.mjs` | Nueva sección 25 con 4 tests (mapeo, chapa/fallback, render en mapa/tabla/ficha/popup y aviso legal en Config) y test de Build de logos en `ASSETS`; la suite pasa a **300 tests** (293 HTTP + 7 `file://`) |
+| `README.md`, `docs/dev/arquitectura.md`, `docs/dev/build-assets.md`, `docs/test/TEST_PLAN.md`, `docs/ROADMAP.md` | Logos, precaché de `icons/brands/` y tests documentados |
+| `sw.js`, `manifest.json` | `APP_VERSION` 82 → 83 y `?v=83` en los iconos |
+
+### Por qué hacía falta
+
+- Todas las estaciones de una misma marca compartían el mismo icono de surtidor, así que en el mapa y la tabla había que leer el rótulo para saber si una gasolinera era Repsol, Cepsa o una cooperativa local. El usuario ya había pedido reconocer las marcas de un vistazo manteniendo el semáforo de precio.
+
+### Qué se hizo
+
+- Se han descargado y preparado **41 logos locales** (SVG, PNG, JPG o WebP) de las marcas que concentran la mayor parte de las estaciones de España, usando Wikimedia Commons (dominio público o CC BY-SA 4.0 con atribución en `SOURCES.md`) y webs oficiales cuando no había original disponible. Además del top 40 se han añadido Carbugal y Petrocash, muy presentes en Galicia.
+- El marcador, la fila de la tabla, la cabecera de la ficha y el popup muestran el logo dentro de la misma chapa blanca con borde verde/naranja/rojo del precio; las marcas sin logo (Petrocat, GM Oil) y los rótulos desconocidos siguen mostrando el surtidor.
+- El emparejamiento por rótulo normaliza tildes, mojibake de la API y sufijos (`BP NASSICA 365`, `BONÀREA AGRUPA`, `ASC CARBURANTES`), sin confundir marcas por palabras sueltas (`LA HAMBRE` no es HAM).
+- Los logos se precachean en el Service Worker y se versionan con la app; los titulares conservan sus marcas y el uso es solo informativo, tal como se recoge en `NOTICE`, `docs/legal/marca.md` y `icons/brands/SOURCES.md`. La pestaña Config muestra además un aviso legal visible con enlace a las fuentes/licencias y a la vía de retirada.
+- Verificado con `node check-syntax.mjs` (26/26), `node scripts/check-docs.mjs` y la suite completa (**300 tests**).
+
 ## [2026-12-21] — Estrella de favorita más grande, sobresaliendo de la esquina
 
 | Cambio | Detalle |
 |--------|---------|
-| `js/helpers.js` | **Nuevo** `fuelFavStarSvg()` y `FUEL_FAV_STAR_POINTS`: estrella de favorita más grande que la chapa, con borde oscuro y `overflow="visible"` en el SVG para que sobresalga por la esquina superior derecha |
+| `js/helpers.js` | **Nuevo** `fuelFavStarSvg(offsetX)` y `FUEL_FAV_STAR_POINTS`: estrella de favorita más grande que la chapa, con borde oscuro y `overflow="visible"` en el SVG para que sobresalga por la esquina superior derecha |
 | `docs/test/full_test.mjs` | El test 21.4 comprueba además `overflow="visible"` y que la estrella sale del viewBox (`-1.70`); la suite sigue en **295 tests** (288 HTTP + 7 `file://`) |
 | `docs/dev/arquitectura.md`, `docs/test/TEST_PLAN.md` | Estrella grande y `fuelFavStarSvg()` documentados |
 | `sw.js`, `manifest.json` | `APP_VERSION` 78 → 79 y `?v=79` en los iconos |
@@ -33,7 +60,8 @@ historiales que mantener en paralelo.
 
 | Cambio | Detalle |
 |--------|---------|
-| `js/helpers.js` | `fuelPumpSvg(colorClass, size, isFav)` añade una estrella dorada (`polygon.fuel-pump-fav`, `#f9a825` con borde oscuro) en la esquina superior derecha cuando la estación es favorita |
+| `js/helpers.js` | **Nuevo** `fuelFavStarSvg(offsetX)` y `FUEL_FAV_STAR_POINTS`: estrella de favorita compartida, más grande que la chapa y con `overflow="visible"` para que sobresalga por la esquina. `fuelPumpSvg(colorClass, size, isFav)` la incrusta cuando la estación es favorita |
+| `js/brand-logos.js` | `brandBadgeHtml()` usa `fuelFavStarSvg(vbW - 24)` en la chapa con logo y añade `overflow="visible"` al SVG |
 | `js/map.js` | `stationIcon()` acepta `isFav` y `updateMarkers()` lo calcula con `s.favorites.includes(d.IDEESS)`; al alternar la favorita solo se actualiza el icono de la capa existente |
 | `js/controls.js`, `js/state.js` | La firma de refresco del render incluye ahora las favoritas (`_prevFavoritesKey`): `favoritesChanged` dispara `updateMarkers()` para que `toggleFavorite()` pinte o quite la estrella al momento |
 | `docs/test/full_test.mjs` | Test nuevo 21.4: marcar/desmarcar una favorita añade/quita `fuel-pump-fav` sin recrear la capa; la suite pasa a **295 tests** (288 HTTP + 7 `file://`) |
@@ -46,7 +74,7 @@ historiales que mantener en paralelo.
 
 ### Qué se hizo
 
-- El SVG del surtidor admite ahora una estrella dorada pequeña en la esquina superior derecha, con borde oscuro para que se lea sobre el mapa; solo aparece en las estaciones favoritas (la tabla mantiene su columna de estrella).
+- El SVG del surtidor admite ahora una estrella dorada grande en la esquina superior derecha, con borde oscuro y `overflow="visible"` para que sobresalga un poco del icono; tanto el surtidor de respaldo como las chapas con logo de marca comparten `fuelFavStarSvg()`. Solo aparece en las estaciones favoritas (la tabla mantiene su columna de estrella).
 - Al pulsar la estrella en el popup, el detalle o la tabla, el marcador se actualiza sin recrearse: la firma del render incorpora la lista de favoritas y reutiliza la misma capa cambiando solo el icono.
 - Verificado con `check-syntax.mjs` (25/25), `check-docs.mjs` y la suite completa (**295 tests**).
 

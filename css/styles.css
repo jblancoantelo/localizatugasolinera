@@ -272,6 +272,13 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 .config-card button { background: #1a73e8; color: #fff; border: none; padding: 0.2rem 0.5rem; border-radius: 4px; cursor: pointer; font-size: 0.72rem; }
 .config-card .btn-del { background: #e65100; }
 .config-desc { font-size: 0.72rem; color: #888; margin-bottom: 0.3rem; }
+.config-legal {
+  background: #fff; border-left: 3px solid #1a73e8; border-radius: 8px;
+  padding: 0.7rem 0.85rem; margin: 0.25rem 0 1rem;
+  font-size: 0.68rem; line-height: 1.5; color: #666;
+}
+.config-legal strong { color: #444; }
+.config-legal a { color: #1a73e8; }
 .config-desc a { color: #1a73e8; text-decoration: none; word-break: break-all; }
 .config-desc a:hover { text-decoration: underline; }
 .config-source { margin-top: 0.4rem; margin-bottom: 0; }
@@ -605,8 +612,12 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 .station-icon { background: none; border: 0; }
 .station-icon svg { display: block; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.45)); }
 .station-icon.selected svg { filter: drop-shadow(0 0 3px #ffd600) drop-shadow(0 0 1px #ffd600) drop-shadow(0 1px 1px rgba(0,0,0,0.5)); }
-/* Icono de surtidor de la tabla (fuelPumpSvg), alineado con el texto de la fila. */
-.table-wrap .fuel-pump { vertical-align: -0.3em; margin-right: 3px; }
+/* Icono de surtidor (fuelPumpSvg) y chapa con logo de marca (brandBadgeHtml):
+   ambos comparten .fuel-pump y se alinean con el texto de la fila, la ficha y
+   el popup. */
+.table-wrap .fuel-pump, .brand-badge { vertical-align: -0.3em; margin-right: 3px; }
+.detail-panel .detail-head .brand-badge, .popup-head .brand-badge { vertical-align: middle; }
+.detail-panel .detail-head h3 .brand-badge { vertical-align: -0.3em; }
 
 /* === Leaflet overrides === */
 .leaflet-popup-content { font-size: 0.85rem; line-height: 1.4; margin: 10px 14px; }

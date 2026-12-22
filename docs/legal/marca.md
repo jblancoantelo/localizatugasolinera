@@ -250,5 +250,33 @@ Fecha de presentación:    ____ / ____ / ________
 
 ---
 
-*Documento revisado: 31 de octubre de 2026. Tasas verificadas contra la tarifa
-de la OEPM en vigor desde el 1 de abril de 2026.*
+## 11. Logos de las marcas de gasolineras (uso informativo)
+
+La app muestra los logos de las principales marcas de gasolineras (top 40 por
+número de estaciones) en el mapa, la tabla, la ficha y el popup para que el
+usuario identifique la estación de un vistazo. Esos logos:
+
+- son **marcas registradas de sus respectivos titulares** y se usan solo con
+  fines **informativos** para identificar la estación; la app no está afiliada
+  ni patrocinada por ninguna de esas marcas;
+- viven en `icons/brands/` y su procedencia, autor y licencia (dominio público,
+  web oficial o CC BY-SA 4.0 con atribución) están en
+  [`icons/brands/SOURCES.md`](../../icons/brands/SOURCES.md);
+- se muestran sin alterar su identidad salvo recortes, redimensionados o
+  ajustes de contraste necesarios para leerlos en la interfaz;
+- si un titular pide la retirada de su logo, basta con borrar su fichero de
+  `icons/brands/`, quitar su entrada de `js/brand-logos.js` y regenerar
+  `ASSETS` con `node scripts/sync-sw-assets.mjs`; sus estaciones vuelven al
+  icono de surtidor.
+
+La pestaña Config muestra un aviso visible con esta misma idea (marcas de sus
+titulares, uso informativo, sin afiliación, la AGPLv3 no cubre los logos) y
+enlaces a `icons/brands/SOURCES.md` y a la vía de retirada.
+
+La licencia AGPLv3 del código de la app no cubre los logos de terceros ni
+concede derecho alguno sobre sus marcas.
+
+---
+
+*Documento revisado: 21 de diciembre de 2026. Tasas verificadas contra la
+tarifa de la OEPM en vigor desde el 1 de abril de 2026.*
