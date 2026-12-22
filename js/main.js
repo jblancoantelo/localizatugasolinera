@@ -262,7 +262,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (saved.showFavoritesOnly !== undefined) STATE.showFavoritesOnly = !!saved.showFavoritesOnly;
     if (typeof saved.compareLiters === 'number' && saved.compareLiters > 0) STATE.compareLiters = saved.compareLiters;
-    if (typeof saved.compareCount === 'number' && saved.compareCount > 0) STATE.compareCount = saved.compareCount;
+    // El límite de favoritas solo se restaura si el usuario lo fijó a mano;
+    // los estados antiguos (compareCount: 5) pasan a comparar todas.
+    if (saved.compareCountCustom && typeof saved.compareCount === 'number' && saved.compareCount > 0) {
+      STATE.compareCount = saved.compareCount;
+      STATE.compareCountCustom = true;
+    }
     if (saved.activeTab) setActiveTab(saved.activeTab);
     if (saved.selectedTile) { document.getElementById('mapStyle').value = saved.selectedTile; setTileLayer(saved.selectedTile); }
     if (saved.mapCenter && saved.mapZoom) {

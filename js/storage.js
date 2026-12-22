@@ -367,6 +367,7 @@ function saveState() {
       showFavoritesOnly: s.showFavoritesOnly,
       compareLiters: s.compareLiters,
       compareCount: s.compareCount,
+      compareCountCustom: !!s.compareCountCustom,
       historyDays: s.historyDays,
       userLat: s.userLat,
       userLng: s.userLng,

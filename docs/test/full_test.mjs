@@ -2782,6 +2782,59 @@ async function testCompare(page) {
     !!fuelRes.fuel && fuelOk && fuelRes.closed,
     `filtro="${fuelRes.fuel}" línea="${fuelRes.line}" fuels=${fuelRes.fuels.join('/')} closed=${fuelRes.closed}`);
 
+  // --- Por defecto entran todas las favoritas con precio para el filtro ---
+  // Regresión: antes se cortaban las 5 primeras favoritas sin mirar el
+  // combustible, así que las que sí tenían 98 más allá de la 5 nunca salían.
+  const allFuelRes = await page.evaluate(async () => {
+    const prev = {
+      favorites: STATE.favorites.slice(),
+      data: STATE.data,
+      prov: STATE.selectedProv,
+      fuel: STATE.selectedFuel,
+      count: STATE.compareCount,
+      custom: STATE.compareCountCustom
+    };
+    const stations = [];
+    for (let i = 0; i < 8; i++) {
+      const st = {
+        IDEESS: String(9100 + i), 'Rótulo': 'Est' + i, Localidad: 'Madrid',
+        'Dirección': 'Calle ' + i, Provincia: 'Madrid',
+        'Precio Gasolina 95 E5': '1,50' + i
+      };
+      if (i >= 5) st['Precio Gasolina 98 E5'] = '1,60' + i;
+      stations.push(st);
+    }
+    STATE.data = stations;
+    STATE.selectedProv = 'Madrid';
+    STATE.favorites = stations.map(d => d.IDEESS);
+    STATE.selectedFuel = 'Gasolina 98 E5';
+    STATE.compareCount = 0;
+    STATE.compareCountCustom = false;
+    await openCompareModal();
+    const read = () => [...document.querySelectorAll('#compareBody .compare-card')].map(c => c.dataset.id);
+    const all = read();
+    const input = document.getElementById('compareCount');
+    input.value = '2';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await new Promise(r => setTimeout(r, 120));
+    const limited = read();
+    closeCompareModal();
+    STATE.favorites = prev.favorites;
+    STATE.data = prev.data;
+    STATE.selectedProv = prev.prov;
+    STATE.selectedFuel = prev.fuel;
+    STATE.compareCount = prev.count;
+    STATE.compareCountCustom = prev.custom;
+    return { all, limited };
+  });
+  const allFuelOk = allFuelRes.all.length === 3 &&
+    ['9105', '9106', '9107'].every(id => allFuelRes.all.includes(id));
+  const limitFuelOk = allFuelRes.limited.length === 2 &&
+    allFuelRes.limited.every(id => ['9105', '9106', '9107'].includes(id));
+  log('Comparador', 'Con filtro entran todas las favoritas que tienen ese combustible y el límite se aplica sobre ellas',
+    allFuelOk && limitFuelOk,
+    `todas=${allFuelRes.all.join('/')} límite2=${allFuelRes.limited.join('/')}`);
+
   // --- Restaurar estado de la app ---
   await page.evaluate(prev => {
     STATE.favorites = prev.favorites;
@@ -2790,6 +2843,7 @@ async function testCompare(page) {
     STATE.selectedFuel = prev.fuel;
     STATE.compareLiters = prev.liters;
     STATE.compareCount = prev.count;
+    STATE.compareCountCustom = false;
     saveState();
   }, seeded.prev);
   await page.evaluate(() => {

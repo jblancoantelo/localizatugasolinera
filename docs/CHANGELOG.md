@@ -11,6 +11,24 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-22] — El comparador incluye todas las favoritas con el combustible filtrado
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/compare.js` | Resuelve **todas** las favoritas (no solo las N primeras) y `cmpCandidateIds()` filtra las que tienen precio para `STATE.selectedFuel`; por defecto entran todas y el límite manual se aplica sobre esas candidatas. `cmpEnsure()` ya no recibe corte y `cmpRender()` avisa si ninguna tiene ese combustible |
+| `js/state.js`, `js/storage.js`, `js/main.js` | `STATE.compareCount` pasa a 0 («todas») y se añade `STATE.compareCountCustom`: solo se restaura un límite fijado a mano; los estados antiguos con `compareCount: 5` se migran a comparar todas |
+| `docs/test/full_test.mjs` | Nuevo test de regresión con 8 favoritas y filtro de Gasolina 98 E5: salen las 3 que lo tienen aunque estén más allá de la 5.ª, y el límite de 2 se aplica sobre ellas; la suite pasa a **301 tests** (294 HTTP + 7 `file://`) |
+| `README.md`, `docs/dev/arquitectura.md`, `docs/test/TEST_PLAN.md` | Comportamiento, persistencia y contador de tests actualizados |
+| `sw.js`, `manifest.json` | `APP_VERSION` 83 → 84 y `?v=84` en los iconos |
+
+### Por qué hacía falta
+
+- Al filtrar por Gasolina 98 E5 con varias favoritas que la tenían, la modal solo comparaba las 5 primeras favoritas por orden de marcado: las que no ofrecían ese combustible ocupaban plaza y las que sí lo tenían más allá de la 5.ª no aparecían nunca. El contador de favoritas se aplicaba antes de comprobar el precio del combustible filtrado.
+
+### Qué se hizo
+
+- El comparador carga los datos de todas las favoritas, descarta las que no tienen precio para el filtro activo y, por defecto, compara todas las que cumplen. El control de favoritas sigue disponible para poner un tope, pero ahora ese tope cuenta solo entre las que tienen ese combustible. Los ajustes antiguos guardados con 5 pasan automáticamente a «todas».
+
 ## [2026-12-21] — Logos de marca en mapa, tabla, ficha y popup
 
 | Cambio | Detalle |

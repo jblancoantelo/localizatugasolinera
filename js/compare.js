@@ -2,12 +2,13 @@
 // Copyright (C) 2026 Juan Blanco Antelo — Localiza tu Gasolinera
 
 // === Comparador de precios por litros (botón 🧮 del toolbar) ===
-// Coge las N primeras favoritas, resuelve sus datos (provincia cargada, caché o
-// API) y calcula lo que cuesta repostar X litros del combustible del filtro.
+// Resuelve los datos de las favoritas (provincia cargada, caché o API), se
+// queda con las que tienen precio para el combustible del filtro y calcula lo
+// que cuesta repostar X litros. Por defecto entran todas las que cumplen; el
+// control de favoritas permite limitar cuántas se comparan.
 // El resultado se ordena de más barata a más cara y marca los extremos.
 
 const COMPARE_LITERS_DEFAULT = 25;
-const COMPARE_COUNT_DEFAULT = 5;
 const COMPARE_LITERS_MIN = 1;
 const COMPARE_LITERS_MAX = 1000;
 
@@ -42,12 +43,25 @@ function cmpLiters() {
   return Math.min(COMPARE_LITERS_MAX, v);
 }
 
-// Devuelve el nº de favoritas a mostrar: respeta STATE.compareCount pero nunca
-// supera las que hay. Si no hay ninguna guardada, cae al valor por defecto.
+// Favoritas que se pueden comparar: sin filtro entran todas; con filtro, las
+// que tienen precio para ese combustible (las que aún no se han resuelto se
+// mantienen hasta saber su precio).
+function cmpCandidateIds() {
+  if (!STATE.selectedFuel) return _cmpFavIds.slice();
+  return _cmpFavIds.filter(id => {
+    const st = _cmpStations.get(id);
+    return !st || getSelectedFuelPrice(st) !== null;
+  });
+}
+
+// Devuelve el nº de favoritas a mostrar: por defecto todas las candidatas; si
+// el usuario ha fijado un límite, lo respeta sin superar las que hay.
 function cmpCount(max) {
+  const limit = Math.max(1, max);
+  if (!STATE.compareCountCustom) return limit;
   const n = parseInt(STATE.compareCount, 10);
-  const wanted = isFinite(n) && n > 0 ? n : COMPARE_COUNT_DEFAULT;
-  return Math.max(1, Math.min(wanted, Math.max(1, max)));
+  const wanted = isFinite(n) && n > 0 ? n : limit;
+  return Math.max(1, Math.min(wanted, limit));
 }
 
 function cmpNum(v) {
@@ -99,12 +113,14 @@ function initCompare() {
   countEl.addEventListener('input', () => {
     const v = parseInt(countEl.value, 10);
     if (!isFinite(v) || v < 1) return;
-    STATE.compareCount = Math.min(Math.max(1, _cmpFavIds.length), v);
+    STATE.compareCountCustom = true;
+    STATE.compareCount = Math.min(Math.max(1, cmpCandidateIds().length), v);
     saveState();
     cmpRefresh();
   });
   countEl.addEventListener('blur', () => {
-    countEl.value = _cmpFavIds.length ? cmpCount(_cmpFavIds.length) : 0;
+    const total = cmpCandidateIds().length;
+    countEl.value = total ? cmpCount(total) : 0;
   });
 
   document.getElementById('compareCountMinus').addEventListener('click', () => cmpStepCount(-1));
@@ -126,9 +142,11 @@ function initCompare() {
 }
 
 function cmpStepCount(delta) {
-  if (!_cmpFavIds.length) return;
-  const max = Math.max(1, _cmpFavIds.length);
+  const total = cmpCandidateIds().length;
+  if (!total) return;
+  const max = Math.max(1, total);
   const next = Math.max(1, Math.min(max, cmpCount(max) + delta));
+  STATE.compareCountCustom = true;
   STATE.compareCount = next;
   document.getElementById('compareCount').value = next;
   saveState();
@@ -164,7 +182,7 @@ function closeCompareModal() {
 }
 
 function cmpUpdateControls() {
-  const total = _cmpFavIds.length;
+  const total = cmpCandidateIds().length;
   const max = Math.max(1, total);
   const litersEl = document.getElementById('compareLiters');
   const countEl = document.getElementById('compareCount');
@@ -179,7 +197,12 @@ function cmpUpdateControls() {
   if (document.activeElement !== countEl) countEl.value = total ? cmpCount(total) : 0;
   minus.disabled = total < 2 || cmpCount(total) <= 1;
   plus.disabled = total < 2 || cmpCount(total) >= total;
-  hint.textContent = total ? 'de ' + total + ' favorita' + (total === 1 ? '' : 's') : 'sin favoritas';
+  if (total) {
+    hint.textContent = 'de ' + total + ' favorita' + (total === 1 ? '' : 's') +
+      (STATE.selectedFuel ? ' con precio' : '');
+  } else {
+    hint.textContent = _cmpFavIds.length ? 'ninguna con este combustible' : 'sin favoritas';
+  }
 }
 
 function cmpLoading() {
@@ -192,23 +215,24 @@ function cmpLoading() {
 async function cmpRefresh() {
   const token = ++_cmpToken;
   if (!_cmpFavIds.length) { cmpRender(); return; }
-  const count = cmpCount(_cmpFavIds.length);
-  const pending = _cmpFavIds.slice(0, count).some(id => !_cmpStations.has(id));
+  // Hay que resolver todas las favoritas (no solo las primeras N) para saber
+  // cuáles tienen precio para el filtro activo antes de aplicar el límite.
+  const pending = _cmpFavIds.some(id => !_cmpStations.has(id));
   if (pending) {
     cmpLoading();
-    await cmpEnsure(count);
+    await cmpEnsure();
     if (token !== _cmpToken) return;
   }
   cmpRender();
 }
 
-async function cmpEnsure(count) {
+async function cmpEnsure() {
   if (!_cmpRecords) {
     const recs = await dbGetAllFavorites();
     _cmpRecords = new Map((recs || []).map(r => [String(r.id), r]));
   }
   const tasks = [];
-  for (const id of _cmpFavIds.slice(0, count)) {
+  for (const id of _cmpFavIds) {
     if (_cmpStations.has(id)) continue;
     const local = STATE.data.find(d => String(d.IDEESS) === id);
     if (local) { _cmpStations.set(id, local); continue; }
@@ -263,9 +287,22 @@ function cmpRender() {
     return;
   }
 
+  const candidates = cmpCandidateIds();
+  if (!candidates.length) {
+    const filterName = STATE.selectedFuel || 'el combustible seleccionado';
+    body.innerHTML = '<div class="compare-empty">' +
+      '<div class="compare-empty-icon">⛽</div>' +
+      '<p>Ninguna de tus favoritas tiene precio para ' + cmpEsc(filterName) + '.</p>' +
+      '<p class="compare-empty-hint">Prueba a cambiar el filtro de combustible o añade más estaciones a favoritas.</p>' +
+      '</div>';
+    foot.innerHTML = '';
+    cmpUpdateControls();
+    return;
+  }
+
   const liters = cmpLiters();
-  const count = cmpCount(_cmpFavIds.length);
-  const rows = _cmpFavIds.slice(0, count).map(id => {
+  const count = cmpCount(candidates.length);
+  const rows = candidates.slice(0, count).map(id => {
     const st = _cmpStations.get(id) || null;
     const price = st ? getSelectedFuelPrice(st) : null;
     return {

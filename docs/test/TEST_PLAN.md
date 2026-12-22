@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 300 tests: 293 contra HTTP + 7 contra `file://`
+- Ejecuta 301 tests: 294 contra HTTP + 7 contra `file://`
 - Empieza por la sección 18 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -234,7 +234,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 
 ## Resultados actuales
 
-**300 tests — 300 ✅ 0 ❌**
+**301 tests — 301 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -269,10 +269,10 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | Renderer único y estilos (#20) | 2 ✅ | — |
 | Accesibilidad y teclado (#18) | 6 ✅ | — |
 | Build (sección 18) | 7 ✅ | — |
-| Comparador de litros (sección 19) | 7 ✅ | — |
+| Comparador de litros (sección 19) | 8 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 16 ✅ | — |
 | Logos de marca (sección 25) | 4 ✅ | — |
-| **Total** | **293 ✅** | **7 ✅** |
+| **Total** | **294 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 
@@ -450,7 +450,7 @@ Lee los ficheros del disco antes de lanzar Chromium (7 tests):
 
 El comparador vive en `js/compare.js` y se prueba con **datos sembrados** en
 `STATE.data` (los tests de caché dejan la provincia vacía), así que no depende
-de la red. 7 tests:
+de la red. 8 tests:
 
 - Botón `#compareBtn` visible, con **solo el icono 🧮**, inmediatamente después
   de `#pushNotifBtn` en el toolbar
@@ -462,6 +462,9 @@ de la red. 7 tests:
 - El litraje se guarda en `gasolineras_state` (`compareLiters`)
 - El contador de favoritas baja a 2 y sube a 3, y el DOM lo refleja
 - Usa el combustible del filtro activo (`getSelectedFuelName()`) y se cierra con ✕
+- Con filtro de combustible entran **todas** las favoritas que tienen precio para
+  ese combustible (aunque pasen de la 5.ª) y el límite manual se aplica sobre
+  esas, no sobre el orden de favoritas
 
 Al terminar se restauran favoritas, datos, combustible, litros y contador.
 

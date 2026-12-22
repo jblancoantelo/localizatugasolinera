@@ -85,7 +85,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 
 ### 🧮 Comparador de litros
 - Botón **🧮** en el toolbar, junto a la campana: abre una modal que calcula lo que cuesta repostar **X litros** (25 por defecto, editable) en tus estaciones favoritas
-- Coge las **5 primeras favoritas** y permite subir o bajar cuántas entran en la comparación (−/+ o escribiendo el número)
+- Compara por defecto **todas las favoritas que tengan precio para el filtro activo** (da igual cuántas sean y en qué orden estén); el contador permite limitar cuántas entran con −/+ o escribiendo el número
 - Usa el **combustible del filtro activo** (y muestra el combustible real de cada estación si el filtro es un grupo o "Todos"); aplica los descuentos por marca
 - Ordena de **más barata a más cara**, marca los extremos y resume el ahorro en € y % frente a la más cara
 - Los litros y el número de favoritas **se recuerdan** entre sesiones (`gasolineras_state`); las favoritas de otras provincias se resuelven desde la caché o la API sin cambiar la provincia cargada
@@ -136,7 +136,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 ```powershell
 npm install                # playwright (dev)
 
-npm test                   # 300 tests (293 HTTP + 7 file://) - suite completa
+npm test                   # 301 tests (294 HTTP + 7 file://) - suite completa
 node check-syntax.mjs      # sintaxis de todo el JS (incluye el <script> inline del HTML)
 npm run bump               # regenera ASSETS de sw.js + incrementa APP_VERSION y BUILD_TIME
 npm run sync-assets        # solo regenera la lista ASSETS de sw.js
