@@ -15,7 +15,7 @@ historiales que mantener en paralelo.
 
 | Cambio | Detalle |
 |--------|---------|
-| `icons/brands/` | **Nuevo** directorio con **39 logos locales** de las principales marcas (top 40 de estaciones; faltan Petrocat y GM Oil, que caen al surtidor). Incluye `SOURCES.md` con fuente, autor y licencia de cada fichero y la atribución CC BY-SA 4.0 de Ballenoil, Petroprix, Valcarce, Campsa e Iberdoex |
+| `icons/brands/` | **Nuevo** directorio con **40 logos locales** de las principales marcas (top 40 de estaciones más Carbugal; faltan Petrocat y GM Oil, que caen al surtidor). Incluye `SOURCES.md` con fuente, autor y licencia de cada fichero y la atribución CC BY-SA 4.0 de Ballenoil, Petroprix, Valcarce, Campsa e Iberdoex |
 | `js/brand-logos.js` | **Nuevo**: `BRAND_LOGOS` (slug → fichero, `ratio` y `dark`), `BRAND_ALIASES`, `brandLogoSlug()` (normaliza tildes, mojibake y sufijos por palabras completas), `brandBadgeDims()`, `brandBadgeHtml()` (logo dentro de la chapa del semáforo; si no hay logo delega en `fuelPumpSvg()`) y `detailBrandHtml()` |
 | `js/map.js`, `js/table.js`, `js/controls.js` | `stationIcon()`, `updateMarkers()`, `popupHtml()`, las dos tablas y la cabecera de la ficha usan la chapa con logo; el ancho del marcador se adapta al `ratio` del logo (entre 0.85 y 2.6 veces el alto) y la chapa oscura para logos de letras blancas (Farruco) |
 | `index.html` | Carga `js/brand-logos.js` tras `helpers.js` y antes de `map.js`; comentario de orden actualizado (20 scripts) |
@@ -32,7 +32,7 @@ historiales que mantener en paralelo.
 
 ### Qué se hizo
 
-- Se han descargado y preparado **39 logos locales** (SVG, PNG, JPG o WebP) de las marcas que concentran la mayor parte de las estaciones de España, usando Wikimedia Commons (dominio público o CC BY-SA 4.0 con atribución en `SOURCES.md`) y webs oficiales cuando no había original disponible.
+- Se han descargado y preparado **40 logos locales** (SVG, PNG, JPG o WebP) de las marcas que concentran la mayor parte de las estaciones de España, usando Wikimedia Commons (dominio público o CC BY-SA 4.0 con atribución en `SOURCES.md`) y webs oficiales cuando no había original disponible. Además del top 40 se ha añadido Carbugal, muy presente en Galicia.
 - El marcador, la fila de la tabla, la cabecera de la ficha y el popup muestran el logo dentro de la misma chapa blanca con borde verde/naranja/rojo del precio; las marcas sin logo (Petrocat, GM Oil) y los rótulos desconocidos siguen mostrando el surtidor.
 - El emparejamiento por rótulo normaliza tildes, mojibake de la API y sufijos (`BP NASSICA 365`, `BONÀREA AGRUPA`, `ASC CARBURANTES`), sin confundir marcas por palabras sueltas (`LA HAMBRE` no es HAM).
 - Los logos se precachean en el Service Worker y se versionan con la app; los titulares conservan sus marcas y el uso es solo informativo, tal como se recoge en `NOTICE`, `docs/legal/marca.md` y `icons/brands/SOURCES.md`.

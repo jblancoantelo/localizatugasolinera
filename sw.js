@@ -5,8 +5,8 @@ const CACHE = 'gasolineras-v5';
 const CDN_CACHE = 'gasolineras-cdn-v1';
 const API_HOST = 'energia.serviciosmin.gob.es';
 const API_BASE = 'https://' + API_HOST + '/ServiciosRestCarburantes/PreciosCarburantes/';
-const APP_VERSION = 80;
-const BUILD_TIME = '20261221-231433';
+const APP_VERSION = 81;
+const BUILD_TIME = '20261222-081530';
 
 importScripts('js/state.js', 'js/helpers.js', 'js/db.js', 'js/history.js');
 
@@ -49,6 +49,7 @@ const ASSETS = [
   BASE + 'icons/brands/bonarea.png',
   BASE + 'icons/brands/bp.svg',
   BASE + 'icons/brands/campsa.jpg',
+  BASE + 'icons/brands/carbugal.png',
   BASE + 'icons/brands/carrefour.svg',
   BASE + 'icons/brands/cepsa.svg',
   BASE + 'icons/brands/disa.svg',

@@ -2812,6 +2812,7 @@ async function testBrandLogos(page) {
       [' BP NASSICA 365 ', 'bp'],
       ['E.S. SHELL LA JONQUERA', 'shell'],
       ['ASC CARBURANTES', 'asc'],
+      ['CARBUGAL A GRELA', 'carbugal'],
       ['REPSOL ENERG\uFFFDA', 'repsol'],
       ['BONÀREA AGRUPA', 'bonarea'],
       ['EASY GAS', 'easygas'],

@@ -38,6 +38,7 @@ distribuyen bajo su licencia de origen:
 | bonarea | `bonarea.png` | Bonàrea Agrupa | <https://commons.wikimedia.org/wiki/File:Logo-bonarea-agrupa.png> | BonArea Agrupa | Dominio público (`PD-textlogo`) |
 | bp | `bp.svg` | BP | <https://commons.wikimedia.org/wiki/File:Bp_textlogo.svg> | BP p.l.c. | Dominio público (`PD-textlogo`) |
 | campsa | `campsa.jpg` | Campsa | <https://commons.wikimedia.org/wiki/File:Logo_de_Campsa.jpg> | Javier20223 | CC BY-SA 4.0 |
+| carbugal | `carbugal.png` | Carbugal | <https://www.carbugal.org/images/logo-small.png> | Carbugal | Web oficial · uso informativo |
 | carrefour | `carrefour.svg` | Carrefour | <https://en.wikipedia.org/wiki/File:Carrefour_Groupe.svg> | Groupe Carrefour | Dominio público (`PD-textlogo`) |
 | cepsa | `cepsa.svg` | Cepsa | <https://commons.wikimedia.org/wiki/File:Cepsa.svg> | Cepsa | Dominio público (`PD-textlogo`) |
 | disa | `disa.svg` | DISA | <https://commons.wikimedia.org/wiki/File:DISA_logo.svg> | DISA | Dominio público (`PD-textlogo`) |
