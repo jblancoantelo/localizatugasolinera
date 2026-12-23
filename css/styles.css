@@ -30,9 +30,9 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 }
 /* El emoji de cada filtro va en su propio span para poder agrandarlo sin
    tocar el tamaño del texto en mayúsculas de al lado. */
-.filter-ico { font-size: 0.9rem; line-height: 1; vertical-align: -1px; }
+.filter-ico { font-size: 1.1rem; line-height: 1; vertical-align: -1px; }
 
-.filter-sep { display: inline-block; width: 1px; height: 14px; background: #d0d0d0; margin: 0 2px; flex-shrink: 0; }
+.filter-sep { display: inline-block; width: 1px; height: 16px; background: #d0d0d0; margin: 0 2px; flex-shrink: 0; }
 .filter-group input, .filter-group select {
   padding: 0.2rem 0.35rem; border: 1px solid #d0d0d0; border-radius: 4px;
   font-size: 0.72rem; background: #fff; max-width: 115px;
@@ -52,10 +52,12 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 .filter-group .btn-primary:hover { background: #1557b0; }
 .filter-group .btn-primary.locating { background: #1557b0; }
 .filter-group .btn-active, .filter-group .btn.active { background: #fff8e1; color: #f9a825; border-color: #f9a825; }
-#resetFiltersBtn { font-size: 0.85rem; }
-/* Los iconos de acción (lupa y refrescar) se ven mejor algo más grandes que el
-   texto del resto de botones. Van juntos para que mantengan el mismo tamaño. */
-#searchToggleBtn, #refreshBtn { font-size: 0.85rem; }
+/* Los botones de solo icono del toolbar (favoritos, notificaciones,
+   comparador, geolocalización, lupa, refrescar y limpiar) comparten tamaño y
+   se ven algo más grandes que el texto del resto de botones. Van juntos para
+   que mantengan la misma proporción. */
+#favToggleBtn, #pushNotifBtn, #compareBtn, #geolocBtn,
+#searchToggleBtn, #refreshBtn, #resetFiltersBtn { font-size: 1.05rem; }
 
 .search-row {
   padding: 0.2rem 0.5rem 0.3rem;
@@ -214,13 +216,13 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 .ia-warn-btn:hover { background: #ffc107; }
 .ia-warn-btn:disabled { opacity: 0.6; cursor: wait; }
 
-.ia-refresh-btn { background: #f1f3f4; border: 1px solid #dadce0; border-radius: 4px; padding: 0.1rem 0.3rem; cursor: pointer; font-size: 0.7rem; line-height: 1.2; }
+.ia-refresh-btn { background: #f1f3f4; border: 1px solid #dadce0; border-radius: 4px; padding: 0.1rem 0.3rem; cursor: pointer; font-size: 0.85rem; line-height: 1.2; }
 .ia-refresh-btn:hover { background: #e8eaed; }
 .ia-refresh-btn:disabled { opacity: 0.5; cursor: wait; }
 .ia-models-count { font-size: 0.6rem; color: #999; }
 
 /* Borra el historial de ESTA pestaña (una clave de localStorage por proveedor) */
-.ia-clear-btn { background: #fff3e0; border: 1px solid #ffcc80; border-radius: 4px; padding: 0.1rem 0.3rem; cursor: pointer; font-size: 0.7rem; line-height: 1.2; margin-left: auto; }
+.ia-clear-btn { background: #fff3e0; border: 1px solid #ffcc80; border-radius: 4px; padding: 0.1rem 0.3rem; cursor: pointer; font-size: 0.85rem; line-height: 1.2; margin-left: auto; }
 .ia-clear-btn:hover { background: #ffe0b2; }
 
 /* Prompts rápidos: botones de la cabecera de General (icono + número), a la
@@ -332,7 +334,7 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 .cache-prov-head b { color: #2b5c8a; font-size: 0.7rem; }
 .cache-prov .cache-scroll { border: none; border-radius: 0; max-height: 220px; }
 .cache-del-prov { margin-left: auto; background: #fff3e0; color: #e65100; border: 1px solid #ffe0b2; border-radius: 4px; padding: 0.05rem 0.35rem; font-size: 0.62rem; cursor: pointer; }
-.cache-refresh { background: transparent; border: 1px solid #ccc; border-radius: 4px; cursor: pointer; font-size: 0.7rem; padding: 0 0.3rem; margin-left: 0.3rem; }
+.cache-refresh { background: transparent; border: 1px solid #ccc; border-radius: 4px; cursor: pointer; font-size: 0.85rem; padding: 0 0.3rem; margin-left: 0.3rem; }
 .cache-actions { display: flex; gap: 0.3rem; flex-wrap: wrap; margin-top: 0.4rem; }
 .config-card button.cache-danger { background: #c62828; }
 .cache-empty { font-size: 0.68rem; color: #999; padding: 0.5rem; }
@@ -365,7 +367,7 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 .update-status .reload-btn { margin-left:0.4rem; }
 .discount-row { display: flex; align-items: center; gap: 0.3rem; margin-bottom: 0.3rem; }
 .discount-row input[type="text"] { flex: 1; padding: 0.2rem 0.3rem; border: 1px solid #ddd; border-radius: 4px; font-size: 0.72rem; }
-.discountRemove { background: transparent; border: none; color: #c62828; cursor: pointer; font-size: 0.9rem; padding: 0 0.2rem; }
+.discountRemove { background: transparent; border: none; color: #c62828; cursor: pointer; font-size: 1.05rem; padding: 0 0.2rem; }
 #addDiscountBtn { margin-top: 0.3rem; }
 
 /* === Info bar === */
@@ -378,7 +380,7 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 .info-bar .pagination { margin-left: auto; display: none; align-items: center; gap: 0.2rem; }
 .info-bar .pagination button {
   background: transparent; border: 1px solid #ccc; border-radius: 3px;
-  padding: 0.1rem 0.35rem; cursor: pointer; font-size: 0.65rem;
+  padding: 0.1rem 0.35rem; cursor: pointer; font-size: 0.85rem;
 }
 .info-bar .pagination button:disabled { opacity: 0.3; cursor: default; }
 .api-status { color: #c62828; font-weight: 600; font-size: 0.68rem; line-height: 1.2; overflow-wrap: anywhere; }
@@ -405,7 +407,7 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
   border: none; background: none; transition: all 0.15s;
   display: flex; flex-direction: column; align-items: center; gap: 0.05rem;
 }
-.bottom-tab .tab-icon { font-size: 0.9rem; }
+.bottom-tab .tab-icon { font-size: 1.2rem; }
 .bottom-tab.active { color: #1a73e8; border-top: 2px solid #1a73e8; margin-top: -1px; }
 
 /* === Detail panel (bottom sheet) === */
@@ -432,7 +434,7 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 .detail-panel .detail-route:hover { background: #d2e3fc; }
 .detail-panel .fuels { display: grid; grid-template-columns: auto auto; gap: 0.05rem 0.6rem; font-size: 0.75rem; }
 .detail-panel .fuels span:nth-child(odd) { font-weight: 600; }
-.detail-panel .close-btn { position: absolute; top: 0.4rem; right: 0.6rem; cursor: pointer; font-size: 1rem; color: #999; background: none; border: none; }
+.detail-panel .close-btn { position: absolute; top: 0.4rem; right: 0.6rem; cursor: pointer; font-size: 1.2rem; color: #999; background: none; border: none; }
 
 /* === Detail tabs (Info / Histórico) === */
 .detail-panel .detail-tabs { display: flex; gap: 0; margin: 0.2rem 0 0.3rem; }
@@ -532,7 +534,7 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 .compare-head h3 { font-size: 0.92rem; color: #1a1a2e; }
 .compare-close {
   background: none; border: none; cursor: pointer; color: #999;
-  font-size: 1rem; line-height: 1; padding: 0.2rem 0.3rem; border-radius: 4px;
+  font-size: 1.2rem; line-height: 1; padding: 0.2rem 0.3rem; border-radius: 4px;
 }
 .compare-close:hover { background: #f0f0f0; color: #333; }
 .compare-controls {
@@ -690,18 +692,19 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
   .filter-group input, .filter-group select { font-size: 0.65rem; padding: 0.15rem 0.25rem; max-width: 85px; }
   #mapStyle { max-width: 125px; }
   .filter-group .btn { font-size: 0.62rem; padding: 0.15rem 0.3rem; }
-  /* Iconos del toolbar más grandes en móvil: los emoji se leen mejor y no
-     afectan a los botones con texto (marca, limpiar) porque se apuntan por id. */
-  #favToggleBtn, #pushNotifBtn, #compareBtn, #geolocBtn, #searchToggleBtn, #refreshBtn, #resetFiltersBtn { font-size: 0.95rem; }
+  /* Iconos del toolbar más grandes también en móvil: los emoji se leen mejor
+     y no afectan a los botones con texto (marca, limpiar) porque se apuntan
+     por id. */
+  #favToggleBtn, #pushNotifBtn, #compareBtn, #geolocBtn, #searchToggleBtn, #refreshBtn, #resetFiltersBtn { font-size: 1.1rem; }
   .filter-group-label { font-size: 0.8rem; }
-  .filter-ico { font-size: 1rem; }
+  .filter-ico { font-size: 1.2rem; }
   .search-row { padding: 0.1rem 0.3rem 0.2rem; }
   .search-row input { font-size: 0.7rem; padding: 0.2rem 0.35rem; }
   .table-wrap th { font-size: 0.6rem; padding: 0.2rem 0.15rem; }
   .table-wrap td { font-size: 0.62rem; padding: 0.2rem; }
   .detail-panel { font-size: 0.72rem; }
   .bottom-tab { font-size: 0.55rem; padding: 0.25rem 0.1rem; }
-  .bottom-tab .tab-icon { font-size: 0.8rem; }
+  .bottom-tab .tab-icon { font-size: 1.05rem; }
   .info-bar { font-size: 0.62rem; padding: 0.15rem 0.4rem; }
   .tab-both { flex-direction: column; }
   /* En móvil la ficha flotante tapaba las filas de la tabla de la vista Ambos;

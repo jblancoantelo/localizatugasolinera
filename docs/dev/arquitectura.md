@@ -106,7 +106,7 @@ Las tres acciones del grupo Mapa van juntas a propósito: con el ✕ en un
 `filter-group` propio se reservaba su `min-width`, empujaba la leyenda a otra
 fila en pantallas estrechas y el toolbar ganaba una línea de más.
 
-Los emoji de los grupos van en `<span class="filter-ico">` y el texto en `<span class="label-text">`: en móvil el texto se oculta (`.filter-group-label .label-text { display: none }`) y el icono se agranda a 1 rem sin afectar al texto de escritorio.
+Los emoji de los grupos van en `<span class="filter-ico">` y el texto en `<span class="label-text">`: en escritorio los iconos se ven a 1.1 rem y los botones de solo icono del toolbar a 1.05 rem; en móvil el texto se oculta (`.filter-group-label .label-text { display: none }`) y los iconos suben a 1.2 rem (botones a 1.1 rem) sin afectar al texto de escritorio. Los iconos de la barra de navegación inferior van a 1.2 rem en escritorio y 1.05 rem en móvil; el resto de controles de solo icono (cerrar ficha/modal, paginación, refrescar IA/caché, borrar descuento) también usan tamaños algo mayores.
 
 **Accesibilidad**: los botones de solo icono (favoritos, notificaciones, comparador, geolocalización, buscar, refrescar, limpiar) llevan `aria-label`, igual que los `select` de filtros y `#maxDistance`. `#favToggleBtn` mantiene `aria-pressed` y `#searchToggleBtn` `aria-expanded` sincronizados con el estado desde `controls.render()` y `main.js`.
 

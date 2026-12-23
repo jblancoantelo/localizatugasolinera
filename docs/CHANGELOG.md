@@ -11,6 +11,24 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-23] — Iconos más grandes en escritorio (toolbar, filtros y barra de navegación)
+
+| Cambio | Detalle |
+|--------|---------|
+| `css/styles.css` | En escritorio suben los iconos de filtros (`.filter-ico` 0.9 → 1.1 rem), los botones de solo icono del toolbar (`#favToggleBtn`, `#pushNotifBtn`, `#compareBtn`, `#geolocBtn`, `#searchToggleBtn`, `#refreshBtn`, `#resetFiltersBtn` a 1.05 rem), los iconos de la barra de navegación (`.bottom-tab .tab-icon` 0.9 → 1.2 rem), el separador `.filter-sep` (14 → 16 px) y los controles de solo icono de cierre, paginación, IA, caché y descuentos. Los overrides móviles se ajustan para seguir siendo iguales o mayores (botones 1.1 rem, `.filter-ico` 1.2 rem, `.tab-icon` 1.05 rem) |
+| `README.md`, `docs/dev/arquitectura.md` | Tamaños de iconos documentados para escritorio y móvil |
+| `sw.js`, `manifest.json` | `APP_VERSION` 87 → 88 y `?v=88` en los iconos |
+
+### Por qué hacía falta
+
+- En escritorio los iconos del toolbar y de la navegación inferior se veían pequeños en comparación con el móvil, donde ya se habían agrandado en un cambio anterior. Los botones de favoritos, notificaciones, comparador y geolocalización heredaban el tamaño de texto de `.filter-group .btn` (0.7 rem) y quedaban más pequeños que la lupa o el refrescar.
+
+### Qué se hizo
+
+- Se unificó el tamaño de todos los botones de solo icono del toolbar (1.05 rem en escritorio, 1.1 rem en móvil) y se agrandaron los emoji de los filtros y los iconos de las pestañas inferiores.
+- Se agrandaron también los cierres de ficha y comparador, las flechas de paginación y los botones de solo icono de IA/caché/borrar descuento, manteniendo clases y accesibilidad sin cambios.
+- Los tamaños móviles se recalibraron para no quedar por debajo de los de escritorio.
+
 ## [2026-12-22] — Etiqueta del TTL: «horas de caché de precios por provincia (no afecta al resto)»
 
 | Cambio | Detalle |
