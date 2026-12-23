@@ -1,15 +1,58 @@
-# CHANGELOG
+# Changelog
 
-Historial de cambios de **Localiza tu Gasolinera**, de la release más reciente a
-la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
+Todos los cambios relevantes de **Localiza tu Gasolinera**. Hay una entrada por cada release integrada en `main`, ordenadas de la más reciente a la más antigua.
 
-- **Visión técnica:** tabla de ficheros afectados y verificación (tests y
-  `APP_VERSION` cuando aplica).
-- **Visión funcional:** por qué hacía falta, qué se hizo y qué se decidió, en
-  lenguaje de producto.
+Cada entrada nueva tiene un **título descriptivo** y sigue este formato:
 
-Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
-historiales que mantener en paralelo.
+```md
+## [YYYY-MM-DD] — Título descriptivo del cambio
+
+| Cambio | Detalle |
+|--------|---------|
+| `ruta/fichero` | Qué se cambió y con qué detalle técnico |
+
+### Añadido
+- Lo nuevo que se incorpora (si aplica).
+
+### Cambiado
+- Lo que se modifica o reorganiza (si aplica).
+
+### Corregido
+- Lo que se arregla (si aplica).
+
+### Por qué hacía falta
+- El problema o la necesidad que motivó el cambio.
+
+### Qué se hizo
+- Qué se decidió, cómo se resolvió y qué se debe saber.
+
+- Versión **N**.
+```
+
+Las secciones `Añadido`/`Cambiado`/`Corregido` son las de siempre (solo las que apliquen) y se mantienen junto a la tabla y a `Por qué hacía falta` y `Qué se hizo`. La versión es el `APP_VERSION` de `sw.js`. Las entradas antiguas conservan su formato. Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos historiales que mantener en paralelo.
+
+## [2026-12-23] — CHANGELOG en la raíz y formato alineado con Consumo Luz
+
+| Cambio | Detalle |
+|--------|---------|
+| `CHANGELOG.md` | **Movido** desde `docs/CHANGELOG.md` a la raíz. Cabecera con el formato de entrada nueva: título, tabla de cambios, secciones `Añadido`/`Cambiado`/`Corregido` (las que apliquen), `Por qué hacía falta`, `Qué se hizo` y versión final |
+| `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `docs/ROADMAP.md`, `docs/test/TEST_PLAN.md` | Enlaces y referencias actualizados a `CHANGELOG.md` en la raíz |
+| `sw.js` | Sin cambios: es un commit solo de documentación, `APP_VERSION` sigue en 88 |
+
+### Cambiado
+- El CHANGELOG pasa a vivir en la raíz y las entradas nuevas siguen el formato de Consumo Luz, con las secciones por tipo de cambio y la versión al final.
+- Las referencias al historial en la documentación apuntan ya a `CHANGELOG.md`.
+
+### Por qué hacía falta
+- El historial estaba dentro de `docs/` y el formato de las entradas nuevas no recogía las secciones `Añadido`/`Cambiado`/`Corregido` ni la versión final que usa Consumo Luz.
+- Alinear ambos proyectos facilita redactar las entradas y leer el motivo, la solución y la versión de cada cambio.
+
+### Qué se hizo
+- Se movió `docs/CHANGELOG.md` a `CHANGELOG.md` y se actualizaron todos los enlaces y referencias del repositorio.
+- Se sustituyó la cabecera por la plantilla de formato nueva, adaptada al `APP_VERSION` numérico de esta app.
+- Las entradas antiguas conservan su formato.
+
+- Versión **88**.
 
 ## [2026-12-23] — Iconos más grandes en escritorio (toolbar, filtros y barra de navegación)
 
@@ -790,8 +833,8 @@ historiales que mantener en paralelo.
 
 | Cambio | Detalle |
 |--------|---------|
-| `docs/CHANGELOG.md` | Absorbe `docs/mejoras-petrol.md`: cada entrada conserva su tabla de ficheros y verificación (visión técnica) y suma las secciones funcionales (por qué, qué se hizo, decisiones y notas de producto). Se eliminan de las tablas las referencias al fichero absorbido |
-| `docs/mejoras-petrol.md` | **Eliminado**. Su contenido vive ahora, entrada por entrada, en `docs/CHANGELOG.md` con la misma fecha y orden |
+| `CHANGELOG.md` | Absorbe `docs/mejoras-petrol.md`: cada entrada conserva su tabla de ficheros y verificación (visión técnica) y suma las secciones funcionales (por qué, qué se hizo, decisiones y notas de producto). Se eliminan de las tablas las referencias al fichero absorbido |
+| `docs/mejoras-petrol.md` | **Eliminado**. Su contenido vive ahora, entrada por entrada, en `CHANGELOG.md` con la misma fecha y orden |
 | `README.md` | La tabla de documentación deja de enlazar `mejoras-petrol.md` y describe el CHANGELOG como historial con las dos visiones |
 | `CONTRIBUTING.md`, `AGENTS.md` | Se actualiza el flujo de documentación: ya no hay que mantener dos historiales en paralelo, solo el CHANGELOG |
 
@@ -861,7 +904,7 @@ historiales que mantener en paralelo.
 | `js/main.js` | El click en una fila de la tabla solo abre el popup y hace `panTo` si la pestaña activa tiene mapa; si no, se limita a seleccionar la estación |
 | `js/controls.js` | Al pasar de la tabla al mapa se conserva `STATE.selectedId` y el popup se abre dentro del `setTimeout` posterior a `invalidateSize()`, ya con tamaño real. Se comprueba si hay popup abierto con `map._popup.isOpen()` (Leaflet no pone `_popup` a `null` al cerrar) |
 | `docs/test/full_test.mjs` | **2 tests nuevos**: desde la tabla no se abre el popup con el mapa oculto y, al volver al mapa, el popup de la estación elegida se abre medido (sin contenido desbordado) |
-| `README.md`, `docs/CHANGELOG.md`, `docs/test/TEST_PLAN.md`, `AGENTS.md` | Documentación y contadores a **243 tests** (236 HTTP + 7 file://) |
+| `README.md`, `CHANGELOG.md`, `docs/test/TEST_PLAN.md`, `AGENTS.md` | Documentación y contadores a **243 tests** (236 HTTP + 7 file://) |
 
 ### Por qué hacía falta
 
@@ -893,7 +936,7 @@ historiales que mantener en paralelo.
 | `css/styles.css` | Nuevas reglas `.config-ia-tabs` / `.config-ia-tab` (idénticas a las de caché y log) |
 | `js/storage.js`, `js/main.js` | `initIaConfigTabs()` cambia de pestaña mostrando solo su panel; se inicializa junto a `initCacheTabs()` |
 | `docs/test/full_test.mjs` | El test de prompts abre la pestaña Prompts antes de medir el auto-crecimiento (un panel oculto no tiene layout) |
-| `README.md`, `docs/CHANGELOG.md`, `docs/test/TEST_PLAN.md`, `AGENTS.md` | Documentación actualizada: Config pasa a **7 tarjetas** |
+| `README.md`, `CHANGELOG.md`, `docs/test/TEST_PLAN.md`, `AGENTS.md` | Documentación actualizada: Config pasa a **7 tarjetas** |
 
 ### Por qué hacía falta
 
@@ -926,7 +969,7 @@ historiales que mantener en paralelo.
 | `js/controls.js` | Al volver a `tab-map`/`tab-both`, tras `invalidateSize()`, se llama a `redrawPopupCharts()` para pintar el popup con el tamaño definitivo |
 | `js/main.js` | Al activar el tab Histórico de un popup ya cargado se fuerza el repintado (antes solo se cargaba la primera vez) |
 | `docs/test/full_test.mjs` | **1 test nuevo**: con el tab oculto la gráfica no cambia de tamaño y `redrawPopupCharts()` la pinta con el ancho real |
-| `README.md`, `docs/CHANGELOG.md`, `docs/test/TEST_PLAN.md`, `AGENTS.md` | Documentación y contadores a **241 tests** (234 HTTP + 7 file://) |
+| `README.md`, `CHANGELOG.md`, `docs/test/TEST_PLAN.md`, `AGENTS.md` | Documentación y contadores a **241 tests** (234 HTTP + 7 file://) |
 
 ### Por qué hacía falta
 
@@ -957,7 +1000,7 @@ historiales que mantener en paralelo.
 | `index.html`, `js/storage.js`, `js/main.js` | Cada `.config-card` de Configuración es **colapsable**: su `<h3>` pasa a ser una cabecera clicable (también con teclado, Enter/Espacio) con un chevrón, y el contenido se envuelve en `.config-card-body`. Todos arrancan **plegados** y la nueva barra superior trae un botón (`#configToggleAllBtn`) que alterna «Abrir todos» / «Cerrar todos» |
 | `css/styles.css` | Estilos del acordeón (cabecera, chevrón que gira al abrir, body oculto) y **cada provincia del histórico** pasa a ser una tarjeta con borde, fondo y cabecera tintada, con la lista de fechas dentro (antes solo había margen y las fechas no se distinguían del bloque) |
 | `docs/test/full_test.mjs` | **2 tests nuevos**: los 9 bloques están plegados al entrar y las cabeceras abren su bloque (el botón pasa a «Cerrar todos»). Los tests que comprobaban la visibilidad de inputs de Config abren antes los bloques |
-| `README.md`, `docs/CHANGELOG.md`, `docs/test/TEST_PLAN.md`, `AGENTS.md` | Documentación y contadores a **240 tests** (233 HTTP + 7 file://) |
+| `README.md`, `CHANGELOG.md`, `docs/test/TEST_PLAN.md`, `AGENTS.md` | Documentación y contadores a **240 tests** (233 HTTP + 7 file://) |
 
 ### Por qué hacía falta
 
@@ -992,7 +1035,7 @@ historiales que mantener en paralelo.
 |--------|---------|
 | `css/styles.css` | El icono **🔄** (`#refreshBtn`) pasa a tener el **mismo tamaño que la lupa** (`#searchToggleBtn`): 0.85 rem en escritorio y 0.95 rem en móvil (≤768px), donde antes se quedaba con el tamaño de texto de `.filter-group .btn` |
 | `js/main.js` | El desplegable de marcas (`#brandFilterDropdown`) se abre alineado a la izquierda del botón y, si se saldría por la derecha de la ventana, **se alinea por el borde derecho** del botón para que se vean todos los valores. Se mide el ancho después de abrirlo (`offsetWidth`) con un margen de 4px |
-| `docs/CHANGELOG.md` | Documentación del cambio |
+| `CHANGELOG.md` | Documentación del cambio |
 
 ### Por qué hacía falta
 
@@ -1020,8 +1063,8 @@ historiales que mantener en paralelo.
 
 | Cambio | Detalle |
 |--------|---------|
-| `docs/CHANGELOG.md` | Se añaden las etapas que faltaban del historial (**2026-06-20** a **2026-07-23**): versión inicial, Propuesta D, histórico de precios, tooltips, push v1/v2, Config de caché y logs, pestaña IA con 6 proveedores, contexto del chat, cancelar/editar y claves cifradas. El documento cubre ahora todas las releases relevantes |
-| `docs/CHANGELOG.md` | Se **elimina la clave privada VAPID** que estaba escrita en la entrada de push: la app no tiene backend y no la usa. Solo queda documentada la clave pública, que no es un secreto. También se sustituye la ruta local de ejemplo (`file:///e:/Temp/...`) por una instrucción genérica |
+| `CHANGELOG.md` | Se añaden las etapas que faltaban del historial (**2026-06-20** a **2026-07-23**): versión inicial, Propuesta D, histórico de precios, tooltips, push v1/v2, Config de caché y logs, pestaña IA con 6 proveedores, contexto del chat, cancelar/editar y claves cifradas. El documento cubre ahora todas las releases relevantes |
+| `CHANGELOG.md` | Se **elimina la clave privada VAPID** que estaba escrita en la entrada de push: la app no tiene backend y no la usa. Solo queda documentada la clave pública, que no es un secreto. También se sustituye la ruta local de ejemplo (`file:///e:/Temp/...`) por una instrucción genérica |
 | `docs/legal/CLA-firmas.json` | El correo del titular pasa de la dirección personal a `jblancoantelo@users.noreply.github.com`: la firma del CLA sigue siendo válida (nombre, login y fecha se mantienen) y deja de publicarse un correo privado |
 | Cabeceras SPDX, `LICENSE`, `NOTICE`, `CONTRIBUTING.md`, `docs/legal/CLA.md`, `package.json` | **Se mantienen** el nombre y el copyright de Juan Blanco Antelo: son la atribución legal exigida por la AGPLv3 y el propio CLA, no datos accidentales. No se deben borrar sin actualizar a la vez `LICENSE`, `NOTICE` y la documentación legal |
 
@@ -1997,7 +2040,7 @@ Motivo: la validación anterior era una lista global de prefijos (`['AIza','AQ.'
 | Archivo | Cambio |
 |---------|--------|
 | `AGENTS.md` | Sección "Validación de formato por proveedor" + modelos verificados + avisos de caducidad |
-| `docs/CHANGELOG.md` | Entrada de esta corrección |
+| `CHANGELOG.md` | Entrada de esta corrección |
 
 ### Diagnóstico: por qué fallaban los chats
 

@@ -549,7 +549,7 @@ No automatizado en `full_test.mjs` (requiere el módulo real de IA). Verificado 
 | Código muerto en `checkFavoritePrices()` | Variable `currentData` construida con fetch+parse HTML pero nunca usada | Eliminado bloque redundante |
 | `navigator.serviceWorker.controller` null | TypeError si SW no ha activado al suscribirse | Añadido null check en `push-notifications.js` |
 | Validación global de prefijos de clave IA | `tryDecryptDefaultKeys()` usaba una lista global (`['AIza','AQ.','gsk_','cMHt','sk-or-']`): una clave del proveedor equivocado pasaba como "contraseña correcta" y solo fallaba al enviar | `AI_KEY_PREFIXES` por proveedor + `isAiKeyFormatValid()`; devuelve `{ keys, invalid }` y no persiste las inválidas |
-| Modelos de IA obsoletos | 11 de 15 modelos devolvían 404 / no existían / eran de pago; los 4 chats fallaban | Listas resucitadas y verificadas contra las APIs reales (ver `docs/CHANGELOG.md` 2026-09-26) |
+| Modelos de IA obsoletos | 11 de 15 modelos devolvían 404 / no existían / eran de pago; los 4 chats fallaban | Listas resucitadas y verificadas contra las APIs reales (ver `CHANGELOG.md` 2026-09-26) |
 | "Limpiar caché" no borraba nada | `dbGetAllKeys()`/`dbDelete()` sin el nombre del store → `NotFoundError` que el `catch` resolvía en silencio | `storeName` siempre primero; test que siembra claves `prov_*`/`hist_*` y comprueba que desaparecen |
 | Log de push muerto | Quedó `if (PUSH_LOG.length > 30)` al migrar al ring: `ReferenceError` en cada `logPushEvent()` | Línea eliminada; test que registra dos eventos y comprueba la UI |
 | Logs vacíos tras F5 | La restauración usaba `window.API_LOG_RING` y las `const` de nivel superior no existen en `window` | Se referencian por identificador; test con 45 entradas sembradas y recorte a 30 |

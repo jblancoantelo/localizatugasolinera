@@ -11,7 +11,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 
 > 🚀 **[Abrir la aplicación → https://jblancoantelo.github.io/localizatugasolinera/](https://jblancoantelo.github.io/localizatugasolinera/)**
 
-> 📝 **Novedades y versiones:** consulta el **[CHANGELOG](./docs/CHANGELOG.md)** para ver qué cambia en cada release (y el [roadmap](./docs/ROADMAP.md) para lo que está por venir).
+> 📝 **Novedades y versiones:** consulta el **[CHANGELOG](./CHANGELOG.md)** para ver qué cambia en cada release (y el [roadmap](./docs/ROADMAP.md) para lo que está por venir).
 
 ## Funcionalidades
 
@@ -209,7 +209,7 @@ La CI (`.github/workflows/ci.yml`) ejecuta `check-syntax.mjs`, `sync-sw-assets.m
 | [AGENTS.md](./AGENTS.md) | Núcleo de convenciones y reglas; el detalle por área vive en [`docs/dev/`](./docs/dev/) |
 | [docs/dev/](./docs/dev/) | Documentación por área (chat IA, histórico, almacenamiento, mapa, build, push, trampas, playbooks…) |
 | [docs/API.md](./docs/API.md) | Endpoints del Ministerio con ejemplos reales de respuesta |
-| [docs/CHANGELOG.md](./docs/CHANGELOG.md) | Historial de cambios con visión técnica (ficheros y verificación) y funcional (por qué y qué se hizo) |
+| [CHANGELOG.md](./CHANGELOG.md) | Historial de cambios con visión técnica (tabla de ficheros y cambios) y funcional (por qué hacía falta, qué se hizo y versión) |
 | [docs/ROADMAP.md](./docs/ROADMAP.md) | Roadmap: ideas futuras y funcionalidades exploradas |
 | [docs/PUSH_NOTIFICATIONS.md](./docs/PUSH_NOTIFICATIONS.md) | Arquitectura push (SW-based) y depuración |
 | [docs/test/TEST_PLAN.md](./docs/test/TEST_PLAN.md) | Plan de pruebas y cobertura |

@@ -2,7 +2,7 @@
 
 Ideas y mejoras exploradas para **Localiza tu Gasolinera**. No son compromisos de
 entrega: es una lista viva de lo que podría venir. Lo ya entregado está en
-[`CHANGELOG.md`](./CHANGELOG.md) (detalle técnico por release) y en
+[`CHANGELOG.md`](../CHANGELOG.md) (detalle técnico por release) y en
 [`README.md`](../README.md) (visión técnica y funcional de cada cambio).
 
 ## Chat IA — Próximas mejoras consideradas
@@ -69,7 +69,7 @@ pero no rellena ayer si el histórico falla.
 Lista heredada del antiguo plan de mejoras, revisada el 19/07/2026 y actualizada
 el 12/10/2026. El identificador (`T-xx` técnico, `F-xx` funcional) se mantiene
 para poder referenciarlo. Lo ya entregado (**T-01** parcial, **T-05**, **T-06**)
-vive en [`CHANGELOG.md`](./CHANGELOG.md); aquí solo queda lo que sigue abierto.
+vive en [`CHANGELOG.md`](../CHANGELOG.md); aquí solo queda lo que sigue abierto.
 
 ### P1 — Must (calidad crítica, bugs potenciales)
 

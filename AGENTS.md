@@ -26,7 +26,7 @@ que saber **siempre**; el detalle de cada área vive en `docs/dev/` y se lee
 
 4. **Actualizar la documentación antes de subir a main** (regla del usuario, 12/10/2026):
    - Toda funcionalidad o cambio visible debe quedar reflejado en la documentación **antes** de commitear/entregar con PR contra `main`.
-   - Revisar siempre: `README.md`, `docs/CHANGELOG.md` (entrada nueva por release, con visión técnica y funcional; absorbe el antiguo `docs/mejoras-petrol.md`), `docs/test/TEST_PLAN.md` (contadores y secciones de tests) y `AGENTS.md` (convenios nuevos o cambiados). El roadmap de ideas futuras vive en `docs/ROADMAP.md` (el README ya no lo contiene): si el cambio añade o descarta una idea, actualízalo allí.
+   - Revisar siempre: `README.md`, `CHANGELOG.md` (en la raíz; entrada nueva por release con el formato de su cabecera: tabla, secciones `Añadido`/`Cambiado`/`Corregido` si aplican, `Por qué hacía falta`, `Qué se hizo` y versión final; absorbe el antiguo `docs/mejoras-petrol.md`), `docs/test/TEST_PLAN.md` (contadores y secciones de tests) y `AGENTS.md` (convenios nuevos o cambiados). El roadmap de ideas futuras vive en `docs/ROADMAP.md` (el README ya no lo contiene): si el cambio añade o descarta una idea, actualízalo allí.
    - Si el cambio toca un área con documento propio, actualiza también su `docs/dev/<área>.md` (ver el índice): es donde vive el detalle que no cabe aquí.
    - Si el cambio toca la API del Ministerio o el push, actualizar también `docs/API.md` y `docs/PUSH_NOTIFICATIONS.md`.
    - Los **contadores de tests** (README `npm test` dice "N tests (X HTTP + 7 file://)", TEST_PLAN y el changelog) deben cuadrar con la salida real de `node docs/test/full_test.mjs`.
@@ -90,10 +90,10 @@ Romper cualquiera de estas ya ha costado un commit o un bug en producción.
 | ideas futuras y descartadas | [`docs/ROADMAP.md`](./docs/ROADMAP.md) |
 | por qué se descartó la app Android (PWA frente a TWA y nativo) | [`docs/dev/decision-android.md`](./docs/dev/decision-android.md) |
 | visión general, funcionalidades y stack | [`README.md`](./README.md) |
-| por qué de cada cambio | [`docs/CHANGELOG.md`](./docs/CHANGELOG.md) |
+| por qué de cada cambio | [`CHANGELOG.md`](./CHANGELOG.md) |
 
 Si cambias comportamiento en un área, actualiza **su** documento además de
-`README.md`, `docs/CHANGELOG.md` y `docs/test/TEST_PLAN.md`.
+`README.md`, `CHANGELOG.md` y `docs/test/TEST_PLAN.md`.
 
 ## Módulos compartidos cliente ↔ Service Worker
 
