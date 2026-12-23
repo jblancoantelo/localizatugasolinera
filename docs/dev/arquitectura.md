@@ -75,8 +75,10 @@ El test "Clase CSS + panel + botón activo en todas las vistas" detecta mismatch
 
 En `controls.js`, `setActiveTab()` cierra automáticamente:
 
-- `#detailPanel` al salir de `tab-table` o `tab-both`
+- `#detailPanel` al salir de `tab-table` o `tab-both`; también al entrar en `tab-both` en móvil (`isMobileLayout()` en `js/helpers.js`, corte de 768 px)
 - Popup del mapa (`map.closePopup()`) al salir de `tab-map` o `tab-both`
+
+En la vista `tab-both` y resolución móvil (`isMobileLayout()`), pulsar una fila no abre la ficha flotante: el clic y Enter/espacio dejan `STATE.selectedId` y abren el popup del mapa (que ya trae Información e Histórico). La ficha sigue disponible en `tab-table` y en escritorio; la regla `.tab-both .detail-panel { display: none !important; }` dentro de `@media (max-width: 768px)` evita que aparezca si el tamaño cambia con la ficha abierta.
 
 ### Movimiento reducido
 

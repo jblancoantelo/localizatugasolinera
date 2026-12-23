@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 301 tests: 294 contra HTTP + 7 contra `file://`
+- Ejecuta 302 tests: 295 contra HTTP + 7 contra `file://`
 - Empieza por la sección 18 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -87,6 +87,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 |---|--------|------|---------|-------------------|
 | 6.1 | Filas visibles | ✅ | — | #tableBothBody con todas las estaciones filtradas (155 filas) |
 | 6.2 | Click en fila → detail | ✅ | — | Bottom sheet se abre al hacer click |
+| 6.3 | Click en fila en móvil (390×844) | ✅ | — | No se abre la ficha flotante sobre la tabla; se abre el popup del mapa |
 
 ### 7. Config
 
@@ -95,7 +96,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | 7.1 | Tarjetas de configuración | ✅ | ✅ | ≥3 `.config-card` (hay 7: Descuentos, Caché, Paginación, Registro actividad, Push, IA —con pestañas Claves API / Pestañas / Prompts—, Actualización) |
 | 7.2 | Bloques colapsables | ✅ | — | Cada `.config-card` tiene `.config-card-head` y arranca plegada; el botón `#configToggleAllBtn` dice «Abrir todos» |
 | 7.3 | Abrir bloques | ✅ | — | Pulsar una cabecera abre su bloque y el botón pasa a «Cerrar todos» |
-| 7.4 | Input TTL visible, junto a datos vivos y solo para precios | ✅ | ✅ | `#cacheTtl` está entre `#cacheLiveSection` y `#cacheHistorySection`; su etiqueta indica que solo afecta a los precios |
+| 7.4 | Input TTL visible, junto a datos vivos y solo para precios | ✅ | ✅ | `#cacheTtl` está entre `#cacheLiveSection` y `#cacheHistorySection`; su etiqueta dice «por provincia (no afecta al resto)» |
 
 ### 8. Mapa
 
@@ -234,7 +235,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 
 ## Resultados actuales
 
-**301 tests — 301 ✅ 0 ❌**
+**302 tests — 302 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -249,7 +250,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | Tabla | 3 ✅ | — |
 | Detail | 4 ✅ | — |
 | Histórico | 4 ✅ | — |
-| Ambos | 2 ✅ | — |
+| Ambos | 3 ✅ | — |
 | Config | 4 ✅ | 1 ✅ |
 | Mapa | 9 ✅ | — |
 | Geo | 1 ✅ | — |
@@ -272,7 +273,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | Comparador de litros (sección 19) | 8 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 16 ✅ | — |
 | Logos de marca (sección 25) | 4 ✅ | — |
-| **Total** | **294 ✅** | **7 ✅** |
+| **Total** | **295 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 

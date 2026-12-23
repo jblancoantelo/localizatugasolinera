@@ -221,3 +221,9 @@ function debounce(fn, wait) {
   };
   return debounced;
 }
+
+// Mismo corte que la media query móvil de css/styles.css. En la vista Ambos
+// la ficha flotante tapaba la tabla en pantallas estrechas.
+function isMobileLayout() {
+  return window.matchMedia('(max-width: 768px)').matches;
+}

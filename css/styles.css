@@ -704,6 +704,9 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
   .bottom-tab .tab-icon { font-size: 0.8rem; }
   .info-bar { font-size: 0.62rem; padding: 0.15rem 0.4rem; }
   .tab-both { flex-direction: column; }
+  /* En móvil la ficha flotante tapaba las filas de la tabla de la vista Ambos;
+     la información sigue disponible en el popup del mapa. */
+  .tab-both .detail-panel { display: none !important; }
 }
 
 @media (max-width: 480px) {

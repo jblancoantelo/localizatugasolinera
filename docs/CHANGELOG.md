@@ -11,6 +11,42 @@ la más antigua. Cada entrada reúne **las dos visiones** del mismo cambio:
 Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos
 historiales que mantener en paralelo.
 
+## [2026-12-22] — Etiqueta del TTL: «horas de caché de precios por provincia (no afecta al resto)»
+
+| Cambio | Detalle |
+|--------|---------|
+| `index.html` | La etiqueta de `#cacheTtl` pasa a «horas de caché de precios por provincia (no afecta al resto)» y el `title` aclara que el histórico no caduca por este ajuste |
+| `README.md`, `docs/dev/storage-db.md`, `docs/test/TEST_PLAN.md` | Texto de la etiqueta actualizado en la documentación |
+| `docs/test/full_test.mjs` | Test 7.4 comprueba el nuevo texto («por provincia» y «no afecta al resto») |
+| `sw.js`, `manifest.json` | `APP_VERSION` 85 → 86 y `?v=86` en los iconos |
+
+### Por qué hacía falta
+
+- La etiqueta anterior hablaba de «solo afecta a los precios; no al histórico», pero el ajuste es por provincia y tampoco toca la lista de provincias, los marcadores de reintento ni el catálogo de modelos de IA. El nuevo texto deja claro que solo aplica a los precios vivos de cada provincia y que no afecta al resto.
+
+## [2026-12-22] — La ficha flotante no tapa la tabla en la vista Ambos en móvil
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/helpers.js` | Nuevo `isMobileLayout()` (`matchMedia('(max-width: 768px)')`), mismo corte que la media query móvil de `css/styles.css` |
+| `js/main.js` | En la vista `tab-both` y resolución móvil, pulsar una fila (clic o Enter/espacio) ya no llama a `showDetail()`: solo selecciona la estación y abre su popup del mapa. En `tab-table` y escritorio la ficha sigue abriéndose igual |
+| `js/controls.js` | `setActiveTab()` cierra `#detailPanel` al entrar en `tab-both` en móvil (antes podía quedar abierta al venir de la tabla) |
+| `css/styles.css` | En `@media (max-width: 768px)`, `.tab-both .detail-panel { display: none !important; }` como respaldo visual (rotación o cambio de tamaño con la ficha ya abierta) |
+| `docs/test/full_test.mjs` | Nuevo test 6.3: a 390×844, clic en fila de la tabla «Ambos» no muestra la ficha y sí abre el popup del mapa. La suite pasa a **302 tests** (295 HTTP + 7 `file://`) |
+| `docs/test/TEST_PLAN.md` | Caso 6.3 añadido, fila «Ambos» 2 → 3 y totales 301 → 302 (294 → 295 HTTP) |
+| `README.md`, `docs/dev/arquitectura.md` | Comportamiento de la ficha en la vista Ambos en móvil documentado |
+
+### Por qué hacía falta
+
+- En móvil la vista Ambos ocupa el mapa arriba (40 %) y la tabla abajo, con poco alto. Al pulsar una fila se abría la ficha flotante (`#detailPanel`) encima de la tabla y tapaba las últimas filas, dejando casi sin sitio para leer los resultados.
+- En esa vista el popup del mapa ya muestra la información de la estación y su histórico, así que la ficha flotante era redundante y molesta.
+
+### Qué se hizo
+
+- En móvil y vista Ambos, seleccionar una fila mantiene la estación seleccionada y abre/actualiza su popup en el mapa, sin abrir la ficha flotante.
+- La ficha sigue funcionando en la pestaña Tabla, en escritorio y desde el resto de accesos; al entrar en Ambos en móvil se cierra si venía abierta.
+- La regla CSS evita que la ficha aparezca si el tamaño cambia con ella ya abierta.
+
 ## [2026-12-22] — El TTL de precios se coloca junto a los datos vivos y se documenta su alcance
 
 | Cambio | Detalle |

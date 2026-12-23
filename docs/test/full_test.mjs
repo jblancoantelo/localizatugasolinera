@@ -269,6 +269,27 @@ async function testHTTP(browser, server) {
       if (btn) btn.click();
     });
     await sleep(200);
+
+    // En móvil la ficha flotante no debe tapar las filas de la tabla: al pulsar
+    // una fila solo se abre el popup del mapa (que ya trae información e histórico).
+    await page.evaluate(() => { if (STATE.map && STATE.map.closePopup) STATE.map.closePopup(); });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await sleep(200);
+    await page.evaluate(() => {
+      const row = document.querySelector('#tableBothBody tr');
+      if (row) row.click();
+    });
+    await sleep(500);
+    const mobileBoth = await page.evaluate(() => ({
+      detail: document.getElementById('detailPanel').classList.contains('show'),
+      detailVisible: getComputedStyle(document.getElementById('detailPanel')).display !== 'none',
+      popup: !!(STATE.map && STATE.map._popup && STATE.map._popup.isOpen())
+    }));
+    log('Ambos', 'En móvil la fila no abre la ficha sobre la tabla (solo popup)',
+      !mobileBoth.detail && !mobileBoth.detailVisible && mobileBoth.popup, JSON.stringify(mobileBoth));
+    await page.evaluate(() => { if (STATE.map && STATE.map.closePopup) STATE.map.closePopup(); });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await sleep(200);
   }
 
   // --- Tab: Config ---
@@ -321,7 +342,7 @@ async function testHTTP(browser, server) {
     };
   });
   log('Config', 'Input TTL visible, junto a datos vivos y solo para precios',
-    cacheTtlOk.visible && cacheTtlOk.afterLive && cacheTtlOk.beforeHist && /solo afecta a los precios/.test(cacheTtlOk.label),
+    cacheTtlOk.visible && cacheTtlOk.afterLive && cacheTtlOk.beforeHist && /por provincia/.test(cacheTtlOk.label) && /no afecta al resto/.test(cacheTtlOk.label),
     cacheTtlOk.label);
 
   // --- Tab: Mapa ---

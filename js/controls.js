@@ -180,6 +180,10 @@ function setActiveTab(tabId) {
     // su popup en cuanto el mapa tenga tamaño; en el resto de pestañas se limpia.
     if (!mapTab) STATE.selectedId = null;
   }
+  // En móvil la ficha flotante tapaba las filas de la tabla en la vista Ambos.
+  if (tabId === 'tab-both' && isMobileLayout()) {
+    document.getElementById('detailPanel').classList.remove('show');
+  }
 
   if (tabId === 'tab-ia') {
     for (const provider of [AI_GENERAL, ...Object.keys(AI_PROVIDERS)]) {

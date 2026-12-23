@@ -38,7 +38,7 @@ Caso que costó un bug: el TTL de caché (`#cacheTtl`) vivía solo en el input (
 
 ## TTL de caché de datos vivos (`#cacheTtl`)
 
-El ajuste «horas de caché de precios (solo afecta a los precios; no al histórico)»
+El ajuste «horas de caché de precios por provincia (no afecta al resto)»
 vive en Config → Caché, **entre los datos vivos y el histórico**. Su alcance exacto:
 
 - **Solo cubre las entradas `prov_<provincia>`** de IndexedDB, las que guardan los

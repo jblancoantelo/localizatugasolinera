@@ -191,7 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const id = tr.dataset.id;
     if (!id) return;
     STATE.selectedId = id;
-    showDetail(id);
+    if (!(STATE.activeTab === 'tab-both' && isMobileLayout())) showDetail(id);
     const m = STATE.markerMap[id];
     // En la vista Tabla el mapa está oculto: abrir el popup ahí lo dejaría
     // medido a 0 y al cambiar a Mapa saldría recortado. Se abre al cambiar.
@@ -207,7 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
     e.preventDefault();
     const id = tr.dataset.id;
     STATE.selectedId = id;
-    showDetail(id);
+    if (!(STATE.activeTab === 'tab-both' && isMobileLayout())) showDetail(id);
     const m = STATE.markerMap[id];
     if (m && mapTabActive()) { m.openPopup(); STATE.map.panTo(m.getLatLng()); }
   });
