@@ -40,7 +40,7 @@ Las secciones `Añadido`/`Cambiado`/`Corregido` son las de siempre (solo las que
 | `sw.js` | Sin cambios: es un commit solo de documentación, `APP_VERSION` sigue en 88 |
 
 ### Cambiado
-- El CHANGELOG pasa a vivir en la raíz y las entradas nuevas siguen el formato de Consumo Luz, con las secciones por tipo de cambio y la versión al final.
+- El CHANGELOG pasa a vivir en la raíz y las entradas nuevas siguen el formato de Consumo Luz (https://github.com/jblancoantelo/consumoluz), con las secciones por tipo de cambio y la versión al final.
 - Las referencias al historial en la documentación apuntan ya a `CHANGELOG.md`.
 
 ### Por qué hacía falta
