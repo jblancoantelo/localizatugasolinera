@@ -86,7 +86,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | # | Acción | HTTP | file:// | Resultado esperado |
 |---|--------|------|---------|-------------------|
 | 6.1 | Filas visibles | ✅ | — | #tableBothBody con todas las estaciones filtradas (155 filas) |
-| 6.2 | Click en fila → detail | ✅ | — | Bottom sheet se abre al hacer click |
+| 6.2 | Click en fila en escritorio (1280×800) | ✅ | — | No se abre la ficha flotante sobre la tabla; se abre el popup del mapa |
 | 6.3 | Click en fila en móvil (390×844) | ✅ | — | No se abre la ficha flotante sobre la tabla; se abre el popup del mapa |
 
 ### 7. Config

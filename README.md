@@ -43,7 +43,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 ### 👁️ Vista Ambos
 - Mapa y tabla sincronizados en pantalla dividida
 - Paginación compartida con la tabla (30 filas por defecto; 0 = todas)
-- En móvil, pulsar una fila abre el popup del mapa sin superponer la ficha flotante sobre la tabla
+- En la vista Ambos (escritorio y móvil), pulsar una fila abre solo el popup del mapa sin superponer la ficha flotante sobre la tabla
 
 ### 📊 Histórico de precios
 - Gráfica de evolución de precios en canvas (sin librerías externas)

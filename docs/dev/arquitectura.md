@@ -75,10 +75,10 @@ El test "Clase CSS + panel + botón activo en todas las vistas" detecta mismatch
 
 En `controls.js`, `setActiveTab()` cierra automáticamente:
 
-- `#detailPanel` al salir de `tab-table` o `tab-both`; también al entrar en `tab-both` en móvil (`isMobileLayout()` en `js/helpers.js`, corte de 768 px)
+- `#detailPanel` al salir de `tab-table` o `tab-both`; también al entrar en `tab-both` (en cualquier pantalla)
 - Popup del mapa (`map.closePopup()`) al salir de `tab-map` o `tab-both`
 
-En la vista `tab-both` y resolución móvil (`isMobileLayout()`), pulsar una fila no abre la ficha flotante: el clic y Enter/espacio dejan `STATE.selectedId` y abren el popup del mapa (que ya trae Información e Histórico). La ficha sigue disponible en `tab-table` y en escritorio; la regla `.tab-both .detail-panel { display: none !important; }` dentro de `@media (max-width: 768px)` evita que aparezca si el tamaño cambia con la ficha abierta.
+En la vista `tab-both`, pulsar una fila no abre la ficha flotante (ni en escritorio ni en móvil): el clic y Enter/espacio dejan `STATE.selectedId` y abren el popup del mapa (que ya trae Información e Histórico). La ficha sigue disponible en `tab-table`; la regla `.tab-both .detail-panel { display: none !important; }` evita que aparezca si se entra desde una ficha abierta o si cambia el tamaño de la ventana.
 
 ### Movimiento reducido
 
@@ -145,7 +145,7 @@ en móviles muy estrechos.
 - **Tabla "Ambos"**: comparte la paginación de la tabla (mismo `pageSize` y `STATE.page`)
 - **Tabla "Tabla"**: paginada (default 30) con sort dual (asc/desc)
 - **Móvil**: `orientation: any` en el manifest (la PWA gira a apaisado) y en ≤480px la tabla ya **no oculta** Localidad/Calle: `width: max-content` + scroll horizontal del `.table-wrap`
-- **Teclado**: cada `<tr>` lleva `tabindex="0"` y `:focus-visible` dibuja un contorno azul. `main.js` escucha `keydown`: con el foco en la fila, Enter o espacio abren el detalle igual que el clic (misma ruta que `showDetail()` y apertura del popup solo si el mapa está visible).
+- **Teclado**: cada `<tr>` lleva `tabindex="0"` y `:focus-visible` dibuja un contorno azul. `main.js` escucha `keydown`: con el foco en la fila, Enter o espacio abren el detalle igual que el clic (misma ruta que `showDetail()` y apertura del popup solo si el mapa está visible; en la vista Ambos no se abre la ficha, solo el popup).
 
 ### Reset filtros
 

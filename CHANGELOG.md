@@ -36,6 +36,32 @@ Cada entrada tiene un **título descriptivo** y sigue este formato:
 
 Las secciones `Añadido`/`Cambiado`/`Corregido` son las de siempre (solo las que apliquen) y se mantienen junto a la tabla y a `Por qué hacía falta` y `Qué se hizo`. La versión es el `APP_VERSION` de `sw.js`. Todas las entradas del documento siguen este formato unificado; las anteriores a la numeración `APP_VERSION` (introducida en la versión 2) figuran como versión 1. Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos historiales que mantener en paralelo.
 
+## [2026-12-24] — La vista Ambos no muestra la ficha flotante de la tabla
+
+| Cambio | Detalle |
+|--------|---------|
+| `css/styles.css` | `.tab-both .detail-panel { display: none !important; }` pasa a aplicarse en todos los tamaños de pantalla, no solo en `@media (max-width: 768px)` |
+| `js/main.js` | El clic y Enter/espacio sobre una fila de la tabla Ambos ya no llaman a `showDetail()`; mantienen `STATE.selectedId` y abren el popup del mapa |
+| `js/controls.js` | `setActiveTab()` cierra `#detailPanel` al entrar en `tab-both` en cualquier pantalla |
+| `js/helpers.js` | Se elimina `isMobileLayout()`, que solo se usaba para esta comprobación |
+| `docs/test/full_test.mjs`, `docs/test/TEST_PLAN.md` | Los tests 6.2 (escritorio) y 6.3 (móvil) comprueban que la fila de Ambos no abre la ficha y sí abre el popup del mapa |
+| `README.md`, `docs/dev/arquitectura.md`, `sw.js`, `manifest.json` | Documentación actualizada y versión 89 con `?v=89` en los iconos del manifest |
+
+### Cambiado
+
+- En la vista Ambos, pulsar una fila de la tabla abre únicamente el popup del mapa (con Información e Histórico) y no superpone la ficha flotante sobre la tabla, también en escritorio.
+
+### Por qué hacía falta
+
+- La ficha flotante de la tabla tapaba las filas de la vista Ambos; en móvil ya se había ocultado, pero en escritorio seguía apareciendo encima de la tabla aunque el popup del mapa ya muestra la misma información.
+
+### Qué se hizo
+
+- Se generalizó la ocultación de la ficha en `tab-both` a todos los tamaños de pantalla, tanto por CSS como en la lógica de clic/teclado y al cambiar de pestaña, sin afectar a la tabla normal (`tab-table`), donde la ficha sigue disponible.
+- Verificación: `node check-syntax.mjs`, `node scripts/check-docs.mjs`, `node scripts/bump-version.mjs` y la suite completa `node docs/test/full_test.mjs` (302 tests: 295 HTTP + 7 file://).
+
+- Versión **89**.
+
 ## [2026-12-24] — Changelog completo normalizado al formato único de entrada
 
 | Cambio | Detalle |

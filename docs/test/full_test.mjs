@@ -258,21 +258,24 @@ async function testHTTP(browser, server) {
   const bothRows = await page.locator('#tableBothBody tr').count();
   log('Ambos', `${bothRows} filas en tabla compacta`, bothRows > 0);
   if (bothRows > 0) {
+    // En la vista Ambos la ficha flotante no debe tapar la tabla: al pulsar
+    // una fila solo se abre el popup del mapa (que ya trae información e
+    // histórico), tanto en escritorio como en móvil.
+    await page.evaluate(() => { if (STATE.map && STATE.map.closePopup) STATE.map.closePopup(); });
     await page.evaluate(() => {
       const row = document.querySelector('#tableBothBody tr');
       if (row) row.click();
     });
     await sleep(500);
-    log('Ambos', 'Click en fila abre detail', await page.locator('#detailPanel').isVisible());
-    await page.evaluate(() => {
-      const btn = document.getElementById('detailClose');
-      if (btn) btn.click();
-    });
-    await sleep(200);
-
-    // En móvil la ficha flotante no debe tapar las filas de la tabla: al pulsar
-    // una fila solo se abre el popup del mapa (que ya trae información e histórico).
+    const desktopBoth = await page.evaluate(() => ({
+      detail: document.getElementById('detailPanel').classList.contains('show'),
+      detailVisible: getComputedStyle(document.getElementById('detailPanel')).display !== 'none',
+      popup: !!(STATE.map && STATE.map._popup && STATE.map._popup.isOpen())
+    }));
+    log('Ambos', 'En escritorio la fila no abre la ficha sobre la tabla (solo popup)',
+      !desktopBoth.detail && !desktopBoth.detailVisible && desktopBoth.popup, JSON.stringify(desktopBoth));
     await page.evaluate(() => { if (STATE.map && STATE.map.closePopup) STATE.map.closePopup(); });
+
     await page.setViewportSize({ width: 390, height: 844 });
     await sleep(200);
     await page.evaluate(() => {
