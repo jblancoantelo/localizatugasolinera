@@ -36,6 +36,32 @@ Cada entrada tiene un **título descriptivo** y sigue este formato:
 
 Las secciones `Añadido`/`Cambiado`/`Corregido` son las de siempre (solo las que apliquen) y se mantienen junto a la tabla y a `Por qué hacía falta` y `Qué se hizo`. La versión es el `APP_VERSION` de `sw.js`. Todas las entradas del documento siguen este formato unificado; las anteriores a la numeración `APP_VERSION` (introducida en la versión 2) figuran como versión 1. Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos historiales que mantener en paralelo.
 
+## [2026-12-25] — Pestaña «Horario» en el popup del mapa
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/map.js` | `popupHtml()` añade el bloque `.popup-horario` con el campo `Horario` de la API (vía `escapeHtml()`, con fallback «Horario no disponible») y un botón `.popup-tab[data-ptab="horario"]` a la derecha de Histórico |
+| `css/styles.css` | Estilo `.popup-horario` (texto de 0.78 rem, 1.4 de interlineado) |
+| `docs/test/full_test.mjs` | Popup pasa de 2 a 3 pestañas; nuevos tests de orden/activación de Horario y del render con y sin campo; el test de seguridad de `popupHtml()` incluye `Horario` malicioso |
+| `docs/test/TEST_PLAN.md`, `README.md` | Sección 11 actualizada (11.2, 11.3, 11.14, 11.15), 17.2 ampliado y contadores a 304 tests (297 HTTP + 7 file://) |
+| `docs/ROADMAP.md`, `docs/dev/arquitectura.md` | F-01 marca el popup como hecho y deja pendiente la ficha de detalle; la mención al popup en Ambos incluye Horario |
+
+### Añadido
+
+- Pestaña **Horario** en el popup del mapa, situada a la derecha de **Histórico**, que muestra el horario de apertura que devuelve la API del Ministerio por estación.
+
+### Por qué hacía falta
+
+- La API ya incluía el campo `Horario` por estación, pero la app no lo mostraba en ningún sitio; el roadmap lo tenía anotado como F-01.
+
+### Qué se hizo
+
+- Se añadió un tercer tab al popup (Información, Histórico, Horario) con su panel de contenido; el conmutador genérico de pestañas de `main.js` ya lo trata sin cambios adicionales.
+- El horario se escapa con `escapeHtml()` igual que el resto de datos externos y se muestra un texto de respaldo si la estación no trae el campo.
+- Verificación: `node check-syntax.mjs`, `node scripts/check-docs.mjs`, `node scripts/bump-version.mjs` y la suite completa `node docs/test/full_test.mjs` (304 tests: 297 HTTP + 7 file://).
+
+- Versión **90**.
+
 ## [2026-12-24] — La vista Ambos no muestra la ficha flotante de la tabla
 
 | Cambio | Detalle |

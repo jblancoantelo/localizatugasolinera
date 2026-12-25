@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 302 tests: 295 contra HTTP + 7 contra `file://`
+- Ejecuta 304 tests: 297 contra HTTP + 7 contra `file://`
 - Empieza por la sección 18 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -128,8 +128,8 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | # | Acción | HTTP | file:// | Resultado esperado |
 |---|--------|------|---------|-------------------|
 | 11.1 | Click en marcador | ✅ | — | Popup Leaflet se abre con `.popup-container` |
-| 11.2 | Barra de tabs en popup | ✅ | — | `.popup-tabs` con dos botones |
-| 11.3 | Dos tabs | ✅ | — | Información + Histórico |
+| 11.2 | Barra de tabs en popup | ✅ | — | `.popup-tabs` con tres botones |
+| 11.3 | Tres tabs | ✅ | — | Información + Histórico + Horario |
 | 11.4 | Tab activo por defecto | ✅ | — | Información es el activo inicial |
 | 11.5 | Click en Histórico | ✅ | — | Se activa el tab Histórico |
 | 11.6 | Histórico en popup | ✅ | — | Canvas dibuja gráfica o muestra error controlado |
@@ -140,6 +140,8 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | 11.11 | Enlace Cómo llegar | ✅ | — | `.popup-route` apunta a `google.com/maps/dir?…&destination=lat,lng&travelmode=driving` y abre en pestaña nueva |
 | 11.12 | Combustibles iguales a la ficha | ✅ | — | El `.dot` del popup mide y se ve igual que el de la tabla y el nombre va en negrita en dos columnas |
 | 11.13 | ✕ grande y separada | ✅ | — | La ✕ del popup mide ≥20 px y deja ≥8 px de hueco con el botón «Cómo llegar» |
+| 11.14 | Tab Horario | ✅ | — | Está a la derecha de Histórico, se activa al pulsarla y muestra el campo `Horario` de la API |
+| 11.15 | `popupHtml()` con y sin `Horario` | ✅ | — | Pinta el texto de la API escapado y cae a «Horario no disponible» si falta |
 
 ### 12. Persistencia tras F5
 
@@ -155,7 +157,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | # | Acción | HTTP | file:// | Resultado esperado |
 |---|--------|------|---------|-------------------|
 | 17.1 | `escapeHtml()` con etiquetas, comillas, `&`, `null` y `undefined` | ✅ | — | Escapa los cinco caracteres y devuelve `''` con nulos |
-| 17.2 | `popupHtml()` con `Rótulo`/`Dirección`/`Localidad` maliciosos | ✅ | — | No crea nodos `img` ni `b`; el texto queda escapado |
+| 17.2 | `popupHtml()` con `Rótulo`/`Dirección`/`Localidad`/`Horario` maliciosos | ✅ | — | No crea nodos `img`, `b` ni `script`; el texto queda escapado |
 | 17.3 | `doSort()` con una estación maliciosa | ✅ | — | Las dos tablas escapan marca, localidad y dirección |
 | 17.4 | Logs de push y API con HTML | ✅ | — | Los visores no inyectan nodos y muestran el texto literal |
 | 17.5 | Envío a Gemini y listado de modelos | ✅ | — | La clave va en `x-goog-api-key`; nunca aparece `?key=` en la URL |
@@ -235,7 +237,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 
 ## Resultados actuales
 
-**302 tests — 302 ✅ 0 ❌**
+**304 tests — 304 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -255,7 +257,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | Mapa | 9 ✅ | — |
 | Geo | 1 ✅ | — |
 | Búsqueda | 1 ✅ | 1 ✅ |
-| Popup | 14 ✅ | — |
+| Popup | 16 ✅ | — |
 | Persistencia | 6 ✅ | — |
 | Caché (limpiar caché borra de verdad) | 1 ✅ | — |
 | Push Notifications | 8 ✅ | — |
@@ -273,7 +275,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | Comparador de litros (sección 19) | 8 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 16 ✅ | — |
 | Logos de marca (sección 25) | 4 ✅ | — |
-| **Total** | **295 ✅** | **7 ✅** |
+| **Total** | **297 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 

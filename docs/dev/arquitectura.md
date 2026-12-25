@@ -78,7 +78,7 @@ En `controls.js`, `setActiveTab()` cierra automáticamente:
 - `#detailPanel` al salir de `tab-table` o `tab-both`; también al entrar en `tab-both` (en cualquier pantalla)
 - Popup del mapa (`map.closePopup()`) al salir de `tab-map` o `tab-both`
 
-En la vista `tab-both`, pulsar una fila no abre la ficha flotante (ni en escritorio ni en móvil): el clic y Enter/espacio dejan `STATE.selectedId` y abren el popup del mapa (que ya trae Información e Histórico). La ficha sigue disponible en `tab-table`; la regla `.tab-both .detail-panel { display: none !important; }` evita que aparezca si se entra desde una ficha abierta o si cambia el tamaño de la ventana.
+En la vista `tab-both`, pulsar una fila no abre la ficha flotante (ni en escritorio ni en móvil): el clic y Enter/espacio dejan `STATE.selectedId` y abren el popup del mapa (que ya trae Información, Histórico y Horario). La ficha sigue disponible en `tab-table`; la regla `.tab-both .detail-panel { display: none !important; }` evita que aparezca si se entra desde una ficha abierta o si cambia el tamaño de la ventana.
 
 ### Movimiento reducido
 

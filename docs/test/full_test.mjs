@@ -443,7 +443,7 @@ async function testHTTP(browser, server) {
   log('Popup', 'Barra .popup-tabs presente', hasTabs > 0);
 
   const tabCount = await page.locator('.leaflet-popup-content .popup-tab').count();
-  log('Popup', `Dos tabs (Información + Histórico)`, tabCount === 2);
+  log('Popup', `Tres tabs (Información + Histórico + Horario)`, tabCount === 3);
 
   const activeTab = await page.evaluate(() => {
     const active = document.querySelector('.leaflet-popup-content .popup-tab.active');
@@ -507,6 +507,40 @@ async function testHTTP(browser, server) {
   });
   log('Popup', 'Volver a Información funciona', activeTab3 === 'info');
 
+  // Pestaña Horario: a la derecha de Histórico y muestra el campo Horario de la API.
+  const horarioTab = await page.evaluate(() => {
+    const tabs = [...document.querySelectorAll('.leaflet-popup-content .popup-tab')].map(t => t.dataset.ptab);
+    const tab = document.querySelector('.leaflet-popup-content .popup-tab[data-ptab="horario"]');
+    if (tab) tab.click();
+    const content = document.querySelector('.leaflet-popup-content .popup-tab-content[data-ptab-content="horario"]');
+    const active = document.querySelector('.leaflet-popup-content .popup-tab.active');
+    return {
+      tabs,
+      active: active ? active.dataset.ptab : null,
+      visible: content ? content.style.display : null,
+      text: content ? content.textContent.trim() : ''
+    };
+  });
+  log('Popup', 'Tab Horario a la derecha de Histórico y muestra el horario de la estación',
+    horarioTab.tabs.indexOf('horario') === horarioTab.tabs.indexOf('history') + 1 &&
+      horarioTab.active === 'horario' && horarioTab.visible === 'block' && horarioTab.text.length > 0,
+    JSON.stringify(horarioTab));
+  const horarioUnit = await page.evaluate(() => {
+    const doc = new DOMParser().parseFromString(
+      popupHtml({ IDEESS: '1', 'Rótulo': 'X', 'Horario': 'L-D: 07:00-23:00' }), 'text/html');
+    const content = doc.querySelector('.popup-tab-content[data-ptab-content="horario"]');
+    const tabs = [...doc.querySelectorAll('.popup-tab')].map(t => t.dataset.ptab);
+    const emptyDoc = new DOMParser().parseFromString(popupHtml({ IDEESS: '1', 'Rótulo': 'X' }), 'text/html');
+    return {
+      text: content ? content.textContent.trim() : '',
+      tabs,
+      fallback: emptyDoc.querySelector('.popup-horario')?.textContent.trim() || ''
+    };
+  });
+  log('Popup', 'popupHtml() pinta Horario y cae a «Horario no disponible» si falta',
+    horarioUnit.text === 'L-D: 07:00-23:00' && horarioUnit.tabs.join(',') === 'info,history,horario' &&
+      horarioUnit.fallback === 'Horario no disponible', JSON.stringify(horarioUnit));
+
   // Enlace "Cómo llegar": URL de Google Maps con las coordenadas de la estación
   // y sin `origin`, para que Google use la posición actual del dispositivo.
   const popupRoute = await page.evaluate(() => {
@@ -546,16 +580,26 @@ async function testHTTP(browser, server) {
     const pd = getComputedStyle(dot), qd = getComputedStyle(probe);
     const same = ['width', 'height', 'borderRadius', 'backgroundColor'].every(k => pd[k] === qd[k]);
     probe.remove();
+    // Cuenta pistas de primer nivel: "auto minmax(0px, 1fr)" son 2 columnas
+    // (partir por espacios daría 3 por el espacio dentro de minmax).
+    const colsRaw = getComputedStyle(wrap).gridTemplateColumns;
+    let cols = 0, depth = 0;
+    for (const ch of colsRaw.trim()) {
+      if (ch === '(') depth++;
+      else if (ch === ')') depth--;
+      else if (ch === ' ' && depth === 0) cols++;
+    }
+    cols = colsRaw.trim() ? cols + 1 : 0;
     return {
       same,
       weight: getComputedStyle(row).fontWeight,
-      cols: getComputedStyle(wrap).gridTemplateColumns,
+      cols,
       rows: wrap.children.length
     };
   });
   log('Popup', 'Combustibles con el mismo punto y nombre en negrita que la tabla',
     !!fuelsLook && fuelsLook.same && Number(fuelsLook.weight) >= 600 &&
-      fuelsLook.cols.split(' ').length === 2 && fuelsLook.rows >= 4,
+      fuelsLook.cols === 2 && fuelsLook.rows >= 4,
     fuelsLook ? `punto:${fuelsLook.same} peso:${fuelsLook.weight} cols:${fuelsLook.cols} celdas:${fuelsLook.rows}` : 'sin combustibles');
 
   // La gráfica no debe pintarse mientras el popup/mapa están ocultos (dibujaría
@@ -3181,13 +3225,14 @@ async function testSecurity(page) {
       IDEESS: '1',
       'Rótulo': '<img src=x onerror="window.__pwned=1">',
       'Dirección': '<b>Calle</b>',
-      'Localidad': 'Madrid'
+      'Localidad': 'Madrid',
+      'Horario': '<script>window.__pwned=1</script>'
     });
     const doc = new DOMParser().parseFromString(html, 'text/html');
-    return { img: !!doc.querySelector('img'), b: !!doc.querySelector('b'), escapo: html.includes('&lt;img') };
+    return { img: !!doc.querySelector('img'), b: !!doc.querySelector('b'), script: !!doc.querySelector('script'), escapo: html.includes('&lt;img') && html.includes('&lt;script') };
   });
-  log('Seguridad', 'popupHtml() escapa Rótulo, Dirección y Localidad de la API',
-    popup.escapo && !popup.img && !popup.b, JSON.stringify(popup));
+  log('Seguridad', 'popupHtml() escapa Rótulo, Dirección, Localidad y Horario de la API',
+    popup.escapo && !popup.img && !popup.b && !popup.script, JSON.stringify(popup));
 
   const tabla = await page.evaluate(() => {
     const prev = { filtered: STATE.filtered, sel: STATE.selectedId, page: STATE.page };

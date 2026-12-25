@@ -115,7 +115,7 @@ vive en [`CHANGELOG.md`](../CHANGELOG.md); aquí solo queda lo que sigue abierto
 
 | ID | Mejora | Archivos afectados | Esfuerzo | Dependencias |
 |----|--------|--------------------|----------|-------------|
-| F-01 | mostrar horario en detail panel y popup | `js/table.js`, `js/map.js`, `index.html`, `css/styles.css` | 30 min | — |
+| F-01 | mostrar horario en detail panel y popup | `js/table.js`, `js/map.js`, `index.html`, `css/styles.css` | 30 min | — (popup ✅ v90; falta detail panel) |
 | F-02 | filtro por código postal | `index.html`, `js/controls.js` | 1 h | — |
 | F-03 | compartir estación (Web Share API + copia al portapapeles) | `js/table.js`, `js/map.js`, `index.html` | 1 h | — |
 | F-04 | calculadora de coste de repostaje | `js/table.js`, `index.html`, `css/styles.css` | 1 h | — |

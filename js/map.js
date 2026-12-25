@@ -140,9 +140,13 @@ function popupHtml(d) {
       <div class="popup-history-meta"></div>
     </div>
   </div>
+  <div class="popup-tab-content is-hidden" data-ptab-content="horario">
+    <div class="popup-horario">${escapeHtml(d.Horario || 'Horario no disponible')}</div>
+  </div>
   <div class="popup-tabs">
     <button class="popup-tab active" data-ptab="info">Información</button>
     <button class="popup-tab" data-ptab="history">Histórico</button>
+    <button class="popup-tab" data-ptab="horario">Horario</button>
   </div>
 </div>`;
 }
