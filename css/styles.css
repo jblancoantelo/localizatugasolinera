@@ -424,7 +424,6 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 .detail-panel.show { display: block; animation: slideUp 0.2s ease; }
 @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 .detail-panel .handle { width: 32px; height: 3px; background: #ddd; border-radius: 2px; margin: 0 auto 0.4rem; }
-.detail-panel h3 { font-size: 0.82rem; margin-bottom: 0.1rem; }
 .detail-panel .close-btn { position: absolute; top: 0.4rem; right: 0.6rem; cursor: pointer; font-size: 1.2rem; color: #999; background: none; border: none; }
 
 /* === Detail tabs (Info / Histórico) === */
@@ -462,8 +461,10 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 .detail-panel .chart-meta { font-size: 0.62rem; color: #999; text-align: right; margin-top: 2px; }
 
 /* === Station info (shared by detail panel and map popup) === */
+.station-info { font-size: 0.75rem; line-height: 1.4; font-family: system-ui, -apple-system, sans-serif; color: #1a1a2e; }
 .station-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; margin-bottom: 2px; }
 .station-title { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 0.82rem; font-weight: 700; line-height: 1.25; }
+.station-title .brand-badge { vertical-align: -0.3em; }
 .station-route {
   flex: 0 0 auto; margin: 0 0 0.1rem; padding: 0.15rem 0.5rem;
   font-size: 0.68rem; font-weight: 600; white-space: nowrap;
@@ -471,10 +472,10 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
   text-decoration: none;
 }
 .station-route:hover { background: #d2e3fc; }
-.popup-container .station-route { margin-right: 24px; }
-.station-horario { font-size: 0.74rem; line-height: 1.35; color: #444; margin: 0 0 3px; }
+.popup-container .station-route { margin-right: 24px; color: #1a73e8; }
+.station-addr { font-size: 0.72rem; color: #666; margin: 0 0 3px; }
+.station-horario { font-size: 0.74rem; line-height: 1.35; color: #444; margin: 0 0 6px; }
 .station-horario .horario-dias { font-weight: 700; color: #333; }
-.station-addr { font-size: 0.72rem; color: #666; margin: 0 0 6px; }
 .station-fuels { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.05rem 0.6rem; font-size: 0.75rem; }
 .station-fuels span:nth-child(odd) { font-weight: 600; }
 
@@ -614,15 +615,16 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
    ambos comparten .fuel-pump y se alinean con el texto de la fila, la ficha y
    el popup. */
 .table-wrap .fuel-pump, .brand-badge { vertical-align: -0.3em; margin-right: 3px; }
-.detail-panel .detail-head .brand-badge, .popup-head .brand-badge { vertical-align: middle; }
-.detail-panel .detail-head h3 .brand-badge { vertical-align: -0.3em; }
 
 /* === Leaflet overrides === */
 .leaflet-popup-content { font-size: 0.85rem; line-height: 1.4; margin: 10px 14px; }
-.leaflet-popup-content strong { display: block; margin-bottom: 3px; font-size: 0.95rem; }
+/* Solo el <strong> directo (popup de "Tu ubicación"): el título del bloque de
+   estación lleva .station-title y debe conservar el mismo tamaño que en la ficha. */
+.leaflet-popup-content > strong { display: block; margin-bottom: 3px; font-size: 0.95rem; }
 .leaflet-popup-content-wrapper { border-radius: 8px; }
 /* La ✕ por defecto (18 px) queda pegada al botón «Cómo llegar»: se agranda y
-   el pill lleva margen derecho (.popup-route) para dejar hueco entre ambos. */
+   el pill lleva margen derecho (.popup-container .station-route) para dejar
+   hueco entre ambos. */
 .leaflet-container a.leaflet-popup-close-button {
   width: 26px; height: 26px;
   font-size: 24px; line-height: 24px;

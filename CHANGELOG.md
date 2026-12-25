@@ -36,6 +36,34 @@ Cada entrada tiene un **título descriptivo** y sigue este formato:
 
 Las secciones `Añadido`/`Cambiado`/`Corregido` son las de siempre (solo las que apliquen) y se mantienen junto a la tabla y a `Por qué hacía falta` y `Qué se hizo`. La versión es el `APP_VERSION` de `sw.js`. Todas las entradas del documento siguen este formato unificado; las anteriores a la numeración `APP_VERSION` (introducida en la versión 2) figuran como versión 1. Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos historiales que mantener en paralelo.
 
+## [2026-12-25] — Horario debajo de la dirección e igualdad tipográfica de ficha y popup
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/brand-logos.js` | `stationInfoHtml()` reordena el bloque a cabecera → dirección → horario → combustibles |
+| `css/styles.css` | `.station-info` fija `font-family`, `font-size`, `line-height` y `color` compartidos; el override de Leaflet pasa a `.leaflet-popup-content > strong` para no afectar al título de la estación; se retira el `h3` sin uso y se alinea la chapa de marca igual en ambos |
+| `index.html` | `#detailTabInfo` lleva también la clase `.station-info` |
+| `docs/test/full_test.mjs` | 11.14 comprueba el horario debajo de la dirección; nuevo test que compara tamaño, peso, interlineado, familia y color calculados de ficha y popup |
+| `README.md`, `docs/test/TEST_PLAN.md`, `docs/dev/arquitectura.md` | Documentación y contadores a 306 tests (299 HTTP + 7 file://) |
+
+### Cambiado
+
+- El horario aparece ahora debajo de la dirección, tanto en la ficha de la tabla como en el popup del mapa.
+- La ficha y el popup usan exactamente la misma tipografía (tamaño, peso, interlineado, familia y color) en todos los textos del bloque Información.
+
+### Por qué hacía falta
+
+- Leaflet aplica su propia fuente al popup (`.leaflet-container` usa Helvetica) y agrandaba los `strong` (`.leaflet-popup-content strong` subía el título a 0.95 rem), así que el popup parecía otro tooltip distinto al de la tabla.
+- El horario se lee mejor debajo de la dirección.
+
+### Qué se hizo
+
+- Se aisló el estilo heredado de Leaflet: `.station-info` declara la misma familia, tamaño, interlineado y color que la ficha, y la regla de `strong` del popup se limita al hijo directo (el popup de «Tu ubicación»).
+- Se reordenó el bloque compartido y se añadió un test que compara los estilos calculados de ambos tooltips.
+- Verificación: `node check-syntax.mjs`, `node scripts/check-docs.mjs`, `node scripts/bump-version.mjs` y la suite completa `node docs/test/full_test.mjs` (306 tests: 299 HTTP + 7 file://).
+
+- Versión **92**.
+
 ## [2026-12-25] — Horario dentro de Información y ficha/popup unificados
 
 | Cambio | Detalle |

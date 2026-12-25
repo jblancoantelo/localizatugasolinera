@@ -507,17 +507,19 @@ async function testHTTP(browser, server) {
   });
   log('Popup', 'Volver a Información funciona', activeTab3 === 'info');
 
-  // Horario: dentro de Información, debajo del título, sin pestaña propia y
-  // con los días de la semana en negrita.
+  // Horario: dentro de Información, debajo de la dirección, sin pestaña propia
+  // y con los días de la semana en negrita.
   const infoHorario = await page.evaluate(() => {
     const info = document.querySelector('.leaflet-popup-content .popup-tab-content[data-ptab-content="info"]');
     const head = info && info.querySelector('.station-head');
+    const addr = info && info.querySelector('.station-addr');
     const horario = info && info.querySelector('.station-horario');
     const title = info && info.querySelector('.station-title');
     const strong = horario && horario.querySelector('.horario-dias');
     return {
       tabs: [...document.querySelectorAll('.leaflet-popup-content .popup-tab')].map(t => t.dataset.ptab),
-      afterHead: !!(head && horario && head.nextElementSibling === horario),
+      afterAddr: !!(addr && horario && addr.nextElementSibling === horario),
+      order: info ? [...info.querySelectorAll('.station-head, .station-addr, .station-horario')].map(e => e.className).join('|') : '',
       singleTabContent: !document.querySelector('.leaflet-popup-content [data-ptab="horario"], .leaflet-popup-content [data-ptab-content="horario"]'),
       text: horario ? horario.textContent.trim() : '',
       days: strong ? strong.textContent.trim() : '',
@@ -525,9 +527,10 @@ async function testHTTP(browser, server) {
       belowTitle: !!(title && horario && horario.getBoundingClientRect().top >= title.getBoundingClientRect().bottom - 1)
     };
   });
-  log('Popup', 'Horario debajo del título en Información (sin pestaña) y días en negrita',
+  log('Popup', 'Horario debajo de la dirección en Información (sin pestaña) y días en negrita',
     infoHorario.tabs.join(',') === 'info,history' && infoHorario.singleTabContent &&
-      infoHorario.afterHead && infoHorario.belowTitle && infoHorario.text.length > 0 &&
+      infoHorario.afterAddr && infoHorario.order === 'station-head|station-addr|station-horario' &&
+      infoHorario.belowTitle && infoHorario.text.length > 0 &&
       infoHorario.days.length > 0 && infoHorario.daysWeight >= 600 &&
       /^[LMXJVSD](?:\s*(?:,|-|–|a|y)\s*[LMXJVSD])*$/.test(infoHorario.days),
     JSON.stringify(infoHorario));
@@ -592,6 +595,52 @@ async function testHTTP(browser, server) {
   });
   log('Popup', 'Ficha de la tabla y popup comparten el mismo bloque Información',
     unifiedInfo.equal, JSON.stringify(unifiedInfo));
+
+  // Mismos tamaños y estilos de letra en los dos tooltips (los overrides de
+  // Leaflet no deben agrandar el título ni cambiar el interlineado).
+  const unifiedFonts = await page.evaluate(() => {
+    const popupInfo = document.querySelector('.leaflet-popup-content .station-info');
+    const hist = document.querySelector('.leaflet-popup-content .popup-tab-content[data-ptab-content="history"]');
+    const stationId = hist && hist.dataset.id;
+    if (!popupInfo || !stationId) return null;
+    const prev = {
+      id: STATE.selectedId,
+      tab: window._lastDetailTab,
+      shown: document.getElementById('detailPanel').classList.contains('show')
+    };
+    showDetail(stationId);
+    const detailInfo = document.getElementById('detailTabInfo');
+    const sels = ['.station-title', '.station-route', '.station-addr', '.station-horario', '.horario-dias', '.station-fuels'];
+    const props = ['fontSize', 'fontWeight', 'lineHeight', 'fontFamily', 'color'];
+    const collect = root => {
+      const out = {};
+      for (const sel of sels) {
+        const el = root.querySelector(sel);
+        if (!el) { out[sel] = null; continue; }
+        const cs = getComputedStyle(el);
+        out[sel] = {};
+        for (const p of props) out[sel][p] = cs[p];
+      }
+      return out;
+    };
+    const p = collect(popupInfo), d = collect(detailInfo);
+    const diffs = [];
+    for (const sel of sels) {
+      if (!p[sel] || !d[sel]) {
+        if (p[sel] !== d[sel]) diffs.push(sel + ':falta');
+        continue;
+      }
+      for (const prop of props) {
+        if (p[sel][prop] !== d[sel][prop]) diffs.push(sel + '.' + prop + ': ' + p[sel][prop] + ' != ' + d[sel][prop]);
+      }
+    }
+    STATE.selectedId = prev.id;
+    window._lastDetailTab = prev.tab;
+    if (!prev.shown) document.getElementById('detailPanel').classList.remove('show');
+    return { diffs, title: p['.station-title'] };
+  });
+  log('Popup', 'Ficha y popup tienen los mismos tamaños y estilos de letra',
+    !!unifiedFonts && unifiedFonts.diffs.length === 0, JSON.stringify(unifiedFonts));
 
   // Enlace "Cómo llegar": URL de Google Maps con las coordenadas de la estación
   // y sin `origin`, para que Google use la posición actual del dispositivo.

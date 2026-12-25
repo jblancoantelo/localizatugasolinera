@@ -164,10 +164,10 @@ function detailBrandHtml(d, isFav) {
 }
 
 // Bloque Información compartido por la ficha de la tabla y el popup del mapa:
-// misma cabecera (estrella + marca + Cómo llegar), horario (debajo del título,
-// con los días en negrita), dirección y combustibles. Con `detail` añade los
-// ids históricos de la ficha (#detailBrand, #detailRoute, #detailAddr,
-// #detailHorario y #detailFuels) para que controls.js/api.js los actualicen.
+// misma cabecera (estrella + marca + Cómo llegar), dirección, horario (con los
+// días en negrita) y combustibles. Con `detail` añade los ids históricos de la
+// ficha (#detailBrand, #detailRoute, #detailAddr, #detailHorario y
+// #detailFuels) para que controls.js/api.js los actualicen.
 function stationInfoHtml(d, isFav, detail) {
   const route = stationRouteUrl(d.Latitud, d['Longitud (WGS84)']);
   const routeHtml = route
@@ -179,7 +179,7 @@ function stationInfoHtml(d, isFav, detail) {
     <strong class="station-title"${detail ? ' id="detailBrand"' : ''}>${detailBrandHtml(d, isFav)}</strong>
     ${routeHtml}
   </div>
-  <div class="station-horario"${detail ? ' id="detailHorario"' : ''}>${formatHorarioHtml(d.Horario)}</div>
   <div class="station-addr"${detail ? ' id="detailAddr"' : ''}>${addr}</div>
+  <div class="station-horario"${detail ? ' id="detailHorario"' : ''}>${formatHorarioHtml(d.Horario)}</div>
   ${fuels.length ? `<div class="station-fuels"${detail ? ' id="detailFuels"' : ''}>${fuels.join('')}</div>` : ''}`;
 }
