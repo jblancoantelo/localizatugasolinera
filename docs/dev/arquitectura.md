@@ -139,8 +139,9 @@ en móviles muy estrechos.
 
 ### Tabla — columnas
 
-- **Tabla** (`.table-area`): Marca, Precio, Distancia, Localidad, Calle (5 columnas, sin Provincia)
-- **Ambos** (`.both-table-area`): Marca, Precio, Distancia, Localidad, Calle (5 columnas)
+- **Tabla** (`.table-area`): Marca, Precio, Distancia, Localidad, Calle, Horario (6 columnas, sin Provincia)
+- **Ambos** (`.both-table-area`): Marca, Precio, Distancia, Localidad, Calle, Horario (6 columnas)
+- **Horario**: última columna, pintada con `formatHorarioHtml(d.Horario)` (`js/helpers.js`) dentro de `td.cell-horario` (días en `strong.horario-dias`); es ordenable como el resto (`data-col="Horario"`) y cae a «Horario no disponible» si la API no lo trae
 - Paginación por defecto: 30 filas
 - **Tabla "Ambos"**: comparte la paginación de la tabla (mismo `pageSize` y `STATE.page`)
 - **Tabla "Tabla"**: paginada (default 30) con sort dual (asc/desc)

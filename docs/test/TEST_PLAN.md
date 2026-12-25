@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 306 tests: 299 contra HTTP + 7 contra `file://`
+- Ejecuta 307 tests: 300 contra HTTP + 7 contra `file://`
 - Empieza por la sección 18 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -73,6 +73,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | 4.5 | Contenido del detail | ✅ | — | `#detailBrand` contiene nombre + estrella favorito |
 | 4.6 | Cerrar detail | ✅ | — | Click ✕ cierra panel, selectedId se limpia |
 | 4.7 | Enlace Cómo llegar | ✅ | — | `#detailRoute` apunta a `google.com/maps/dir` con las coordenadas de la estación |
+| 4.8 | Horario como última columna en ambas tablas | ✅ | — | La última `<th>` de `#table` y `#tableBoth` es `data-col="Horario"`; la última celda tiene `.cell-horario` con los días en `strong.horario-dias` |
 
 ### 5. Histórico de precios (detail panel)
 
@@ -239,7 +240,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 
 ## Resultados actuales
 
-**306 tests — 306 ✅ 0 ❌**
+**307 tests — 307 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -251,7 +252,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | Datos | 1 ✅ | — |
 | Filtros | 1 ✅ | — |
 | Tabs (clase+panel+btn) | 1 ✅ | 1 ✅ |
-| Tabla | 3 ✅ | — |
+| Tabla | 4 ✅ | — |
 | Detail | 4 ✅ | — |
 | Histórico | 4 ✅ | — |
 | Ambos | 3 ✅ | — |
@@ -277,7 +278,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | Comparador de litros (sección 19) | 8 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 16 ✅ | — |
 | Logos de marca (sección 25) | 4 ✅ | — |
-| **Total** | **299 ✅** | **7 ✅** |
+| **Total** | **300 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 

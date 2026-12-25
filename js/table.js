@@ -188,7 +188,7 @@ function doSort() {
     const dot = p !== null ? brandBadgeHtml(d.Rótulo, fuelColor(p), 18) + ' ' : '';
     const star = `<span class="fav-btn${isFav?' on':''}" data-id="${escapeHtml(d.IDEESS)}">${isFav?'★':'☆'}</span> `;
     const cheapBadge = d._cheapest ? ' <span class="cheap-badge" title="Más barato de la provincia">↓</span>' : '';
-    return `<tr class="${sel}${cheap}" data-id="${escapeHtml(d.IDEESS)}" tabindex="0"><td>${star}${dot}${escapeHtml(d.Rótulo||'')}${cheapBadge}</td><td>${priceStr}</td><td>${distStr}</td><td>${escapeHtml(d.Localidad||'')}</td><td>${escapeHtml(d.Dirección||'')}</td></tr>`;
+    return `<tr class="${sel}${cheap}" data-id="${escapeHtml(d.IDEESS)}" tabindex="0"><td>${star}${dot}${escapeHtml(d.Rótulo||'')}${cheapBadge}</td><td>${priceStr}</td><td>${distStr}</td><td>${escapeHtml(d.Localidad||'')}</td><td>${escapeHtml(d.Dirección||'')}</td><td class="cell-horario">${formatHorarioHtml(d.Horario)}</td></tr>`;
   }).join('');
 
   document.querySelector('#tableBothBody').innerHTML = pageItems.map(d => {
@@ -201,7 +201,7 @@ function doSort() {
     const dot = p !== null ? brandBadgeHtml(d.Rótulo, fuelColor(p), 18) + ' ' : '';
     const star = `<span class="fav-btn${isFav?' on':''}" data-id="${escapeHtml(d.IDEESS)}">${isFav?'★':'☆'}</span> `;
     const cheapBadge = d._cheapest ? ' <span class="cheap-badge" title="Más barato de la provincia">↓</span>' : '';
-    return `<tr class="${sel}${cheap}" data-id="${escapeHtml(d.IDEESS)}" tabindex="0"><td>${star}${dot}${escapeHtml(d.Rótulo||'')}${cheapBadge}</td><td>${priceStr}</td><td>${distStr}</td><td>${escapeHtml(d.Localidad||'')}</td><td>${escapeHtml(d.Dirección||'')}</td></tr>`;
+    return `<tr class="${sel}${cheap}" data-id="${escapeHtml(d.IDEESS)}" tabindex="0"><td>${star}${dot}${escapeHtml(d.Rótulo||'')}${cheapBadge}</td><td>${priceStr}</td><td>${distStr}</td><td>${escapeHtml(d.Localidad||'')}</td><td>${escapeHtml(d.Dirección||'')}</td><td class="cell-horario">${formatHorarioHtml(d.Horario)}</td></tr>`;
   }).join('');
 
   document.querySelectorAll('#table thead th').forEach(th => {

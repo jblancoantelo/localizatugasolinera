@@ -151,6 +151,8 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 .table-wrap .fav-btn { cursor: pointer; color: #999; margin-right: 2px; user-select: none; }
 .table-wrap .fav-btn:hover { color: #f9a825; }
 .table-wrap .fav-btn.on { color: #f9a825; }
+.table-wrap .cell-horario { color: #555; }
+.table-wrap .cell-horario .horario-dias { font-weight: 700; color: #333; }
 
 /* === IA tab === */
 .ia-area { display: none; flex: 1; overflow: hidden; flex-direction: column; background: #f8f9fa; }

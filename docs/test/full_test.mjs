@@ -175,6 +175,25 @@ async function testHTTP(browser, server) {
   const rows = await page.locator('#tableBody tr').count();
   log('Tabla', `${rows} filas visibles`, rows > 0);
 
+  const horarioCol = await page.evaluate(() => {
+    const revisar = (tablaSel, bodySel) => {
+      const ths = [...document.querySelectorAll(`${tablaSel} thead th`)];
+      const ultima = ths[ths.length - 1];
+      const td = document.querySelector(`${bodySel} tr td:last-child`);
+      return {
+        esUltima: !!ultima && ultima.dataset.col === 'Horario',
+        tdHorario: !!td && td.classList.contains('cell-horario'),
+        dias: !!td && !!td.querySelector('strong.horario-dias'),
+        texto: td ? td.textContent : ''
+      };
+    };
+    return { table: revisar('#table', '#tableBody'), both: revisar('#tableBoth', '#tableBothBody') };
+  });
+  log('Tabla', 'Horario como última columna en ambas tablas',
+    horarioCol.table.esUltima && horarioCol.table.tdHorario && horarioCol.table.dias &&
+      horarioCol.both.esUltima && horarioCol.both.tdHorario && horarioCol.both.dias,
+    JSON.stringify(horarioCol));
+
   if (rows > 0) {
     // Verify default sort state
     let col = await page.evaluate(() => STATE.sortCol);

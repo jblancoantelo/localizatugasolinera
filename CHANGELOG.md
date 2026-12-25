@@ -36,6 +36,31 @@ Cada entrada tiene un **título descriptivo** y sigue este formato:
 
 Las secciones `Añadido`/`Cambiado`/`Corregido` son las de siempre (solo las que apliquen) y se mantienen junto a la tabla y a `Por qué hacía falta` y `Qué se hizo`. La versión es el `APP_VERSION` de `sw.js`. Todas las entradas del documento siguen este formato unificado; las anteriores a la numeración `APP_VERSION` (introducida en la versión 2) figuran como versión 1. Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos historiales que mantener en paralelo.
 
+## [2026-12-25] — Horario como última columna de las tablas
+
+| Cambio | Detalle |
+|--------|---------|
+| `index.html` | `#table` y `#tableBoth` añaden `<th data-col="Horario">Horario</th>` al final |
+| `js/table.js` | `doSort()` pinta la celda `td.cell-horario` con `formatHorarioHtml(d.Horario)` en las dos tablas |
+| `css/styles.css` | `.table-wrap .cell-horario` y `.horario-dias` en negrita para la nueva columna |
+| `docs/test/full_test.mjs` | Nuevo test 4.8: Horario es la última columna en ambas tablas y lleva los días en negrita |
+| `README.md`, `docs/test/TEST_PLAN.md`, `docs/dev/arquitectura.md` | Columnas actualizadas a 6 y contadores a 307 tests (300 HTTP + 7 file://) |
+
+### Añadido
+
+- El horario de cada estación aparece como última columna de las tablas de la vista Tabla y de la vista Ambos, con los días de la semana en negrita.
+
+### Por qué hacía falta
+
+- El horario solo se veía al abrir la ficha o el popup de cada estación; verlo en la tabla permite comparar qué estaciones están abiertas sin abrir una por una.
+
+### Qué se hizo
+
+- Se añadió la columna `Horario` al final de las dos tablas, ordenable como el resto de columnas (ordena sobre el texto original `d.Horario`) y renderizada con `formatHorarioHtml()` para escapar el dato y marcar los días.
+- Verificación: `node check-syntax.mjs`, `node scripts/bump-version.mjs` y la suite completa `node docs/test/full_test.mjs` (307 tests: 300 HTTP + 7 file://).
+
+- Versión **93**.
+
 ## [2026-12-25] — Horario debajo de la dirección e igualdad tipográfica de ficha y popup
 
 | Cambio | Detalle |
