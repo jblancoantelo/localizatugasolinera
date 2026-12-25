@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 304 tests: 297 contra HTTP + 7 contra `file://`
+- Ejecuta 305 tests: 298 contra HTTP + 7 contra `file://`
 - Empieza por la sección 18 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -128,8 +128,8 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | # | Acción | HTTP | file:// | Resultado esperado |
 |---|--------|------|---------|-------------------|
 | 11.1 | Click en marcador | ✅ | — | Popup Leaflet se abre con `.popup-container` |
-| 11.2 | Barra de tabs en popup | ✅ | — | `.popup-tabs` con tres botones |
-| 11.3 | Tres tabs | ✅ | — | Información + Histórico + Horario |
+| 11.2 | Barra de tabs en popup | ✅ | — | `.popup-tabs` con dos botones |
+| 11.3 | Dos tabs | ✅ | — | Información + Histórico |
 | 11.4 | Tab activo por defecto | ✅ | — | Información es el activo inicial |
 | 11.5 | Click en Histórico | ✅ | — | Se activa el tab Histórico |
 | 11.6 | Histórico en popup | ✅ | — | Canvas dibuja gráfica o muestra error controlado |
@@ -137,11 +137,12 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | 11.8 | Gráfica oculta y repintado | ✅ | — | Oculta (popup cerrado / otra pestaña) no pinta con tamaño de respaldo y `redrawPopupCharts()` la repinta al tamaño real |
 | 11.9 | Click en fila desde la tabla | ✅ | — | Con el mapa oculto (`tab-table`) no se abre el popup; `STATE.selectedId` se conserva |
 | 11.10 | Tabla → Mapa | ✅ | — | Al volver a `tab-map` el popup se abre ya medido (sin texto fuera del fondo blanco) |
-| 11.11 | Enlace Cómo llegar | ✅ | — | `.popup-route` apunta a `google.com/maps/dir?…&destination=lat,lng&travelmode=driving` y abre en pestaña nueva |
+| 11.11 | Enlace Cómo llegar | ✅ | — | `.station-route` apunta a `google.com/maps/dir?…&destination=lat,lng&travelmode=driving`, va dentro de `.station-head` y abre en pestaña nueva |
 | 11.12 | Combustibles iguales a la ficha | ✅ | — | El `.dot` del popup mide y se ve igual que el de la tabla y el nombre va en negrita en dos columnas |
 | 11.13 | ✕ grande y separada | ✅ | — | La ✕ del popup mide ≥20 px y deja ≥8 px de hueco con el botón «Cómo llegar» |
-| 11.14 | Tab Horario | ✅ | — | Está a la derecha de Histórico, se activa al pulsarla y muestra el campo `Horario` de la API |
-| 11.15 | `popupHtml()` con y sin `Horario` | ✅ | — | Pinta el texto de la API escapado y cae a «Horario no disponible» si falta |
+| 11.14 | Horario en Información | ✅ | — | Debajo del título (`.station-horario` tras `.station-head`), sin pestaña propia, y los días en negrita (`.horario-dias`) |
+| 11.15 | `formatHorarioHtml()` | ✅ | — | Marca los días de uno o varios tramos, escapa HTML y cae a «Horario no disponible» si falta |
+| 11.16 | Ficha y popup unificados | ✅ | — | `showDetail()` y `popupHtml()` generan el mismo bloque `.station-info` (cabecera, horario, dirección y combustibles; salvo los ids de la ficha) |
 
 ### 12. Persistencia tras F5
 
@@ -237,7 +238,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 
 ## Resultados actuales
 
-**304 tests — 304 ✅ 0 ❌**
+**305 tests — 305 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -257,7 +258,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | Mapa | 9 ✅ | — |
 | Geo | 1 ✅ | — |
 | Búsqueda | 1 ✅ | 1 ✅ |
-| Popup | 16 ✅ | — |
+| Popup | 17 ✅ | — |
 | Persistencia | 6 ✅ | — |
 | Caché (limpiar caché borra de verdad) | 1 ✅ | — |
 | Push Notifications | 8 ✅ | — |
@@ -275,7 +276,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | Comparador de litros (sección 19) | 8 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 16 ✅ | — |
 | Logos de marca (sección 25) | 4 ✅ | — |
-| **Total** | **297 ✅** | **7 ✅** |
+| **Total** | **298 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 

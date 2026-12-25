@@ -425,18 +425,6 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 .detail-panel .handle { width: 32px; height: 3px; background: #ddd; border-radius: 2px; margin: 0 auto 0.4rem; }
 .detail-panel h3 { font-size: 0.82rem; margin-bottom: 0.1rem; }
-.detail-panel .detail-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-.detail-panel .detail-head h3 { flex: 1 1 auto; min-width: 0; margin: 0 0 0.1rem; }
-.detail-panel .addr { font-size: 0.72rem; color: #666; margin-bottom: 0.3rem; }
-.detail-panel .detail-route {
-  flex: 0 0 auto; margin: 0 0 0.1rem; padding: 0.15rem 0.5rem;
-  font-size: 0.68rem; font-weight: 600; white-space: nowrap;
-  color: #1a73e8; background: #e8f0fe; border-radius: 999px;
-  text-decoration: none;
-}
-.detail-panel .detail-route:hover { background: #d2e3fc; }
-.detail-panel .fuels { display: grid; grid-template-columns: auto auto; gap: 0.05rem 0.6rem; font-size: 0.75rem; }
-.detail-panel .fuels span:nth-child(odd) { font-weight: 600; }
 .detail-panel .close-btn { position: absolute; top: 0.4rem; right: 0.6rem; cursor: pointer; font-size: 1.2rem; color: #999; background: none; border: none; }
 
 /* === Detail tabs (Info / Histórico) === */
@@ -473,21 +461,25 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 }
 .detail-panel .chart-meta { font-size: 0.62rem; color: #999; text-align: right; margin-top: 2px; }
 
-/* === Map popup tabs === */
-.popup-container { min-width: 260px; }
-.popup-addr { font-size: 0.72rem; color: #666; margin: 0 0 6px; }
-.popup-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; margin-bottom: 2px; }
-.popup-head strong { flex: 1 1 auto; min-width: 0; margin-bottom: 0; }
-.popup-route {
-  flex: 0 0 auto; margin: 0 24px 0 0; padding: 2px 8px;
+/* === Station info (shared by detail panel and map popup) === */
+.station-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; margin-bottom: 2px; }
+.station-title { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 0.82rem; font-weight: 700; line-height: 1.25; }
+.station-route {
+  flex: 0 0 auto; margin: 0 0 0.1rem; padding: 0.15rem 0.5rem;
   font-size: 0.68rem; font-weight: 600; white-space: nowrap;
   color: #1a73e8; background: #e8f0fe; border-radius: 999px;
   text-decoration: none;
 }
-.popup-route:hover { background: #d2e3fc; }
-.popup-fuels { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.05rem 0.6rem; font-size: 0.75rem; }
-.popup-fuels span:nth-child(odd) { font-weight: 600; }
-.popup-horario { font-size: 0.78rem; line-height: 1.4; padding: 6px 0 2px; color: #333; }
+.station-route:hover { background: #d2e3fc; }
+.popup-container .station-route { margin-right: 24px; }
+.station-horario { font-size: 0.74rem; line-height: 1.35; color: #444; margin: 0 0 3px; }
+.station-horario .horario-dias { font-weight: 700; color: #333; }
+.station-addr { font-size: 0.72rem; color: #666; margin: 0 0 6px; }
+.station-fuels { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.05rem 0.6rem; font-size: 0.75rem; }
+.station-fuels span:nth-child(odd) { font-weight: 600; }
+
+/* === Map popup tabs === */
+.popup-container { min-width: 260px; }
 .popup-tabs { display: flex; margin-top: 6px; border-top: 1px solid #eee; }
 .popup-tab { flex: 1; text-align: center; padding: 4px 2px; cursor: pointer; font-size: 0.68rem; color: #888; border: none; background: none; transition: all 0.15s; border-radius: 0; }
 .popup-tab.active { color: #1a73e8; font-weight: 600; border-bottom: 2px solid #1a73e8; }

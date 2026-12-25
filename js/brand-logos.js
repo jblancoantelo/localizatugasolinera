@@ -162,3 +162,24 @@ function detailBrandHtml(d, isFav) {
   return '<span class="fav-btn' + (isFav ? ' on' : '') + '" data-id="' + escapeHtml(d.IDEESS) + '">' + (isFav ? '★' : '☆') + '</span> ' +
     badge + ' ' + escapeHtml(d.Rótulo || '');
 }
+
+// Bloque Información compartido por la ficha de la tabla y el popup del mapa:
+// misma cabecera (estrella + marca + Cómo llegar), horario (debajo del título,
+// con los días en negrita), dirección y combustibles. Con `detail` añade los
+// ids históricos de la ficha (#detailBrand, #detailRoute, #detailAddr,
+// #detailHorario y #detailFuels) para que controls.js/api.js los actualicen.
+function stationInfoHtml(d, isFav, detail) {
+  const route = stationRouteUrl(d.Latitud, d['Longitud (WGS84)']);
+  const routeHtml = route
+    ? `<a class="station-route"${detail ? ' id="detailRoute"' : ''} href="${route}" target="_blank" rel="noopener noreferrer">🧭 Cómo llegar</a>`
+    : '';
+  const addr = [d.Dirección, d.Localidad, d.Provincia].filter(Boolean).map(escapeHtml).join(', ');
+  const fuels = allFuelsHtml(d);
+  return `<div class="station-head">
+    <strong class="station-title"${detail ? ' id="detailBrand"' : ''}>${detailBrandHtml(d, isFav)}</strong>
+    ${routeHtml}
+  </div>
+  <div class="station-horario"${detail ? ' id="detailHorario"' : ''}>${formatHorarioHtml(d.Horario)}</div>
+  <div class="station-addr"${detail ? ' id="detailAddr"' : ''}>${addr}</div>
+  ${fuels.length ? `<div class="station-fuels"${detail ? ' id="detailFuels"' : ''}>${fuels.join('')}</div>` : ''}`;
+}

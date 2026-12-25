@@ -36,6 +36,36 @@ Cada entrada tiene un **título descriptivo** y sigue este formato:
 
 Las secciones `Añadido`/`Cambiado`/`Corregido` son las de siempre (solo las que apliquen) y se mantienen junto a la tabla y a `Por qué hacía falta` y `Qué se hizo`. La versión es el `APP_VERSION` de `sw.js`. Todas las entradas del documento siguen este formato unificado; las anteriores a la numeración `APP_VERSION` (introducida en la versión 2) figuran como versión 1. Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos historiales que mantener en paralelo.
 
+## [2026-12-25] — Horario dentro de Información y ficha/popup unificados
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/brand-logos.js` | Nuevo `stationInfoHtml()` compartido por la ficha de la tabla y el popup del mapa: cabecera `.station-head`, horario `.station-horario` debajo del título, dirección `.station-addr` y combustibles `.station-fuels` |
+| `js/helpers.js` | `allFuelsHtml()` movido aquí para compartirlo; nuevo `formatHorarioHtml()` que escapa el horario y marca los días de la semana con `<strong class="horario-dias">` |
+| `js/map.js` | `popupHtml()` usa `stationInfoHtml()` y vuelve a tener solo dos pestañas (Información + Histórico); desaparece la pestaña y el bloque Horario |
+| `js/table.js`, `index.html`, `js/controls.js`, `js/api.js` | `showDetail()` y el refresco de la ficha pintan `stationInfoHtml(..., true)` en `#detailTabInfo`; `toggleFavorite()` actualiza `#detailBrand` con guarda de nulo |
+| `css/styles.css` | Estilos unificados `.station-*` para ficha y popup (se eliminan `.popup-*` y `.detail-panel .fuels/.detail-head/...` duplicados); `.horario-dias` en negrita |
+| `docs/test/full_test.mjs` | Tests de popup actualizados: dos pestañas, horario bajo el título con días en negrita, `formatHorarioHtml()`, igualdad del bloque Información entre ficha y popup |
+| `README.md`, `docs/test/TEST_PLAN.md`, `docs/dev/arquitectura.md`, `docs/ROADMAP.md` | Documentación actualizada; contadores a 305 tests (298 HTTP + 7 file://); F-01 completada |
+
+### Cambiado
+
+- El horario deja de ser una pestaña del popup: aparece debajo del título en la pestaña Información, tanto en el popup del mapa como en la ficha de la tabla.
+- La ficha de la tabla y el popup del mapa comparten ahora el mismo generador y las mismas clases CSS para su bloque de información (marca, ruta, horario, dirección y combustibles).
+- Los días del horario (`L-D`, `L-V`, `L`, etc.) se muestran en negrita.
+
+### Por qué hacía falta
+
+- La tercera pestaña del popup quedaba fea y el horario es un dato corto que se lee mejor junto al título; además la ficha de la tabla y el popup tenían marcado y estilos duplicados que podían divergir.
+
+### Qué se hizo
+
+- Se extrajo `stationInfoHtml()` como único renderizador del bloque Información, con un modo `detail` que añade los ids históricos de la ficha (`#detailBrand`, `#detailRoute`, `#detailHorario`, `#detailAddr`, `#detailFuels`).
+- Se añadió `formatHorarioHtml()` con escapado de HTML y reconocimiento de días/rangos antes de cada `:`, y se movió `allFuelsHtml()` a `js/helpers.js` para compartirlo.
+- Verificación: `node check-syntax.mjs`, `node scripts/check-docs.mjs`, `node scripts/bump-version.mjs` y la suite completa `node docs/test/full_test.mjs` (305 tests: 298 HTTP + 7 file://).
+
+- Versión **91**.
+
 ## [2026-12-25] — Pestaña «Horario» en el popup del mapa
 
 | Cambio | Detalle |

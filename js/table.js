@@ -49,37 +49,14 @@ function fuelsHtml(d) {
   return items;
 }
 
-function allFuelsHtml(d) {
-  const items = [];
-  for (const [n, key] of FUEL_NAMES) {
-    const display = getFuelPriceDisplay(d, key);
-    if (display !== null) {
-      const dv = getDiscountedFuelPrice(d, key);
-      items.push(`<span><span class="dot ${fuelColor(dv)}"></span> ${n}</span><span>${display}</span>`);
-    }
-  }
-  return items;
-}
-
 function showDetail(id) {
   const s = STATE;
   const d = s.data.find(x => String(x.IDEESS) === String(id));
   if (!d) return;
   s.selectedId = d.IDEESS;
-  const items = allFuelsHtml(d);
-  if (!items.length) return;
+  if (!allFuelsHtml(d).length) return;
   const isFav = s.favorites.includes(d.IDEESS);
-  document.getElementById('detailBrand').innerHTML = detailBrandHtml(d, isFav);
-  document.getElementById('detailAddr').textContent = [d.Dirección, d.Localidad, d.Provincia].filter(Boolean).join(', ');
-  const route = stationRouteUrl(d.Latitud, d['Longitud (WGS84)']);
-  const routeEl = document.getElementById('detailRoute');
-  if (route) {
-    routeEl.href = route;
-    routeEl.style.display = '';
-  } else {
-    routeEl.style.display = 'none';
-  }
-  document.getElementById('detailFuels').innerHTML = items.join('');
+  document.getElementById('detailTabInfo').innerHTML = stationInfoHtml(d, isFav, true);
   document.getElementById('detailPanel').classList.add('show');
   const lastTab = window._lastDetailTab || 'info';
   switchDetailTab(lastTab);

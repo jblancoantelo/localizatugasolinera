@@ -452,8 +452,8 @@ async function fetchProvinceData(provinceName, options) {
       STATE.selectedId = null;
       detailPanel.classList.remove('show');
     } else if (keepFilters) {
-      const items = allFuelsHtml(station);
-      if (items.length) document.getElementById('detailFuels').innerHTML = items.join('');
+      document.getElementById('detailTabInfo').innerHTML =
+        stationInfoHtml(station, STATE.favorites.includes(station.IDEESS), true);
     }
   }
   if (shouldBgRefresh) refreshProvinceInBackground(provinceName);

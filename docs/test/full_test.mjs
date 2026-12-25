@@ -443,7 +443,7 @@ async function testHTTP(browser, server) {
   log('Popup', 'Barra .popup-tabs presente', hasTabs > 0);
 
   const tabCount = await page.locator('.leaflet-popup-content .popup-tab').count();
-  log('Popup', `Tres tabs (Información + Histórico + Horario)`, tabCount === 3);
+  log('Popup', `Dos tabs (Información + Histórico)`, tabCount === 2);
 
   const activeTab = await page.evaluate(() => {
     const active = document.querySelector('.leaflet-popup-content .popup-tab.active');
@@ -507,44 +507,96 @@ async function testHTTP(browser, server) {
   });
   log('Popup', 'Volver a Información funciona', activeTab3 === 'info');
 
-  // Pestaña Horario: a la derecha de Histórico y muestra el campo Horario de la API.
-  const horarioTab = await page.evaluate(() => {
-    const tabs = [...document.querySelectorAll('.leaflet-popup-content .popup-tab')].map(t => t.dataset.ptab);
-    const tab = document.querySelector('.leaflet-popup-content .popup-tab[data-ptab="horario"]');
-    if (tab) tab.click();
-    const content = document.querySelector('.leaflet-popup-content .popup-tab-content[data-ptab-content="horario"]');
-    const active = document.querySelector('.leaflet-popup-content .popup-tab.active');
+  // Horario: dentro de Información, debajo del título, sin pestaña propia y
+  // con los días de la semana en negrita.
+  const infoHorario = await page.evaluate(() => {
+    const info = document.querySelector('.leaflet-popup-content .popup-tab-content[data-ptab-content="info"]');
+    const head = info && info.querySelector('.station-head');
+    const horario = info && info.querySelector('.station-horario');
+    const title = info && info.querySelector('.station-title');
+    const strong = horario && horario.querySelector('.horario-dias');
     return {
-      tabs,
-      active: active ? active.dataset.ptab : null,
-      visible: content ? content.style.display : null,
-      text: content ? content.textContent.trim() : ''
+      tabs: [...document.querySelectorAll('.leaflet-popup-content .popup-tab')].map(t => t.dataset.ptab),
+      afterHead: !!(head && horario && head.nextElementSibling === horario),
+      singleTabContent: !document.querySelector('.leaflet-popup-content [data-ptab="horario"], .leaflet-popup-content [data-ptab-content="horario"]'),
+      text: horario ? horario.textContent.trim() : '',
+      days: strong ? strong.textContent.trim() : '',
+      daysWeight: strong ? Number(getComputedStyle(strong).fontWeight) : 0,
+      belowTitle: !!(title && horario && horario.getBoundingClientRect().top >= title.getBoundingClientRect().bottom - 1)
     };
   });
-  log('Popup', 'Tab Horario a la derecha de Histórico y muestra el horario de la estación',
-    horarioTab.tabs.indexOf('horario') === horarioTab.tabs.indexOf('history') + 1 &&
-      horarioTab.active === 'horario' && horarioTab.visible === 'block' && horarioTab.text.length > 0,
-    JSON.stringify(horarioTab));
+  log('Popup', 'Horario debajo del título en Información (sin pestaña) y días en negrita',
+    infoHorario.tabs.join(',') === 'info,history' && infoHorario.singleTabContent &&
+      infoHorario.afterHead && infoHorario.belowTitle && infoHorario.text.length > 0 &&
+      infoHorario.days.length > 0 && infoHorario.daysWeight >= 600 &&
+      /^[LMXJVSD](?:\s*(?:,|-|–|a|y)\s*[LMXJVSD])*$/.test(infoHorario.days),
+    JSON.stringify(infoHorario));
   const horarioUnit = await page.evaluate(() => {
     const doc = new DOMParser().parseFromString(
       popupHtml({ IDEESS: '1', 'Rótulo': 'X', 'Horario': 'L-D: 07:00-23:00' }), 'text/html');
-    const content = doc.querySelector('.popup-tab-content[data-ptab-content="horario"]');
-    const tabs = [...doc.querySelectorAll('.popup-tab')].map(t => t.dataset.ptab);
-    const emptyDoc = new DOMParser().parseFromString(popupHtml({ IDEESS: '1', 'Rótulo': 'X' }), 'text/html');
+    const info = doc.querySelector('.popup-tab-content[data-ptab-content="info"]');
+    const multi = formatHorarioHtml('L-V: 08:00-14:00, S: 09:00-13:00');
+    const empty = formatHorarioHtml('');
+    const malo = formatHorarioHtml('L: <script>alert(1)</script>');
+    const docMulti = new DOMParser().parseFromString(multi, 'text/html');
     return {
-      text: content ? content.textContent.trim() : '',
-      tabs,
-      fallback: emptyDoc.querySelector('.popup-horario')?.textContent.trim() || ''
+      html: info ? info.querySelector('.station-horario')?.innerHTML || '' : '',
+      tabs: [...doc.querySelectorAll('.popup-tab')].map(t => t.dataset.ptab),
+      multiDays: [...docMulti.querySelectorAll('.horario-dias')].map(e => e.textContent),
+      empty,
+      malo,
+      maloScript: !!docMulti.querySelector('script') || malo.includes('<script>')
     };
   });
-  log('Popup', 'popupHtml() pinta Horario y cae a «Horario no disponible» si falta',
-    horarioUnit.text === 'L-D: 07:00-23:00' && horarioUnit.tabs.join(',') === 'info,history,horario' &&
-      horarioUnit.fallback === 'Horario no disponible', JSON.stringify(horarioUnit));
+  log('Popup', 'formatHorarioHtml() marca los días en negrita, escapa y tiene respaldo',
+    horarioUnit.html === '<strong class="horario-dias">L-D</strong>: 07:00-23:00' &&
+      horarioUnit.tabs.join(',') === 'info,history' &&
+      horarioUnit.multiDays.join('|') === 'L-V|S' &&
+      horarioUnit.empty === 'Horario no disponible' &&
+      horarioUnit.malo.includes('&lt;script&gt;') && !horarioUnit.maloScript,
+    JSON.stringify(horarioUnit));
+
+  // Ficha de la tabla y popup del mapa generan el mismo bloque Información.
+  const unifiedInfo = await page.evaluate(() => {
+    const prev = {
+      data: STATE.data, filtered: STATE.filtered, selectedId: STATE.selectedId,
+      selectedFuel: STATE.selectedFuel, favorites: STATE.favorites.slice()
+    };
+    const st = {
+      IDEESS: '9901', 'Rótulo': 'Estación unificada', 'Dirección': 'Calle Única 1',
+      'Localidad': 'Madrid', 'Provincia': 'Madrid', 'Latitud': '40,4168',
+      'Longitud (WGS84)': '-3,7038', 'Horario': 'L-D: 08:00-20:00',
+      'Precio Gasolina 95 E5': '1,500', 'Precio Gasoleo A': '1,450'
+    };
+    STATE.selectedFuel = '';
+    STATE.favorites = [];
+    STATE.data = [st];
+    STATE.filtered = [st];
+    showDetail('9901');
+    const detailHtml = document.getElementById('detailTabInfo').innerHTML;
+    const popup = new DOMParser().parseFromString(popupHtml(st), 'text/html');
+    const popupInfo = popup.querySelector('.station-info')?.innerHTML || '';
+    document.getElementById('detailPanel').classList.remove('show');
+    STATE.data = prev.data;
+    STATE.filtered = prev.filtered;
+    STATE.selectedId = prev.selectedId;
+    STATE.selectedFuel = prev.selectedFuel;
+    STATE.favorites = prev.favorites;
+    const norm = s => s.replace(/\s+id="[^"]*"/g, '').replace(/\s+/g, ' ').trim();
+    const d = norm(detailHtml), p = norm(popupInfo);
+    return {
+      equal: d === p && d.includes('station-head') && d.includes('station-horario') &&
+        d.includes('station-addr') && d.includes('station-fuels'),
+      detail: d.slice(0, 160), popup: p.slice(0, 160)
+    };
+  });
+  log('Popup', 'Ficha de la tabla y popup comparten el mismo bloque Información',
+    unifiedInfo.equal, JSON.stringify(unifiedInfo));
 
   // Enlace "Cómo llegar": URL de Google Maps con las coordenadas de la estación
   // y sin `origin`, para que Google use la posición actual del dispositivo.
   const popupRoute = await page.evaluate(() => {
-    const a = document.querySelector('.leaflet-popup-content .popup-route');
+    const a = document.querySelector('.leaflet-popup-content .station-route');
     if (!a) return null;
     const close = document.querySelector('.leaflet-container a.leaflet-popup-close-button');
     const ar = a.getBoundingClientRect();
@@ -552,7 +604,7 @@ async function testHTTP(browser, server) {
     return {
       href: a.getAttribute('href'),
       target: a.getAttribute('target'),
-      inHead: !!a.closest('.popup-head'),
+      inHead: !!a.closest('.station-head'),
       closeFont: close ? parseFloat(getComputedStyle(close).fontSize) : 0,
       gap: cr ? Math.round(cr.left - ar.right) : -1
     };
@@ -569,7 +621,7 @@ async function testHTTP(browser, server) {
   // Los combustibles del popup se pintan igual que en la ficha: mismo punto
   // (tamaño, forma y color por la clase .dot g/o/r) y el nombre en negrita.
   const fuelsLook = await page.evaluate(() => {
-    const wrap = document.querySelector('.leaflet-popup-content .popup-fuels');
+    const wrap = document.querySelector('.leaflet-popup-content .station-fuels');
     if (!wrap) return null;
     const row = wrap.querySelector('span');
     const dot = wrap.querySelector('.dot');
@@ -660,7 +712,7 @@ async function testHTTP(browser, server) {
       href: a.getAttribute('href'),
       visible: a.offsetParent !== null,
       display: a.style.display,
-      inHead: !!a.closest('.detail-head')
+      inHead: !!a.closest('.station-head')
     };
   });
   log('Detalle', 'Enlace Cómo llegar en la ficha',

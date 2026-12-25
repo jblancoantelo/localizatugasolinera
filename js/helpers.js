@@ -196,6 +196,35 @@ function getFuelPriceDisplay(st, key) {
   return s;
 }
 
+// Filas de combustibles de la ficha y del popup (marcado y orden idénticos).
+function allFuelsHtml(d) {
+  const items = [];
+  for (const [n, key] of FUEL_NAMES) {
+    const display = getFuelPriceDisplay(d, key);
+    if (display !== null) {
+      const dv = getDiscountedFuelPrice(d, key);
+      items.push(`<span><span class="dot ${fuelColor(dv)}"></span> ${n}</span><span>${display}</span>`);
+    }
+  }
+  return items;
+}
+
+// Horario de la API a HTML seguro con los días en negrita:
+// "L-D: 07:00-23:00" → "<strong class="horario-dias">L-D</strong>: 07:00-23:00".
+// Acepta rangos y listas (L-V, L, M, X, L a V) antes de cada ":".
+function formatHorarioHtml(horario) {
+  const raw = String(horario == null ? '' : horario).trim();
+  if (!raw) return escapeHtml('Horario no disponible');
+  const re = /(^|[\s;,])([LMXJVSD](?:\s*(?:,|-|–|a|y)\s*[LMXJVSD])*)(\s*:)/g;
+  let out = '', last = 0, m;
+  while ((m = re.exec(raw))) {
+    out += escapeHtml(raw.slice(last, m.index)) + escapeHtml(m[1]) +
+      '<strong class="horario-dias">' + escapeHtml(m[2]) + '</strong>' + escapeHtml(m[3]);
+    last = re.lastIndex;
+  }
+  return out + escapeHtml(raw.slice(last));
+}
+
 function comparePrices(currentPrice, oldestPrice) {
   if (currentPrice === null || oldestPrice === null) return null;
   const diff = oldestPrice - currentPrice;

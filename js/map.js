@@ -99,32 +99,11 @@ const TILE_CONFIGS = {
 const TILE_URL_PREFERRED = {};
 
 function popupHtml(d) {
-  const items = [];
-  for (const [name, key] of FUEL_NAMES) {
-    const display = getFuelPriceDisplay(d, key);
-    if (display !== null) {
-      const dv = getDiscountedFuelPrice(d, key);
-      items.push(`<span><span class="dot ${fuelColor(dv)}"></span> ${name}</span><span>${display}</span>`);
-    }
-  }
   const isFav = STATE.favorites.includes(d.IDEESS);
   const siteId = escapeHtml(d.IDEESS);
-  const star = `<span class="fav-btn${isFav ? ' on' : ''}" data-id="${siteId}">${isFav ? '★' : '☆'}</span> `;
-  const fuelsHtml = items.length ? `<div class="popup-fuels">${items.join('')}</div>` : '';
-  const route = stationRouteUrl(d.Latitud, d['Longitud (WGS84)']);
-  const routeHtml = route
-    ? `<a class="popup-route" href="${route}" target="_blank" rel="noopener noreferrer">🧭 Cómo llegar</a>`
-    : '';
-  const popupPrice = getSelectedFuelPrice(d);
-  const badge = brandBadgeHtml(d.Rótulo, popupPrice !== null ? fuelColor(popupPrice) : '', 20);
   return `<div class="popup-container">
   <div class="popup-tab-content" data-ptab-content="info">
-    <div class="popup-head">
-      <strong>${star}${badge} ${escapeHtml(d.Rótulo||'')}</strong>
-      ${routeHtml}
-    </div>
-    <div class="popup-addr">${escapeHtml(d.Dirección||'')}, ${escapeHtml(d.Localidad||'')}</div>
-    ${fuelsHtml}
+    <div class="station-info">${stationInfoHtml(d, isFav, false)}</div>
   </div>
   <div class="popup-tab-content is-hidden" data-ptab-content="history" data-id="${siteId}">
     <div class="popup-chart-controls">
@@ -140,13 +119,9 @@ function popupHtml(d) {
       <div class="popup-history-meta"></div>
     </div>
   </div>
-  <div class="popup-tab-content is-hidden" data-ptab-content="horario">
-    <div class="popup-horario">${escapeHtml(d.Horario || 'Horario no disponible')}</div>
-  </div>
   <div class="popup-tabs">
     <button class="popup-tab active" data-ptab="info">Información</button>
     <button class="popup-tab" data-ptab="history">Histórico</button>
-    <button class="popup-tab" data-ptab="horario">Horario</button>
   </div>
 </div>`;
 }
