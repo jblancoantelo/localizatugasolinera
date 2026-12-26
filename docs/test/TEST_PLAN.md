@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 310 tests: 303 contra HTTP + 7 contra `file://`
+- Ejecuta 316 tests: 309 contra HTTP + 7 contra `file://`
 - Empieza por la sección 18 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -99,6 +99,9 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | 7.2 | Bloques colapsables | ✅ | — | Cada `.config-card` tiene `.config-card-head` y arranca plegada; el botón `#configToggleAllBtn` dice «Abrir todos» |
 | 7.3 | Abrir bloques | ✅ | — | Pulsar una cabecera abre su bloque y el botón pasa a «Cerrar todos» |
 | 7.4 | Input TTL visible, junto a datos vivos y solo para precios | ✅ | ✅ | `#cacheTtl` está entre `#cacheLiveSection` y `#cacheHistorySection`; su etiqueta dice «por provincia (no afecta al resto)» |
+| 7.5 | Tarjeta de actualización con versión, botones y cambios actuales | ✅ | — | `#checkUpdateBtn`, `#downloadUpdateBtn` y `#showChangelogBtn` existen; `#updateBanner` arranca oculto; `#currentChanges` visible con «Cambios de la versión N» y contenido |
+| 7.6 | Buscar actualizaciones con la versión al día | ✅ | — | `#updateStatus` termina en «Tienes la última versión.» y el botón se reactiva |
+| 7.7 | Historial de cambios en modal | ✅ | — | Pulsa `#showChangelogBtn`: abre `#changelogModal` con ≥50 entradas, la primera con badge `vN` y tabla; foco en `#changelogClose`; Escape cierra y devuelve el foco al botón |
 
 ### 8. Mapa
 
@@ -243,7 +246,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 
 ## Resultados actuales
 
-**310 tests — 310 ✅ 0 ❌**
+**316 tests — 316 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -259,7 +262,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | Detail | 4 ✅ | — |
 | Histórico | 4 ✅ | — |
 | Ambos | 3 ✅ | — |
-| Config | 4 ✅ | 1 ✅ |
+| Config | 7 ✅ | 1 ✅ |
 | Mapa | 10 ✅ | — |
 | Geo | 1 ✅ | — |
 | Búsqueda | 1 ✅ | 1 ✅ |
@@ -277,11 +280,11 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | IndexedDB y progreso (#19) | 3 ✅ | — |
 | Renderer único y estilos (#20) | 2 ✅ | — |
 | Accesibilidad y teclado (#18) | 6 ✅ | — |
-| Build (sección 18) | 7 ✅ | — |
+| Build (sección 18) | 10 ✅ | — |
 | Comparador de litros (sección 19) | 8 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 16 ✅ | — |
 | Logos de marca (sección 25) | 4 ✅ | — |
-| **Total** | **303 ✅** | **7 ✅** |
+| **Total** | **309 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 
@@ -428,7 +431,7 @@ Los dos logs de actividad comparten `createRingLog(max)` de `js/storage.js`
 
 ## 17. Build (automatizado, sin navegador)
 
-Lee los ficheros del disco antes de lanzar Chromium (7 tests):
+Lee los ficheros del disco antes de lanzar Chromium (10 tests):
 
 - La lista `ASSETS` de `sw.js` cubre **todo** lo que referencian `index.html`,
   `manifest.json` y los logos de `icons/brands/` (los `src`/`href` del HTML,
@@ -448,6 +451,14 @@ Lee los ficheros del disco antes de lanzar Chromium (7 tests):
   `ai-markdown`, `ai-chat`) se cargan **en ese orden** antes de `compare.js` y
   `main.js`, y todos llevan cabecera SPDX. Sin el test, reordenar los scripts
   rompería el arranque (son scripts clásicos que comparten ámbito global)
+- `version.json` coincide con `APP_VERSION` y `BUILD_TIME` de `sw.js`: lo
+  escribe `bump-version.mjs` y es lo que compara `js/update.js` para saber si
+  hay una compilación publicada más nueva
+- El `CHANGELOG.md` contiene la entrada `- Versión **N**.` de la versión actual
+  y está precacheado en `ASSETS` (así el visor del historial funciona offline)
+- El `install` del SW no llama a `skipWaiting()` (la compilación nueva espera a
+  que el usuario acepte), atiende el mensaje `SKIP_WAITING` y consulta
+  `version.json` desde la red
 - **La documentación sigue sincronizada con el código**: `checkDocs()` (de
   `scripts/check-docs.mjs`) valida que los símbolos citados en `AGENTS.md` y
   `docs/dev/*.md` existen, que las rutas y enlaces no están rotos, que los

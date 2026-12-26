@@ -535,86 +535,10 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('pushNotifTestBtn')?.addEventListener('click', () => handleTestNotification('drop'));
   document.getElementById('pushRiseTestBtn')?.addEventListener('click', () => handleTestNotification('rise'));
 
-  async function getCurrentSwVersion() {
-    return new Promise(resolve => {
-      const timer = setTimeout(() => resolve({ version: 0, buildTime: '' }), 2000);
-      try {
-        const mc = new MessageChannel();
-        mc.port1.onmessage = e => { clearTimeout(timer); resolve({ version: e.data.version || 0, buildTime: e.data.buildTime || '' }); };
-        navigator.serviceWorker.controller.postMessage({ type: 'get-version' }, [mc.port2]);
-      } catch { clearTimeout(timer); resolve({ version: 0, buildTime: '' }); }
-    });
-  }
-
-  async function showAppVersion() {
-    if (!('serviceWorker' in navigator)) return;
-    try {
-      const reg = await navigator.serviceWorker.ready;
-      const ver = await getCurrentSwVersion();
-      const el = document.getElementById('appCurrentVersion');
-      if (el) el.textContent = 'v' + ver.version + (ver.buildTime ? ' (' + ver.buildTime + ')' : '');
-    } catch {}
-  }
-
-  document.getElementById('checkUpdateBtn').addEventListener('click', async () => {
-    const statusEl = document.getElementById('updateStatus');
-    if (!('serviceWorker' in navigator)) {
-      statusEl.textContent = '❌ Service Worker no disponible en esta vista';
-      return;
-    }
-    statusEl.textContent = '🔄 Buscando actualizaciones...';
-
-    async function showUpdateFound(serverLabel, versionLabel) {
-      statusEl.innerHTML = '🔄 Nueva versión disponible ' + (serverLabel || '') + ' (actual ' + (versionLabel || '') + ') <button class="reload-btn">Recargar ahora</button>';
-      statusEl.querySelector('.reload-btn').addEventListener('click', () => location.reload());
-    }
-
-    try {
-      const reg = await navigator.serviceWorker.ready;
-      const currentVersion = await getCurrentSwVersion();
-      const versionLabel = 'v' + currentVersion.version + (currentVersion.buildTime ? ' (' + currentVersion.buildTime + ')' : '');
-
-      // Method 1: Standard SW update check via reg.update()
-      let resolved = false;
-      const timeout = setTimeout(async () => {
-        if (resolved) return;
-        resolved = true;
-        // Method 2: Direct version comparison (catches asset-only changes)
-        try {
-          const resp = await fetch('sw.js?t=' + Date.now(), { cache: 'no-cache' });
-          const text = await resp.text();
-          const match = text.match(/const APP_VERSION\s*=\s*(\d+)/);
-          const serverVersion = match ? parseInt(match[1]) : 0;
-          const serverBuild = text.match(/const BUILD_TIME\s*=\s*'([^']+)'/) ? text.match(/const BUILD_TIME\s*=\s*'([^']+)'/)[1] : '';
-          const serverLabel = 'v' + serverVersion + (serverBuild ? ' (' + serverBuild + ')' : '');
-          if (serverVersion > currentVersion.version) {
-            await showUpdateFound(serverLabel, versionLabel);
-          } else {
-            statusEl.textContent = '✅ Tienes la última versión (' + versionLabel + ')';
-          }
-        } catch {
-          statusEl.textContent = '✅ Tienes la última versión (' + versionLabel + ')';
-        }
-      }, 12000);
-
-      reg.addEventListener('updatefound', () => {
-        if (resolved) return;
-        const newWorker = reg.installing;
-        if (!newWorker) return;
-        newWorker.addEventListener('statechange', () => {
-          if (resolved) return;
-          if (newWorker.state === 'installed' || newWorker.state === 'activated') {
-            resolved = true;
-            clearTimeout(timeout);
-            showUpdateFound('', versionLabel);
-          }
-        });
-      });
-      await reg.update();
-    } catch (e) {
-      statusEl.textContent = '❌ Error al buscar actualizaciones: ' + e.message;
-    }
-  });
+  // Actualización manual y visor del changelog (js/update.js y js/changelog.js)
+  initUpdateUI();
+  initChangelogUI();
+  showAppVersion().then(ver => renderCurrentChanges(ver && ver.version ? ver.version : ''));
 
   // Initialize AI chat
   initAiProviderTabs();
@@ -624,9 +548,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initAiChat();
   initAiModelRefreshButtons();
   autoRefreshAiModels(document.querySelector('.ia-provider-tab.active')?.dataset.iaprovider);
-
-  // Show current app version in config
-  showAppVersion();
 
   // Initialize push notification UI
   const sub = getPushSubscription();

@@ -25,6 +25,11 @@
 <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
+<div class="update-banner" id="updateBanner" hidden role="status" aria-live="polite">
+  <span id="updateBannerText">Nueva versión disponible.</span>
+  <button id="updateBannerBtn" type="button">⬇ Descargar la nueva versión</button>
+  <button id="updateBannerDismiss" type="button" aria-label="Ocultar aviso de actualización">✕</button>
+</div>
 <div class="app">
   <div class="toolbar">
     <div class="toolbar-groups">
@@ -393,9 +398,17 @@
         </div>
         <div class="config-card">
           <h3>🔄 Actualización de la app</h3>
-          <p class="config-desc">Versión <span id="appCurrentVersion">—</span></p>
+          <p class="config-desc">Versión instalada: <strong id="appCurrentVersion">—</strong></p>
+          <div class="update-actions">
+            <button id="checkUpdateBtn" type="button">Buscar actualizaciones</button>
+            <button id="downloadUpdateBtn" type="button" hidden>⬇ Descargar la nueva versión</button>
+            <button id="showChangelogBtn" type="button" class="btn-secondary">📜 Ver historial de cambios</button>
+          </div>
           <div id="updateStatus" class="update-status">No verificado</div>
-          <button id="checkUpdateBtn">Buscar actualizaciones</button>
+          <details id="currentChanges" class="changelog-current" hidden>
+            <summary id="currentChangesSummary">Cambios de esta versión</summary>
+            <div id="currentChangesBody" class="changelog-body"></div>
+          </details>
           <p class="config-desc config-source">Código fuente (AGPLv3): <a href="https://github.com/jblancoantelo/localizatugasolinera" target="_blank" rel="noopener noreferrer">github.com/jblancoantelo/localizatugasolinera</a></p>
         </div>
         <p class="config-legal">
@@ -474,13 +487,22 @@
     <div class="compare-foot" id="compareFoot"></div>
   </div>
 </div>
+<div class="changelog-overlay" id="changelogOverlay"></div>
+<div class="changelog-modal" id="changelogModal" role="dialog" aria-modal="true" aria-labelledby="changelogTitle">
+  <div class="changelog-head">
+    <h3 id="changelogTitle">📜 Historial de cambios</h3>
+    <button class="changelog-close" id="changelogClose" type="button" aria-label="Cerrar historial de cambios">✕</button>
+  </div>
+  <p class="changelog-subtitle">Todo el changelog, de más reciente a más antiguo</p>
+  <div id="changelogList" class="changelog-list"></div>
+</div>
 <!-- Orden de carga OBLIGATORIO: state → helpers → db → history → storage →
      brand-logos → map → table → controls → api → chart-core → chart-engine →
      push-notifications → ai-providers → ai-config → ai-context → ai-markdown →
-     ai-chat → compare → main. Son 20 scripts clásicos (sin módulos): cada uno
-     usa funciones/constantes de los anteriores, así que reordenarlos o
-     cargarlos en paralelo rompe la app. main.js va último porque engancha los
-     listeners. -->
+     ai-chat → compare → update → changelog → main. Son 22 scripts clásicos
+     (sin módulos): cada uno usa funciones/constantes de los anteriores, así que
+     reordenarlos o cargarlos en paralelo rompe la app. main.js va último porque
+     engancha los listeners. -->
 <script src="js/state.js"></script>
 <script src="js/helpers.js"></script>
 <script src="js/db.js"></script>
@@ -500,6 +522,8 @@
 <script src="js/ai-markdown.js"></script>
 <script src="js/ai-chat.js"></script>
 <script src="js/compare.js"></script>
+<script src="js/update.js"></script>
+<script src="js/changelog.js"></script>
 <script src="js/main.js"></script>
 <script>
 if (location.protocol.startsWith('http')) {
@@ -508,17 +532,9 @@ if (location.protocol.startsWith('http')) {
   lm.href = 'manifest.json';
   document.head.appendChild(lm);
   if ('serviceWorker' in navigator) {
-    // Al activarse un SW nuevo (skipWaiting + clients.claim) recargamos una vez
-    // para no quedarnos con el CSS/JS viejos ya parseados en memoria.
-    if (navigator.serviceWorker.controller) {
-      var refreshing = false;
-      navigator.serviceWorker.addEventListener('controllerchange', function() {
-        if (refreshing) return;
-        refreshing = true;
-        location.reload();
-      });
-    }
-    navigator.serviceWorker.register('sw.js').catch(function(){});
+    navigator.serviceWorker.register('sw.js')
+      .then(function(reg) { if (typeof onServiceWorkerRegistered === 'function') onServiceWorkerRegistered(reg); })
+      .catch(function(){});
   }
 }
 </script>
