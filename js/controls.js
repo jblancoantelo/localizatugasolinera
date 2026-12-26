@@ -117,7 +117,7 @@ function render(fitBounds) {
     });
   } else if (fitBounds && s.markers.length) {
     const bounds = s.markers.map(m => m.getLatLng());
-    if (bounds.length) s.map.fitBounds(bounds, { padding: [20,20], maxZoom: 14 });
+    if (bounds.length) fitMapToBounds(bounds);
   }
 
   const favBtn = document.getElementById('favToggleBtn');
@@ -217,6 +217,7 @@ function setActiveTab(tabId) {
     if (s.map) {
       setTimeout(() => {
         s.map.invalidateSize();
+        if (typeof flushPendingMapFit === 'function') flushPendingMapFit();
         // La gráfica del popup se pudo pintar con el mapa oculto (tamaño 0):
         // al volver hay que repintarla con el tamaño real o se ve cortada.
         if (typeof redrawPopupCharts === 'function') redrawPopupCharts();

@@ -36,6 +36,31 @@ Cada entrada tiene un **título descriptivo** y sigue este formato:
 
 Las secciones `Añadido`/`Cambiado`/`Corregido` son las de siempre (solo las que apliquen) y se mantienen junto a la tabla y a `Por qué hacía falta` y `Qué se hizo`. La versión es el `APP_VERSION` de `sw.js`. Todas las entradas del documento siguen este formato unificado; las anteriores a la numeración `APP_VERSION` (introducida en la versión 2) figuran como versión 1. Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos historiales que mantener en paralelo.
 
+## [2026-12-26] — El mapa encuadra todas las estaciones de la provincia
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/map.js` | Nuevos `fitMapToBounds(bounds)` y `flushPendingMapFit()`: invalidan el tamaño del mapa antes de `fitBounds()` y, si el contenedor está oculto (0×0), guardan el encuadre en `STATE._pendingFitBounds`; `updateMarkers()` usa el helper |
+| `js/controls.js` | El encuadre diferido también se aplica al volver a `tab-map`/`tab-both` (`flushPendingMapFit()` tras `invalidateSize()`); el reencuadre de `render()` usa `fitMapToBounds()` |
+| `docs/test/full_test.mjs` | Nuevo test 8.9: al cargar la provincia todos los marcadores quedan dentro de `map.getBounds()` y del contenedor visible; la suite pasa a **310 tests** (303 HTTP + 7 `file://`) |
+| `README.md`, `docs/dev/arquitectura.md`, `docs/test/TEST_PLAN.md` | Comportamiento del encuadre documentado y contadores actualizados a 310 tests (303 HTTP + 7 `file://`) |
+| `sw.js`, `manifest.json` | `APP_VERSION` 94 → 95, `BUILD_TIME` y `?v=95` en los iconos |
+
+### Corregido
+
+- En la vista **Mapa** solo se veía una zona mínima de la provincia: los marcadores se creaban todos, pero el mapa quedaba con zoom 14 sobre un punto y la mayoría de estaciones fuera de la pantalla.
+
+### Por qué hacía falta
+
+- Al cargar una provincia, `showDataScreen()` quitaba `no-province` y `render(fitBounds)` llamaba a `fitBounds()` en el mismo tick, cuando Leaflet aún tenía el tamaño 0×0 del mapa oculto. El encuadre calculaba una vista degenerada; el `invalidateSize()` posterior no volvía a encuadrar. Al cargar desde la vista Tabla el mapa ni siquiera tenía layout hasta cambiar de pestaña.
+
+### Qué se hizo
+
+- `fitMapToBounds()` comprueba el tamaño real del contenedor, llama a `invalidateSize({ pan: false })` y después a `fitBounds({ padding: [20,20], maxZoom: 14 })`. Si el mapa no es visible guarda los límites en `STATE._pendingFitBounds` y `flushPendingMapFit()` los aplica en el `setTimeout` de `setActiveTab()` cuando se muestra el mapa (o al volver desde Tabla).
+- Verificación: `node check-syntax.mjs` (26/26 OK), `node scripts/bump-version.mjs` (`APP_VERSION` 94 → 95), suite completa en verde con **310 tests** (303 HTTP + 7 `file://`) y `node scripts/check-docs.mjs` sin deriva.
+
+- Versión **95**.
+
 ## [2026-12-25] — Columnas de la tabla redimensionables y movibles y memoria del popup
 
 | Cambio | Detalle |

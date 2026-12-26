@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 309 tests: 302 contra HTTP + 7 contra `file://`
+- Ejecuta 310 tests: 303 contra HTTP + 7 contra `file://`
 - Empieza por la sección 18 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -112,6 +112,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | 8.6 | Respaldo de proveedor | ✅ | — | Los `urls` de una vista admiten ≥2 proveedores; si el principal falla (`tileerror` ×4) se usa el siguiente |
 | 8.7 | Aplicación de vistas | ✅ | — | Todas las vistas se aplican al elegirlas (`selectedTile`) |
 | 8.8 | Clave CARTO | ✅ | — | Las URLs de Calle y Oscuro llevan `?key=` (sin ella la marca de agua no dispara `tileerror`)
+| 8.9 | Encuadre de toda la provincia | ✅ | — | Al cargar la provincia todos los marcadores quedan dentro de `map.getBounds()` y del contenedor visible; `fitMapToBounds()` invalida el tamaño antes de `fitBounds()` y difiere el encuadre con `flushPendingMapFit()` si el mapa estaba oculto |
 
 ### 9. Geolocalización
 
@@ -242,7 +243,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 
 ## Resultados actuales
 
-**309 tests — 309 ✅ 0 ❌**
+**310 tests — 310 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -259,7 +260,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | Histórico | 4 ✅ | — |
 | Ambos | 3 ✅ | — |
 | Config | 4 ✅ | 1 ✅ |
-| Mapa | 9 ✅ | — |
+| Mapa | 10 ✅ | — |
 | Geo | 1 ✅ | — |
 | Búsqueda | 1 ✅ | 1 ✅ |
 | Popup | 19 ✅ | — |
@@ -280,7 +281,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | Comparador de litros (sección 19) | 8 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 16 ✅ | — |
 | Logos de marca (sección 25) | 4 ✅ | — |
-| **Total** | **302 ✅** | **7 ✅** |
+| **Total** | **303 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 

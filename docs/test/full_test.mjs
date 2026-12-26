@@ -422,6 +422,28 @@ async function testHTTP(browser, server) {
   });
   log('Mapa', `Mapa activo (zoom: ${mapZoom})`, mapZoom > 0);
 
+  // Regresión: fitBounds sobre un mapa de 0×0 (mapa oculto o aún sin tamaño)
+  // dejaba el zoom a 14 en un punto y el resto de marcadores fuera de la vista.
+  const mapFitsAll = await page.evaluate(() => {
+    const s = STATE;
+    const bounds = s.map.getBounds();
+    const rect = document.getElementById('map').getBoundingClientRect();
+    let fueraBounds = 0, fueraVista = 0;
+    s.markers.forEach(m => {
+      const ll = m.getLatLng();
+      if (!bounds.contains(ll)) fueraBounds++;
+      const p = s.map.latLngToContainerPoint(ll);
+      if (p.x < 0 || p.y < 0 || p.x > rect.width || p.y > rect.height) fueraVista++;
+    });
+    const size = s.map.getSize();
+    return { markers: s.markers.length, total: s.filtered.length, fueraBounds, fueraVista, size, pendiente: !!s._pendingFitBounds };
+  });
+  log('Mapa', 'Al cargar la provincia todas las estaciones quedan dentro del encuadre',
+    mapFitsAll.markers > 0 && mapFitsAll.markers === mapFitsAll.total &&
+    mapFitsAll.fueraBounds === 0 && mapFitsAll.fueraVista === 0 &&
+    mapFitsAll.size.x > 0 && !mapFitsAll.pendiente,
+    JSON.stringify(mapFitsAll));
+
   // Map style
   const styleSel = page.locator('#mapStyle');
   await styleSel.selectOption('satellite');

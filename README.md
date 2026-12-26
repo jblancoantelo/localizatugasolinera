@@ -25,6 +25,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 - Mapa interactivo con **Leaflet** (OpenStreetMap + CartoDB + ESRI + CyclOSM), con marcadores reutilizados por `IDEESS` entre renders
 - 10 estilos de mapa en el desplegable, ordenados de A a Z: calle, ciclismo, estándar, humanitario, NatGeo, oscuro, relieve, satélite (por defecto), satélite con nombres y topográfico
 - Si el proveedor de una vista no devuelve tiles (host bloqueado o caído) se cambia solo al proveedor de respaldo en vez de dejar el mapa en gris
+- Al cargar una provincia el mapa encuadra **todas** sus estaciones (aunque la provincia se cargue con el mapa oculto y se entre después), en vez de quedarse con un zoom erróneo sobre una zona mínima
 - Marcadores con el **logo local de la marca** (top 40 de estaciones más Carbugal y Petrocash, 41 logos en `icons/brands/`) o el icono de surtidor si la marca no tiene logo, y borde verde/naranja/rojo según el precio (chapa SVG, más grande y con halo amarillo en la estación seleccionada y una estrella dorada en la esquina si es favorita); el mismo icono abre la fila de la tabla, la ficha y el popup
 - Logos = marcas registradas de sus titulares, uso informativo; fuentes, autores y licencias (dominio público, web oficial o CC BY-SA 4.0) en [`icons/brands/SOURCES.md`](./icons/brands/SOURCES.md)
 - Popup y ficha de la tabla con el **mismo bloque de información** (misma tipografía y tamaños: marca, 🧭 Cómo llegar, dirección, horario con los días en negrita debajo de la dirección y combustibles); el popup añade el histórico de precios y **recuerda** en la sesión la pestaña (Información/Histórico), el combustible y los días elegidos al abrir otra estación; la ficha también recuerda el combustible del histórico
@@ -140,7 +141,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 ```powershell
 npm install                # playwright (dev)
 
-npm test                   # 309 tests (302 HTTP + 7 file://) - suite completa
+npm test                   # 310 tests (303 HTTP + 7 file://) - suite completa
 node check-syntax.mjs      # sintaxis de todo el JS (incluye el <script> inline del HTML)
 npm run bump               # regenera ASSETS de sw.js + incrementa APP_VERSION y BUILD_TIME
 npm run sync-assets        # solo regenera la lista ASSETS de sw.js
@@ -200,7 +201,7 @@ La CI (`.github/workflows/ci.yml`) ejecuta `check-syntax.mjs`, `sync-sw-assets.m
 | Notificaciones | Web Push API + Periodic Background Sync |
 | Service Worker | Cache-first + Network-first híbrido, precaché generado por script |
 | Chat IA | Pestaña **General** (misma pregunta a todos los proveedores visibles, en paralelo) + 7 proveedores (Groq, Mistral, OpenRouter, LLM7.io, NVIDIA vía Worker, Google Gemini, Chrome Built-in AI) |
-| Tests | Playwright (309 tests, servidor HTTP inline) |
+| Tests | Playwright (310 tests, servidor HTTP inline) |
 | Desarrollo | [OpenCode](https://opencode.ai) con modelos DeepSeek (libres) |
 
 ---

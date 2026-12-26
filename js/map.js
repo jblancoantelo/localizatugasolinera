@@ -264,6 +264,29 @@ function stationIcon(size, colorClass, selected, isFav, rotulo) {
   });
 }
 
+// Ajusta el mapa a unas coordenadas solo si el contenedor ya tiene tamaño
+// visible. Si el mapa está oculto (otra pestaña o aún sin provincia), el
+// ajuste se guarda y se aplica al mostrarlo: `fitBounds()` sobre un mapa de
+// 0×0 dejaba el zoom a 14 sobre un punto y el resto de estaciones fuera.
+function fitMapToBounds(bounds) {
+  if (!STATE.map || !bounds || !bounds.length) return;
+  const el = STATE.map.getContainer && STATE.map.getContainer();
+  if (!el || !el.clientWidth || !el.clientHeight) {
+    STATE._pendingFitBounds = bounds;
+    return;
+  }
+  STATE._pendingFitBounds = null;
+  STATE.map.invalidateSize({ pan: false });
+  STATE.map.fitBounds(bounds, { padding: [20, 20], maxZoom: 14 });
+}
+
+function flushPendingMapFit() {
+  if (!STATE._pendingFitBounds || !STATE.map) return;
+  const bounds = STATE._pendingFitBounds;
+  STATE._pendingFitBounds = null;
+  fitMapToBounds(bounds);
+}
+
 function updateMarkers(fitBounds, onMarkerClick) {
   const s = STATE;
   const previous = s.markerMap || {};
@@ -321,7 +344,7 @@ function updateMarkers(fitBounds, onMarkerClick) {
   if (s.selectedId && s.markerMap[s.selectedId] && mapTabActive()) {
     s.markerMap[s.selectedId].openPopup();
   }
-  if (fitBounds && bounds.length) s.map.fitBounds(bounds, { padding: [20,20], maxZoom: 14 });
+  if (fitBounds && bounds.length) fitMapToBounds(bounds);
 }
 
 // Una gráfica solo se puede pintar bien si su canvas tiene layout. Si el popup
