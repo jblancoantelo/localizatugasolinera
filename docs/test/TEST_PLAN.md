@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 307 tests: 300 contra HTTP + 7 contra `file://`
+- Ejecuta 309 tests: 302 contra HTTP + 7 contra `file://`
 - Empieza por la sección 18 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -74,6 +74,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | 4.6 | Cerrar detail | ✅ | — | Click ✕ cierra panel, selectedId se limpia |
 | 4.7 | Enlace Cómo llegar | ✅ | — | `#detailRoute` apunta a `google.com/maps/dir` con las coordenadas de la estación |
 | 4.8 | Horario como última columna en ambas tablas | ✅ | — | La última `<th>` de `#table` y `#tableBoth` es `data-col="Horario"`; la última celda tiene `.cell-horario` con los días en `strong.horario-dias` |
+| 4.9 | Columnas redimensionables y movibles con persistencia | ✅ | — | Arrastrar la cabecera `Localidad` antes de `Marca` reordena cabeceras y celdas en ambas tablas y guarda `columnOrder`; arrastrar el asa `.col-resize` de `Precio` ensancha la columna, activa `.cols-sized` (layout fijo) y guarda `columnWidths` |
 
 ### 5. Histórico de precios (detail panel)
 
@@ -145,6 +146,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | 11.15 | `formatHorarioHtml()` | ✅ | — | Marca los días de uno o varios tramos, escapa HTML y cae a «Horario no disponible» si falta |
 | 11.16 | Ficha y popup unificados | ✅ | — | `showDetail()` y `popupHtml()` generan el mismo bloque `.station-info` (cabecera, dirección, horario y combustibles; salvo los ids de la ficha) |
 | 11.17 | Tipografía idéntica en ficha y popup | ✅ | — | Tamaño, peso, interlineado, familia y color calculados coinciden para título, ruta, dirección, horario, días y combustibles |
+| 11.18 | Memoria de pestaña y filtros del histórico | ✅ | — | Al abrir otra estación el popup conserva la pestaña activa (Información/Histórico), los días y el combustible del histórico aunque no sea el filtro principal; `restorePopupState()`/`applyPopupTab()` lo aplican y la ficha recuerda también su combustible (`window._lastDetailFuel`) |
 
 ### 12. Persistencia tras F5
 
@@ -240,7 +242,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 
 ## Resultados actuales
 
-**307 tests — 307 ✅ 0 ❌**
+**309 tests — 309 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -252,7 +254,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | Datos | 1 ✅ | — |
 | Filtros | 1 ✅ | — |
 | Tabs (clase+panel+btn) | 1 ✅ | 1 ✅ |
-| Tabla | 4 ✅ | — |
+| Tabla | 5 ✅ | — |
 | Detail | 4 ✅ | — |
 | Histórico | 4 ✅ | — |
 | Ambos | 3 ✅ | — |
@@ -260,7 +262,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | Mapa | 9 ✅ | — |
 | Geo | 1 ✅ | — |
 | Búsqueda | 1 ✅ | 1 ✅ |
-| Popup | 18 ✅ | — |
+| Popup | 19 ✅ | — |
 | Persistencia | 6 ✅ | — |
 | Caché (limpiar caché borra de verdad) | 1 ✅ | — |
 | Push Notifications | 8 ✅ | — |
@@ -278,7 +280,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | Comparador de litros (sección 19) | 8 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 16 ✅ | — |
 | Logos de marca (sección 25) | 4 ✅ | — |
-| **Total** | **300 ✅** | **7 ✅** |
+| **Total** | **302 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 

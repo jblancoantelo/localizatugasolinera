@@ -133,9 +133,26 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
 .table-wrap th {
   background: #343a40; color: #fff; padding: 0.3rem 0.25rem; cursor: pointer;
   white-space: nowrap; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.02em;
-  text-align: left;
+  text-align: left; position: relative; touch-action: none;
 }
 .table-wrap th:hover { background: #495057; }
+.table-wrap th .col-resize {
+  position: absolute; top: 0; right: 0; width: 7px; height: 100%;
+  cursor: col-resize; touch-action: none; z-index: 3;
+}
+.table-wrap th .col-resize::after {
+  content: ''; position: absolute; top: 20%; bottom: 20%; left: 3px;
+  width: 1px; background: rgba(255,255,255,0.35);
+}
+.table-wrap th .col-resize:hover::after,
+.table-wrap th .col-resize:active::after { top: 0; bottom: 0; background: #f9a825; }
+.table-wrap th.col-dragging { opacity: 0.5; }
+.table-wrap th.col-drop-before { box-shadow: inset 3px 0 0 #f9a825; }
+.table-wrap th.col-drop-after { box-shadow: inset -3px 0 0 #f9a825; }
+body.col-reordering { user-select: none; cursor: grabbing; }
+body.col-reordering .table-wrap th { cursor: grabbing; }
+.table-wrap table.cols-sized { table-layout: fixed; }
+.table-wrap table.cols-sized td { overflow: hidden; text-overflow: ellipsis; }
 .table-wrap td { padding: 0.25rem 0.25rem; border-bottom: 1px solid #eee; white-space: nowrap; }
 .table-wrap tr { cursor: pointer; }
 .table-wrap tbody tr:focus-visible { outline: 2px solid #1a73e8; outline-offset: -2px; }

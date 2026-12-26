@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Juan Blanco Antelo — Localiza tu Gasolinera
 
+// Columnas de las tablas (#table y #tableBoth) en su orden por defecto. El orden
+// y el ancho que elija el usuario viven en STATE.columnOrder / STATE.columnWidths.
+const TABLE_COLUMNS = ['Rótulo', 'Precio', 'Distancia', 'Localidad', 'Dirección', 'Horario'];
+
 const STATE = {
   data: [], filtered: [], sortCol: 'Precio', sortDir: 'asc',
+  columnOrder: [...TABLE_COLUMNS], columnWidths: {},
   selectedFuel: '', selectedProv: '', selectedLoc: '', selectedBrands: [],
   userLat: null, userLng: null, map: null, markers: [], userMarker: null,
   markerMap: {}, tileLayer: null, tileOverlay: null,

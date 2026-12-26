@@ -27,7 +27,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 - Si el proveedor de una vista no devuelve tiles (host bloqueado o caído) se cambia solo al proveedor de respaldo en vez de dejar el mapa en gris
 - Marcadores con el **logo local de la marca** (top 40 de estaciones más Carbugal y Petrocash, 41 logos en `icons/brands/`) o el icono de surtidor si la marca no tiene logo, y borde verde/naranja/rojo según el precio (chapa SVG, más grande y con halo amarillo en la estación seleccionada y una estrella dorada en la esquina si es favorita); el mismo icono abre la fila de la tabla, la ficha y el popup
 - Logos = marcas registradas de sus titulares, uso informativo; fuentes, autores y licencias (dominio público, web oficial o CC BY-SA 4.0) en [`icons/brands/SOURCES.md`](./icons/brands/SOURCES.md)
-- Popup y ficha de la tabla con el **mismo bloque de información** (misma tipografía y tamaños: marca, 🧭 Cómo llegar, dirección, horario con los días en negrita debajo de la dirección y combustibles); el popup añade el histórico de precios
+- Popup y ficha de la tabla con el **mismo bloque de información** (misma tipografía y tamaños: marca, 🧭 Cómo llegar, dirección, horario con los días en negrita debajo de la dirección y combustibles); el popup añade el histórico de precios y **recuerda** en la sesión la pestaña (Información/Histórico), el combustible y los días elegidos al abrir otra estación; la ficha también recuerda el combustible del histórico
 - Enlace **🧭 Cómo llegar** en el popup (y en la ficha de la tabla): abre Google Maps con la ruta en coche desde tu posición actual, sin pedir permiso de geolocalización
 - Posicionamiento manual (clic derecho) y geolocalización automática
 - Filtro de distancia radial desde tu ubicación
@@ -35,6 +35,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 ### 📋 Vista Tabla
 - Columnas: Marca, Precio, Distancia, Localidad, Calle, Horario
 - El horario va en la última columna (días en negrita) y se puede ordenar como cualquier otra
+- **Columnas redimensionables y reordenables**: se arrastra el borde derecho de una cabecera para cambiar su ancho y la propia cabecera para mover la columna (ambas tablas comparten orden y anchos); doble clic en el borde restablece los anchos. Se recuerda entre sesiones (`columnOrder` y `columnWidths` en `gasolineras_state`)
 - En móvil vertical se ven **las 6 columnas** (la tabla hace scroll horizontal en vez de ocultar Localidad y Calle)
 - Ordenación ascendente/descendente por cualquier columna
 - Paginación configurable (30 filas por defecto)
@@ -50,6 +51,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 - Gráfica de evolución de precios en canvas (sin librerías externas)
 - Tooltip interactivo al pasar el ratón, que solo repinta cuando cambia el punto señalado (no en cada píxel)
 - Combustible y número de días configurables (7-180 días)
+- El popup recuerda la pestaña y el combustible/días del histórico aunque no coincidan con el filtro principal; la ficha recuerda el combustible del histórico
 - La serie llega **hasta el día actual**: la API del Ministerio publica el histórico con un día de retraso, así que la gráfica cierra el último punto con el precio en vivo de la estación
 - Disponible en panel de detalle y popup del mapa, con el **mismo motor de dibujo** (`js/chart-core.js`) y **el mismo código de histórico** (`js/history.js`) para el chat de IA y el Service Worker
 - Descarga por fecha con caché en IndexedDB (clave `hist_<idProvincia>_<dd-mm-aaaa>`), peticiones agrupadas de 5 en 5 y progreso «N de M días» en el modal y el popup
@@ -138,7 +140,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 ```powershell
 npm install                # playwright (dev)
 
-npm test                   # 307 tests (300 HTTP + 7 file://) - suite completa
+npm test                   # 309 tests (302 HTTP + 7 file://) - suite completa
 node check-syntax.mjs      # sintaxis de todo el JS (incluye el <script> inline del HTML)
 npm run bump               # regenera ASSETS de sw.js + incrementa APP_VERSION y BUILD_TIME
 npm run sync-assets        # solo regenera la lista ASSETS de sw.js
@@ -198,7 +200,7 @@ La CI (`.github/workflows/ci.yml`) ejecuta `check-syntax.mjs`, `sync-sw-assets.m
 | Notificaciones | Web Push API + Periodic Background Sync |
 | Service Worker | Cache-first + Network-first híbrido, precaché generado por script |
 | Chat IA | Pestaña **General** (misma pregunta a todos los proveedores visibles, en paralelo) + 7 proveedores (Groq, Mistral, OpenRouter, LLM7.io, NVIDIA vía Worker, Google Gemini, Chrome Built-in AI) |
-| Tests | Playwright (307 tests, servidor HTTP inline) |
+| Tests | Playwright (309 tests, servidor HTTP inline) |
 | Desarrollo | [OpenCode](https://opencode.ai) con modelos DeepSeek (libres) |
 
 ---

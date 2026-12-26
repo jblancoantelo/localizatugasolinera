@@ -356,6 +356,8 @@ function saveState() {
       discounts: s.discounts,
       sortCol: s.sortCol,
       sortDir: s.sortDir,
+      columnOrder: s.columnOrder,
+      columnWidths: s.columnWidths,
       selectedId: s.selectedId,
       activeTab: s.activeTab,
       selectedTile: s.selectedTile,

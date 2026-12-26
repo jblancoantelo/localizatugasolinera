@@ -152,7 +152,13 @@ function toggleFavorite(id) {
   const d = s.data.find(x => x.IDEESS === id);
   if (d) {
     const m = s.markerMap[id];
-    if (m && m.getPopup()) m.setPopupContent(popupHtml(d));
+    if (m && m.getPopup()) {
+      m.setPopupContent(popupHtml(d));
+      if (m.isPopupOpen && m.isPopupOpen()) {
+        const pel = m.getPopup() && m.getPopup().getElement();
+        if (pel) restorePopupState(pel);
+      }
+    }
     if (s.selectedId === id) {
       const isFav = s.favorites.includes(id);
       const brandEl = document.getElementById('detailBrand');

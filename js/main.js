@@ -146,6 +146,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const container = e.target.closest('.popup-tab-content[data-ptab-content="history"]');
     if (!container) return;
     if (e.target.closest('.popup-history-fuel') || e.target.closest('.popup-history-days')) {
+      if (e.target.closest('.popup-history-fuel')) window._lastPopupFuel = e.target.value;
+      if (e.target.closest('.popup-history-days')) window._lastPopupDays = clampHistoryDays(e.target.value);
       const station = STATE.data.find(x => x.IDEESS === container.dataset.id);
       if (station) {
         const fuel = container.querySelector('.popup-history-fuel').value;
@@ -166,24 +168,17 @@ document.addEventListener('DOMContentLoaded', () => {
     if (popupTab) {
       const tabId = popupTab.dataset.ptab;
       const container = popupTab.closest('.popup-container');
-      if (container) {
-        container.querySelectorAll('.popup-tab').forEach(t => t.classList.toggle('active', t.dataset.ptab === tabId));
-        container.querySelectorAll('.popup-tab-content').forEach(c => {
-          c.style.display = c.dataset.ptabContent === tabId ? 'block' : 'none';
-        });
-        if (tabId === 'history') {
-          const hc = container.querySelector('.popup-tab-content[data-ptab-content="history"]');
-          if (hc && !hc.dataset.loaded) loadPopupHistory(hc, hc.dataset.id);
-          // Ya cargado: puede tener una gráfica pendiente de repintar (se cargó
-          // con el popup cerrado o el tab oculto), hay que pintarla ahora.
-          else if (hc) redrawPopupCharts(hc);
-        }
-      }
+      if (container) applyPopupTab(container, tabId);
       return;
     }
 
     const th = e.target.closest('.table-wrap th');
-    if (th && th.dataset.col) { toggleSort(th.dataset.col); return; }
+    if (th && th.dataset.col) {
+      // Un arrastre para mover columnas no debe disparar también la ordenación.
+      if (Date.now() - _tableColDragAt < 300) return;
+      toggleSort(th.dataset.col);
+      return;
+    }
 
     const tr = e.target.closest('.table-wrap tr');
     if (!tr) return;
@@ -224,6 +219,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.getElementById('historyFuel')?.addEventListener('change', e => {
+    window._lastDetailFuel = e.target.value;
     const s = STATE;
     if (s.selectedId) {
       const d = s.data.find(x => x.IDEESS === s.selectedId);
@@ -255,6 +251,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (saved.favorites) STATE.favorites = saved.favorites;
     if (saved.sortCol) STATE.sortCol = saved.sortCol;
     if (saved.sortDir) STATE.sortDir = saved.sortDir;
+    if (Array.isArray(saved.columnOrder)) STATE.columnOrder = saved.columnOrder;
+    if (saved.columnWidths && typeof saved.columnWidths === 'object' && !Array.isArray(saved.columnWidths)) STATE.columnWidths = saved.columnWidths;
     if (saved.selectedProv) STATE.selectedProv = saved.selectedProv;
     if (saved.historyDays) {
       STATE.historyDays = clampHistoryDays(saved.historyDays);
@@ -306,6 +304,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (saved.pushNotificationsEnabled) STATE.pushNotificationsEnabled = saved.pushNotificationsEnabled;
     if (saved.pushOnPriceRise) STATE.pushOnPriceRise = saved.pushOnPriceRise;
   }
+
+  initTableColumns();
 
   // Sync push config to IndexedDB for SW access
   setPushConfig({

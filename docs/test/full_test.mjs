@@ -194,6 +194,52 @@ async function testHTTP(browser, server) {
       horarioCol.both.esUltima && horarioCol.both.tdHorario && horarioCol.both.dias,
     JSON.stringify(horarioCol));
 
+  // 4.9 - Columnas: mover cabecera (arrastre) y redimensionar borde, compartido y persistido
+  const colinteraction = await page.evaluate(async () => {
+    const fire = (el, type, x, y, id = 7) => el.dispatchEvent(new PointerEvent(type, {
+      bubbles: true, cancelable: true, pointerId: id, pointerType: 'mouse', isPrimary: true,
+      button: 0, buttons: type === 'pointerup' ? 0 : 1, clientX: x, clientY: y
+    }));
+    STATE.columnOrder = [...TABLE_COLUMNS]; STATE.columnWidths = {}; applyTableLayout(); doSort();
+    await new Promise(r => setTimeout(r, 30));
+    const local = document.querySelector('#table thead th[data-col="Localidad"]');
+    const marca = document.querySelector('#table thead th[data-col="Rótulo"]');
+    const lr = local.getBoundingClientRect(), mr = marca.getBoundingClientRect();
+    fire(local, 'pointerdown', lr.left + lr.width / 2, lr.top + lr.height / 2);
+    fire(document, 'pointermove', mr.left + 4, mr.top + mr.height / 2);
+    fire(document, 'pointerup', mr.left + 4, mr.top + mr.height / 2);
+    await new Promise(r => setTimeout(r, 30));
+    const orderTable = [...document.querySelectorAll('#table thead th')].map(t => t.dataset.col).join(',');
+    const orderBoth = [...document.querySelectorAll('#tableBoth thead th')].map(t => t.dataset.col).join(',');
+    const cellCols = [...document.querySelectorAll('#tableBody tr:first-child td')].map(t => t.dataset.col).join(',');
+    const savedOrder = (JSON.parse(localStorage.getItem('gasolineras_state') || '{}').columnOrder || []).join(',');
+
+    const thP = document.querySelector('#table thead th[data-col="Precio"]');
+    const before = thP.getBoundingClientRect().width;
+    const handle = thP.querySelector('.col-resize');
+    const hr = handle.getBoundingClientRect();
+    const sx = hr.left + hr.width / 2, sy = hr.top + hr.height / 2;
+    fire(handle, 'pointerdown', sx, sy, 9);
+    fire(document, 'pointermove', sx + 70, sy, 9);
+    fire(document, 'pointerup', sx + 70, sy, 9);
+    await new Promise(r => setTimeout(r, 30));
+    const after = document.querySelector('#table thead th[data-col="Precio"]').getBoundingClientRect().width;
+    const sized = document.querySelector('#table').classList.contains('cols-sized') &&
+      document.querySelector('#tableBoth').classList.contains('cols-sized');
+    const savedWidth = JSON.parse(localStorage.getItem('gasolineras_state') || '{}').columnWidths?.Precio;
+
+    STATE.columnOrder = [...TABLE_COLUMNS]; STATE.columnWidths = {}; applyTableLayout(); doSort();
+    await new Promise(r => setTimeout(r, 30));
+    return { orderTable, orderBoth, cellCols, savedOrder, before, after, sized, savedWidth };
+  });
+  const expectedOrder = 'Localidad,Rótulo,Precio,Distancia,Dirección,Horario';
+  log('Tabla', 'Columnas redimensionables y movibles con persistencia',
+    colinteraction.orderTable === expectedOrder && colinteraction.orderBoth === expectedOrder &&
+      colinteraction.cellCols === expectedOrder && colinteraction.savedOrder === expectedOrder &&
+      colinteraction.after > colinteraction.before + 40 && colinteraction.sized &&
+      Math.abs(colinteraction.savedWidth - colinteraction.after) <= 2,
+    JSON.stringify(colinteraction));
+
   if (rows > 0) {
     // Verify default sort state
     let col = await page.evaluate(() => STATE.sortCol);
@@ -525,6 +571,85 @@ async function testHTTP(browser, server) {
     return active ? active.dataset.ptab : null;
   });
   log('Popup', 'Volver a Información funciona', activeTab3 === 'info');
+
+  // El popup recuerda pestaña, combustible del histórico (aunque no sea el del
+  // filtro principal) y días al abrir otra estación; la ficha también recuerda
+  // el combustible del histórico.
+  const popupMemory = await page.evaluate(async () => {
+    const prev = {
+      tab: window._lastPopupTab, popupFuel: window._lastPopupFuel, popupDays: window._lastPopupDays,
+      detailFuel: window._lastDetailFuel,
+      data: STATE.data, selectedProv: STATE.selectedProv, selectedFuel: STATE.selectedFuel,
+      loadPopup: window.loadPopupChartForFuel, loadChart: window.loadChartForFuel
+    };
+    const st = {
+      IDEESS: '9921', 'Rótulo': 'Estación memoria',
+      'Precio Gasolina 95 E5': '1,500', 'Precio Gasoleo A': '1,400'
+    };
+    STATE.data = [st];
+    STATE.selectedProv = prev.selectedProv || 'Madrid';
+    STATE.selectedFuel = 'Gasolina 95 E5';
+    window.loadPopupChartForFuel = async () => {};
+    window.loadChartForFuel = async () => {};
+
+    window._lastPopupTab = 'info';
+    window._lastPopupDays = undefined;
+    const freshHtml = popupHtml(st);
+    window._lastPopupTab = 'history';
+    window._lastPopupFuel = 'Gasóleo A';
+    window._lastPopupDays = 30;
+    const remembered = new DOMParser().parseFromString(popupHtml(st), 'text/html');
+    const r = remembered.querySelector('.popup-container');
+    const freshOk = /data-ptab="info"[^>]*>/.test(freshHtml) &&
+      new DOMParser().parseFromString(freshHtml, 'text/html')
+        .querySelector('.popup-tab.active')?.dataset.ptab === 'info';
+    const htmlOk = r.querySelector('.popup-tab.active')?.dataset.ptab === 'history' &&
+      !r.querySelector('.popup-tab-content[data-ptab-content="history"]').classList.contains('is-hidden') &&
+      r.querySelector('.popup-tab-content[data-ptab-content="info"]').classList.contains('is-hidden') &&
+      r.querySelector('.popup-history-days').value === '30';
+
+    window._lastPopupTab = 'info';
+    window._lastPopupDays = undefined;
+    const doc = new DOMParser().parseFromString(popupHtml(st), 'text/html');
+    const container = doc.querySelector('.popup-container');
+    const hc = container.querySelector('.popup-tab-content[data-ptab-content="history"]');
+    hc.dataset.id = st.IDEESS;
+    hc.dataset.loaded = '1';
+    window._lastPopupTab = 'history';
+    window._lastPopupDays = 30;
+    const restored = restorePopupState(container);
+    const restoreOk = !!restored &&
+      container.querySelector('.popup-tab.active')?.dataset.ptab === 'history' &&
+      container.querySelector('.popup-history-days').value === '30';
+
+    window._lastPopupFuel = 'Gasóleo A';
+    await loadPopupHistory(hc, st.IDEESS);
+    const fuelOk = hc.querySelector('.popup-history-fuel').value === 'Gasóleo A';
+
+    const detailSelect = document.getElementById('historyFuel');
+    const detailHtml = detailSelect.innerHTML;
+    const detailValue = detailSelect.value;
+    window._lastDetailFuel = 'Gasóleo A';
+    await loadHistory(st);
+    const detailOk = detailSelect.value === 'Gasóleo A';
+    detailSelect.innerHTML = detailHtml;
+    detailSelect.value = detailValue;
+
+    STATE.data = prev.data;
+    STATE.selectedProv = prev.selectedProv;
+    STATE.selectedFuel = prev.selectedFuel;
+    window._lastPopupTab = prev.tab;
+    window._lastPopupFuel = prev.popupFuel;
+    window._lastPopupDays = prev.popupDays;
+    window._lastDetailFuel = prev.detailFuel;
+    window.loadPopupChartForFuel = prev.loadPopup;
+    window.loadChartForFuel = prev.loadChart;
+    return { freshOk, htmlOk, restoreOk, fuelOk, detailOk };
+  });
+  log('Popup', 'Recuerda pestaña, combustible y días del histórico al abrir otra estación',
+    popupMemory.freshOk && popupMemory.htmlOk && popupMemory.restoreOk &&
+      popupMemory.fuelOk && popupMemory.detailOk,
+    JSON.stringify(popupMemory));
 
   // Horario: dentro de Información, debajo de la dirección, sin pestaña propia
   // y con los días de la semana en negrita.

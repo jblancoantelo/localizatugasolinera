@@ -36,6 +36,43 @@ Cada entrada tiene un **título descriptivo** y sigue este formato:
 
 Las secciones `Añadido`/`Cambiado`/`Corregido` son las de siempre (solo las que apliquen) y se mantienen junto a la tabla y a `Por qué hacía falta` y `Qué se hizo`. La versión es el `APP_VERSION` de `sw.js`. Todas las entradas del documento siguen este formato unificado; las anteriores a la numeración `APP_VERSION` (introducida en la versión 2) figuran como versión 1. Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos historiales que mantener en paralelo.
 
+## [2026-12-25] — Columnas de la tabla redimensionables y movibles y memoria del popup
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/table.js` | `initTableColumns()`, `applyTableLayout()`, `applyColumnOrder()`, `applyColumnWidths()`, `normalizedColumnOrder()`, `normalizedColumnWidths()`, `startColResize()`, `startColDrag()`, `resetColumnWidths()`, `snapshotColumnWidths()` y `tableStationCells()`; `doSort()` pinta cada celda con `data-col` en el orden de `STATE.columnOrder` |
+| `js/state.js` | `TABLE_COLUMNS` y valores por defecto `STATE.columnOrder` / `STATE.columnWidths` |
+| `js/storage.js` | `saveState()` guarda `columnOrder` y `columnWidths` en `gasolineras_state` |
+| `js/main.js` | Restaura `columnOrder`/`columnWidths` (antes de `initTableColumns()`) e ignora el clic de ordenación inmediatamente posterior a un arrastre de columna (`_tableColDragAt`) |
+| `css/styles.css` | Asa `.col-resize`, estilos de arrastre (`.col-dragging`, `.col-drop-before`, `.col-drop-after`, `body.col-reordering`) y `.table-wrap table.cols-sized` con `table-layout: fixed` y celdas con elipsis |
+| `docs/test/full_test.mjs` | Nuevo test 4.9: reordenar `Localidad` antes de `Marca` y ensanchar `Precio` con eventos pointer, comprobar ambas tablas, el DOM de filas y la persistencia en `gasolineras_state`; la suite pasa a **309 tests** (302 HTTP + 7 `file://`) |
+| `README.md`, `docs/dev/arquitectura.md`, `docs/dev/storage-db.md`, `docs/test/TEST_PLAN.md` | Funcionalidad documentada y contadores actualizados a 309 tests (302 HTTP + 7 `file://`) |
+| `js/map.js` | `popupActiveTab()`, `popupHistoryDaysValue()`, `applyPopupTab()` y `restorePopupState()`; `popupHtml()` pinta la pestaña y los días recordados, `popupopen`/`setPopupContent()` restauran el estado y `loadPopupHistory()` prioriza `window._lastPopupFuel` si la estación tiene ese combustible |
+| `js/main.js`, `js/table.js`, `js/controls.js` | Guardan `_lastPopupTab`, `_lastPopupFuel`, `_lastPopupDays` y `_lastDetailFuel`; la ficha (`loadHistory()`) reutiliza su último combustible del histórico y los popups abiertos se restauran tras refrescar su contenido |
+| `docs/test/full_test.mjs` | Nuevo test 11.18: el popup recuerda pestaña, combustible (distinto del filtro principal) y días al abrir otra estación; la ficha recuerda su combustible |
+| `docs/dev/historico-cache.md`, `docs/test/TEST_PLAN.md`, `README.md` | Memoria de sesión del popup y la ficha documentada; sección 11 ampliada con el test 11.18 |
+| `sw.js`, `manifest.json` | `APP_VERSION` 93 → 94, `BUILD_TIME` y `?v=94` en los iconos |
+
+### Añadido
+
+- Las seis columnas de las tablas de **Tabla** y **Ambos** se pueden **redimensionar** arrastrando el borde derecho de la cabecera y **mover de sitio** arrastrando la propia cabecera; el orden y los anchos se comparten entre las dos tablas y se recuerdan tras recargar.
+- Doble clic en el asa de una cabecera restablece los anchos por defecto.
+- El popup y la ficha recuerdan en la sesión la pestaña y el combustible/días del histórico elegidos al abrir otra estación, aunque no coincidan con el filtro principal.
+
+### Por qué hacía falta
+
+- El ancho de las columnas lo decidía el contenido: en «Marca» o «Calle» los textos largos se comían espacio y en otras columnas sobraba; además el orden fijo obligaba a mirar siempre las mismas posiciones aunque cada usuario consulte antes un dato distinto.
+- Al abrir otra estación el popup volvía siempre a Información y al combustible del filtro principal, obligando a repetir la elección de la pestaña, el combustible y los días del histórico.
+
+### Qué se hizo
+
+- Cada cabecera incorpora un asa `.col-resize` y escucha `pointerdown` (ratón y táctil): el arrastre del asa hace una foto de los anchos actuales, pasa la tabla a `table-layout: fixed` con anchos en píxeles y actualiza las dos tablas en vivo; el arrastre de la cabecera a más de 6 px muestra un indicador de destino y reordena cabeceras, `<colgroup>` y filas al soltar, sin disparar la ordenación por clic.
+- El orden se normaliza contra `TABLE_COLUMNS` (descarta valores raros o antiguos) y los anchos solo se aplican si están completos; ambos se persisten en `gasolineras_state` y se restauran antes de inicializar las columnas.
+- La memoria de sesión del popup (`_lastPopupTab`, `_lastPopupFuel`, `_lastPopupDays`) se aplica en `popupopen` y al refrescar el contenido de un popup abierto; `applyPopupTab()` carga el histórico si la pestaña recordada es Información/Histórico y `loadPopupHistory()` usa el combustible recordado si la estación lo ofrece, con caída al filtro principal si no. La ficha reutiliza su análogo `_lastDetailFuel` en `loadHistory()`.
+- Verificación: `node check-syntax.mjs` (26/26 OK), `node scripts/bump-version.mjs` (`APP_VERSION` 93 → 94), suite completa en verde con **309 tests** (302 HTTP + 7 `file://`) y `node scripts/check-docs.mjs` sin deriva.
+
+- Versión **94**.
+
 ## [2026-12-25] — Horario como última columna de las tablas
 
 | Cambio | Detalle |

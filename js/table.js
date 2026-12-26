@@ -135,7 +135,11 @@ async function loadHistory(station) {
   const s = STATE;
   if (!s.selectedProv) return;
 
-  const fuelName = populateHistoryFuelSelect(fuelSelect, station, s.selectedFuel);
+  const remembered = window._lastDetailFuel;
+  const currentFuel = remembered && getAvailableFuels(station).includes(remembered)
+    ? remembered
+    : s.selectedFuel;
+  const fuelName = populateHistoryFuelSelect(fuelSelect, station, currentFuel);
   await loadChartForFuel(station, fuelName);
 }
 
@@ -160,6 +164,232 @@ function updatePageNav(total) {
   nextBtn.disabled = s.page >= totalPages;
 }
 
+// Columnas: orden y anchos compartidos por #table y #tableBoth. El usuario puede
+// arrastrar la cabecera para mover la columna y el borde derecho para redimensionarla.
+let _tableColDragAt = 0;
+
+function normalizedColumnOrder() {
+  const valid = TABLE_COLUMNS;
+  const out = [];
+  (Array.isArray(STATE.columnOrder) ? STATE.columnOrder : []).forEach(c => {
+    if (valid.includes(c) && !out.includes(c)) out.push(c);
+  });
+  valid.forEach(c => { if (!out.includes(c)) out.push(c); });
+  return out;
+}
+
+function normalizedColumnWidths() {
+  const raw = STATE.columnWidths && typeof STATE.columnWidths === 'object' ? STATE.columnWidths : {};
+  const out = {};
+  let complete = true;
+  TABLE_COLUMNS.forEach(c => {
+    const w = Math.round(Number(raw[c]));
+    if (Number.isFinite(w) && w >= 36) out[c] = w;
+    else complete = false;
+  });
+  return complete ? out : null;
+}
+
+function applyColumnOrder() {
+  const order = normalizedColumnOrder();
+  STATE.columnOrder = order;
+  document.querySelectorAll('.table-wrap table').forEach(table => {
+    const tr = table.querySelector('thead tr');
+    if (!tr) return;
+    const ths = {};
+    tr.querySelectorAll(':scope > th').forEach(th => { ths[th.dataset.col] = th; });
+    order.forEach(col => { if (ths[col]) tr.appendChild(ths[col]); });
+    let cg = table.querySelector('colgroup');
+    if (!cg) {
+      cg = document.createElement('colgroup');
+      table.insertBefore(cg, table.firstChild);
+    }
+    cg.innerHTML = '';
+    order.forEach(col => {
+      const c = document.createElement('col');
+      c.dataset.col = col;
+      cg.appendChild(c);
+    });
+  });
+}
+
+function applyColumnWidths() {
+  const widths = normalizedColumnWidths();
+  if (!widths && STATE.columnWidths && Object.keys(STATE.columnWidths).length) STATE.columnWidths = {};
+  const total = widths ? TABLE_COLUMNS.reduce((sum, c) => sum + widths[c], 0) : 0;
+  document.querySelectorAll('.table-wrap table').forEach(table => {
+    table.querySelectorAll('colgroup col').forEach(c => {
+      c.style.width = widths && widths[c.dataset.col] ? widths[c.dataset.col] + 'px' : '';
+    });
+    table.classList.toggle('cols-sized', !!widths);
+    table.style.width = widths ? total + 'px' : '';
+  });
+}
+
+function applyTableLayout() {
+  applyColumnOrder();
+  applyColumnWidths();
+}
+
+function snapshotColumnWidths(table) {
+  const widths = {};
+  table.querySelectorAll('thead th').forEach(th => {
+    const w = Math.round(th.getBoundingClientRect().width);
+    widths[th.dataset.col] = Math.max(36, w || 100);
+  });
+  TABLE_COLUMNS.forEach(c => { if (!widths[c]) widths[c] = 100; });
+  STATE.columnWidths = widths;
+}
+
+function resetColumnWidths() {
+  STATE.columnWidths = {};
+  applyColumnWidths();
+  saveState();
+}
+
+function startColResize(e, th) {
+  if (e.button !== undefined && e.button !== 0) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const table = th.closest('table');
+  if (!table) return;
+  const col = th.dataset.col;
+  if (!normalizedColumnWidths()) snapshotColumnWidths(table);
+  const startX = e.clientX;
+  const pointerId = e.pointerId;
+  const startWidth = th.getBoundingClientRect().width;
+  const handle = e.currentTarget;
+  try { handle.setPointerCapture(pointerId); } catch (_) {}
+  const onMove = ev => {
+    if (ev.pointerId !== pointerId) return;
+    const w = Math.max(36, Math.min(2000, Math.round(startWidth + (ev.clientX - startX))));
+    STATE.columnWidths = { ...STATE.columnWidths, [col]: w };
+    applyColumnWidths();
+  };
+  const finish = ev => {
+    if (ev && ev.pointerId !== pointerId) return;
+    document.removeEventListener('pointermove', onMove);
+    document.removeEventListener('pointerup', finish);
+    document.removeEventListener('pointercancel', finish);
+    saveState();
+  };
+  document.addEventListener('pointermove', onMove);
+  document.addEventListener('pointerup', finish);
+  document.addEventListener('pointercancel', finish);
+}
+
+function startColDrag(e, th) {
+  if (e.button !== undefined && e.button !== 0) return;
+  if (e.target.closest('.col-resize')) return;
+  const table = th.closest('table');
+  if (!table) return;
+  const startX = e.clientX, startY = e.clientY;
+  const pointerId = e.pointerId;
+  let dragging = false;
+  let dropTarget = null, dropAfter = false;
+  const clearDrop = () => {
+    if (dropTarget) dropTarget.classList.remove('col-drop-before', 'col-drop-after');
+    dropTarget = null;
+  };
+  const onMove = ev => {
+    if (ev.pointerId !== pointerId) return;
+    if (!dragging) {
+      if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 6) return;
+      dragging = true;
+      th.classList.add('col-dragging');
+      document.body.classList.add('col-reordering');
+      try { th.setPointerCapture(pointerId); } catch (_) {}
+    }
+    ev.preventDefault();
+    const ths = [...table.querySelectorAll('thead th')].filter(t => t !== th);
+    let best = null, after = false, bestDist = Infinity;
+    for (const t of ths) {
+      const r = t.getBoundingClientRect();
+      if (ev.clientX >= r.left && ev.clientX <= r.right) {
+        best = t;
+        after = ev.clientX > r.left + r.width / 2;
+        bestDist = 0;
+        break;
+      }
+      const d = Math.min(Math.abs(ev.clientX - r.left), Math.abs(ev.clientX - r.right));
+      if (d < bestDist) { bestDist = d; best = t; after = ev.clientX > r.left + r.width / 2; }
+    }
+    clearDrop();
+    dropTarget = best;
+    dropAfter = after;
+    if (dropTarget) dropTarget.classList.add(dropAfter ? 'col-drop-after' : 'col-drop-before');
+  };
+  const finish = ev => {
+    if (ev && ev.pointerId !== pointerId) return;
+    document.removeEventListener('pointermove', onMove);
+    document.removeEventListener('pointerup', finish);
+    document.removeEventListener('pointercancel', finish);
+    th.classList.remove('col-dragging');
+    document.body.classList.remove('col-reordering');
+    const target = dropTarget, after = dropAfter;
+    clearDrop();
+    if (!dragging) return;
+    _tableColDragAt = Date.now();
+    if (!target) return;
+    const order = normalizedColumnOrder().filter(c => c !== th.dataset.col);
+    const idx = order.indexOf(target.dataset.col);
+    if (idx < 0) return;
+    order.splice(after ? idx + 1 : idx, 0, th.dataset.col);
+    STATE.columnOrder = order;
+    applyTableLayout();
+    doSort();
+  };
+  document.addEventListener('pointermove', onMove, { passive: false });
+  document.addEventListener('pointerup', finish);
+  document.addEventListener('pointercancel', finish);
+}
+
+function initTableColumns() {
+  document.querySelectorAll('.table-wrap table').forEach(table => {
+    if (!table.querySelector('colgroup')) applyColumnOrder();
+    table.querySelectorAll('thead th').forEach(th => {
+      if (!th.querySelector('.col-resize')) {
+        const handle = document.createElement('span');
+        handle.className = 'col-resize';
+        handle.setAttribute('aria-hidden', 'true');
+        handle.addEventListener('pointerdown', e => startColResize(e, th));
+        handle.addEventListener('click', e => e.stopPropagation());
+        handle.addEventListener('dblclick', e => { e.stopPropagation(); resetColumnWidths(); });
+        th.appendChild(handle);
+      }
+      if (!th.dataset.colBound) {
+        th.dataset.colBound = '1';
+        th.addEventListener('pointerdown', e => startColDrag(e, th));
+      }
+    });
+  });
+  applyTableLayout();
+}
+
+function tablePriceStr(d, isBoth) {
+  const p = getSelectedFuelPrice(d);
+  const disc = getDiscount(d);
+  return p !== null ? p.toFixed(3).replace('.', ',') + ' €' + (!isBoth && disc ? ' (-' + disc + ')' : '') : '—';
+}
+
+function tableStationCells(d, isBoth, order) {
+  const p = getSelectedFuelPrice(d);
+  const distStr = d._dist !== null ? d._dist.toFixed(1) + ' km' : '';
+  const isFav = STATE.favorites.includes(d.IDEESS);
+  const dot = p !== null ? brandBadgeHtml(d.Rótulo, fuelColor(p), 18) + ' ' : '';
+  const star = `<span class="fav-btn${isFav ? ' on' : ''}" data-id="${escapeHtml(d.IDEESS)}">${isFav ? '★' : '☆'}</span> `;
+  const cheapBadge = d._cheapest ? ' <span class="cheap-badge" title="Más barato de la provincia">↓</span>' : '';
+  const cells = {
+    'Rótulo': `<td data-col="Rótulo">${star}${dot}${escapeHtml(d.Rótulo || '')}${cheapBadge}</td>`,
+    'Precio': `<td data-col="Precio">${tablePriceStr(d, isBoth)}</td>`,
+    'Distancia': `<td data-col="Distancia">${distStr}</td>`,
+    'Localidad': `<td data-col="Localidad">${escapeHtml(d.Localidad || '')}</td>`,
+    'Dirección': `<td data-col="Dirección">${escapeHtml(d.Dirección || '')}</td>`,
+    'Horario': `<td data-col="Horario" class="cell-horario">${formatHorarioHtml(d.Horario)}</td>`
+  };
+  return order.map(col => cells[col]).join('');
+}
+
 function doSort() {
   const s = STATE, arr = s.filtered, col = s.sortCol, dir = s.sortDir;
   arr.sort((a,b) => {
@@ -175,33 +405,18 @@ function doSort() {
   if (s.page > totalPages) s.page = totalPages;
   const start = pageSize === 0 ? 0 : (s.page - 1) * pageSize;
   const pageItems = pageSize === 0 ? arr : arr.slice(start, start + pageSize);
+  const order = normalizedColumnOrder();
 
   document.querySelector('#tableBody').innerHTML = pageItems.map(d => {
-    const p = getSelectedFuelPrice(d);
-    const fn = getSelectedFuelName(d);
-    const distStr = d._dist!==null ? d._dist.toFixed(1)+' km' : '';
-    const isFav = s.favorites.includes(d.IDEESS);
     const sel = s.selectedId===d.IDEESS ? ' selected' : '';
     const cheap = d._cheapest ? ' cheapest' : '';
-    const disc = getDiscount(d);
-    const priceStr = p!==null ? p.toFixed(3).replace('.',',')+' €' + (disc ? ' (-'+disc+')' : '') : '—';
-    const dot = p !== null ? brandBadgeHtml(d.Rótulo, fuelColor(p), 18) + ' ' : '';
-    const star = `<span class="fav-btn${isFav?' on':''}" data-id="${escapeHtml(d.IDEESS)}">${isFav?'★':'☆'}</span> `;
-    const cheapBadge = d._cheapest ? ' <span class="cheap-badge" title="Más barato de la provincia">↓</span>' : '';
-    return `<tr class="${sel}${cheap}" data-id="${escapeHtml(d.IDEESS)}" tabindex="0"><td>${star}${dot}${escapeHtml(d.Rótulo||'')}${cheapBadge}</td><td>${priceStr}</td><td>${distStr}</td><td>${escapeHtml(d.Localidad||'')}</td><td>${escapeHtml(d.Dirección||'')}</td><td class="cell-horario">${formatHorarioHtml(d.Horario)}</td></tr>`;
+    return `<tr class="${sel}${cheap}" data-id="${escapeHtml(d.IDEESS)}" tabindex="0">${tableStationCells(d, false, order)}</tr>`;
   }).join('');
 
   document.querySelector('#tableBothBody').innerHTML = pageItems.map(d => {
-    const p = getSelectedFuelPrice(d);
-    const distStr = d._dist!==null ? d._dist.toFixed(1)+' km' : '';
-    const isFav = s.favorites.includes(d.IDEESS);
     const sel = s.selectedId===d.IDEESS ? ' selected' : '';
     const cheap = d._cheapest ? ' cheapest' : '';
-    const priceStr = p!==null ? p.toFixed(3).replace('.',',')+' €' : '—';
-    const dot = p !== null ? brandBadgeHtml(d.Rótulo, fuelColor(p), 18) + ' ' : '';
-    const star = `<span class="fav-btn${isFav?' on':''}" data-id="${escapeHtml(d.IDEESS)}">${isFav?'★':'☆'}</span> `;
-    const cheapBadge = d._cheapest ? ' <span class="cheap-badge" title="Más barato de la provincia">↓</span>' : '';
-    return `<tr class="${sel}${cheap}" data-id="${escapeHtml(d.IDEESS)}" tabindex="0"><td>${star}${dot}${escapeHtml(d.Rótulo||'')}${cheapBadge}</td><td>${priceStr}</td><td>${distStr}</td><td>${escapeHtml(d.Localidad||'')}</td><td>${escapeHtml(d.Dirección||'')}</td><td class="cell-horario">${formatHorarioHtml(d.Horario)}</td></tr>`;
+    return `<tr class="${sel}${cheap}" data-id="${escapeHtml(d.IDEESS)}" tabindex="0">${tableStationCells(d, true, order)}</tr>`;
   }).join('');
 
   document.querySelectorAll('#table thead th').forEach(th => {

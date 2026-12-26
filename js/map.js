@@ -98,18 +98,33 @@ const TILE_CONFIGS = {
 // host que falló cada vez que se cambia de vista.
 const TILE_URL_PREFERRED = {};
 
+// Memoria de sesión del popup: al abrir otra estación se conserva la última
+// pestaña, el combustible y los días elegidos en el histórico (aunque no
+// coincidan con el filtro principal de la app).
+function popupActiveTab() {
+  return window._lastPopupTab === 'history' ? 'history' : 'info';
+}
+
+function popupHistoryDaysValue() {
+  const days = window._lastPopupDays != null ? window._lastPopupDays : STATE.historyDays;
+  return clampHistoryDays(days);
+}
+
 function popupHtml(d) {
   const isFav = STATE.favorites.includes(d.IDEESS);
   const siteId = escapeHtml(d.IDEESS);
+  const activeTab = popupActiveTab();
+  const activeInfo = activeTab === 'info';
+  const activeDays = popupHistoryDaysValue();
   return `<div class="popup-container">
-  <div class="popup-tab-content" data-ptab-content="info">
+  <div class="popup-tab-content${activeInfo ? '' : ' is-hidden'}" data-ptab-content="info">
     <div class="station-info">${stationInfoHtml(d, isFav, false)}</div>
   </div>
-  <div class="popup-tab-content is-hidden" data-ptab-content="history" data-id="${siteId}">
+  <div class="popup-tab-content${activeInfo ? ' is-hidden' : ''}" data-ptab-content="history" data-id="${siteId}">
     <div class="popup-chart-controls">
       <select class="popup-history-fuel"></select>
       <select class="popup-history-days">
-        ${HISTORY_DAYS_OPTIONS.map(d => `<option value="${d}"${d === clampHistoryDays(STATE.historyDays) ? ' selected' : ''}>${d}d</option>`).join('')}
+        ${HISTORY_DAYS_OPTIONS.map(d => `<option value="${d}"${d === activeDays ? ' selected' : ''}>${d}d</option>`).join('')}
       </select>
     </div>
     <div class="popup-chart-wrap">
@@ -120,10 +135,47 @@ function popupHtml(d) {
     </div>
   </div>
   <div class="popup-tabs">
-    <button class="popup-tab active" data-ptab="info">Información</button>
-    <button class="popup-tab" data-ptab="history">Histórico</button>
+    <button class="popup-tab${activeInfo ? ' active' : ''}" data-ptab="info">Información</button>
+    <button class="popup-tab${activeInfo ? '' : ' active'}" data-ptab="history">Histórico</button>
   </div>
 </div>`;
+}
+
+// Aplica una pestaña al popup y carga/repinta su histórico si hace falta.
+function applyPopupTab(container, tabId) {
+  const id = tabId === 'history' ? 'history' : 'info';
+  window._lastPopupTab = id;
+  container.querySelectorAll('.popup-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.ptab === id);
+  });
+  container.querySelectorAll('.popup-tab-content').forEach(c => {
+    const on = c.dataset.ptabContent === id;
+    c.classList.toggle('is-hidden', !on);
+    c.style.display = on ? 'block' : 'none';
+  });
+  if (id === 'history') {
+    const hc = container.querySelector('.popup-tab-content[data-ptab-content="history"]');
+    if (hc && !hc.dataset.loaded) loadPopupHistory(hc, hc.dataset.id);
+    else if (hc) redrawPopupCharts(hc);
+  }
+}
+
+// Restaura la pestaña, los días y (al cargar el histórico) el combustible que
+// quedaron elegidos en el último popup abierto.
+function restorePopupState(root) {
+  if (!root) return null;
+  const container = root.classList && root.classList.contains('popup-container')
+    ? root
+    : root.querySelector && root.querySelector('.popup-container');
+  if (!container) return null;
+  const daysSel = container.querySelector('.popup-history-days');
+  if (daysSel) {
+    const days = popupHistoryDaysValue();
+    if ([...daysSel.options].some(o => parseInt(o.value, 10) === days)) daysSel.value = String(days);
+    else if (daysSel.options.length) daysSel.value = daysSel.options[0].value;
+  }
+  applyPopupTab(container, popupActiveTab());
+  return container;
 }
 
 function initMap() {
@@ -133,7 +185,9 @@ function initMap() {
   // con el popup cerrado/hundido hay que repintarla con el tamaño real.
   STATE.map.on('popupopen', e => {
     const el = e.popup.getElement();
-    if (el) requestAnimationFrame(() => redrawPopupCharts(el));
+    if (!el) return;
+    restorePopupState(el);
+    requestAnimationFrame(() => redrawPopupCharts(el));
   });
   window.addEventListener('resize', () => {
     if (!STATE.map) return;
@@ -233,6 +287,10 @@ function updateMarkers(fitBounds, onMarkerClick) {
       m.setLatLng([lat, lng]);
       m.setIcon(icon);
       m.setPopupContent(popupHtml(d));
+      if (m.isPopupOpen && m.isPopupOpen()) {
+        const pel = m.getPopup() && m.getPopup().getElement();
+        if (pel) restorePopupState(pel);
+      }
       if (m._icon) m._icon.setAttribute('title', d.Rótulo || 'Gasolinera');
     } else {
       m = L.marker([lat, lng], {
@@ -340,7 +398,11 @@ async function loadPopupHistory(container, stationId) {
   if (!s.selectedProv) { container.dataset.loaded = '1'; return; }
   const station = s.data.find(x => x.IDEESS === stationId);
   if (!station) { container.dataset.loaded = '1'; return; }
-  const fuelName = populateHistoryFuelSelect(fuelSelect, station, s.selectedFuel);
+  const remembered = window._lastPopupFuel;
+  const currentFuel = remembered && getAvailableFuels(station).includes(remembered)
+    ? remembered
+    : s.selectedFuel;
+  const fuelName = populateHistoryFuelSelect(fuelSelect, station, currentFuel);
   await loadPopupChartForFuel(container, station, fuelName);
   container.dataset.loaded = '1';
 }
