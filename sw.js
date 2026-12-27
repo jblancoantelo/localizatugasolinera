@@ -5,8 +5,8 @@ const CACHE = 'gasolineras-v5';
 const CDN_CACHE = 'gasolineras-cdn-v1';
 const API_HOST = 'energia.serviciosmin.gob.es';
 const API_BASE = 'https://' + API_HOST + '/ServiciosRestCarburantes/PreciosCarburantes/';
-const APP_VERSION = 95;
-const BUILD_TIME = '20261226-113501';
+const APP_VERSION = 96;
+const BUILD_TIME = '20261226-113848';
 
 importScripts('js/state.js', 'js/helpers.js', 'js/db.js', 'js/history.js');
 
@@ -25,6 +25,7 @@ const ASSETS = [
   BASE + 'js/ai-providers.js',
   BASE + 'js/api.js',
   BASE + 'js/brand-logos.js',
+  BASE + 'js/changelog.js',
   BASE + 'js/chart-core.js',
   BASE + 'js/chart-engine.js',
   BASE + 'js/compare.js',
@@ -38,6 +39,8 @@ const ASSETS = [
   BASE + 'js/state.js',
   BASE + 'js/storage.js',
   BASE + 'js/table.js',
+  BASE + 'js/update.js',
+  BASE + 'CHANGELOG.md',
   BASE + 'icons/brands/agla.svg',
   BASE + 'icons/brands/agropal.png',
   BASE + 'icons/brands/alcampo.png',
@@ -101,7 +104,6 @@ self.addEventListener('install', e => {
     )
     .then(() => caches.open(CDN_CACHE))
     .then(cache => Promise.allSettled(CDN_URLS.map(url => cache.add(url).catch(() => {}))))
-    .then(() => self.skipWaiting())
   );
 });
 
@@ -365,6 +367,11 @@ self.addEventListener('message', event => {
       event.ports[0].postMessage({ version: APP_VERSION, buildTime: BUILD_TIME });
     }
   }
+  // La página solo pide skipWaiting() cuando el usuario acepta la versión
+  // nueva desde el aviso o Config (registerType equivale a `prompt`).
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 // ---- Push event (for server-sent push messages, if any) ----
@@ -444,6 +451,13 @@ self.addEventListener('fetch', e => {
         return res;
       }))
     );
+    return;
+  }
+
+  // version.json se pide siempre a la red y nunca se precachea: es lo que
+  // permite detectar una compilación nueva aunque el SW aún no haya cambiado.
+  if (url.pathname === BASE + 'version.json') {
+    e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
     return;
   }
 

@@ -36,6 +36,46 @@ Cada entrada tiene un **título descriptivo** y sigue este formato:
 
 Las secciones `Añadido`/`Cambiado`/`Corregido` son las de siempre (solo las que apliquen) y se mantienen junto a la tabla y a `Por qué hacía falta` y `Qué se hizo`. La versión es el `APP_VERSION` de `sw.js`. Todas las entradas del documento siguen este formato unificado; las anteriores a la numeración `APP_VERSION` (introducida en la versión 2) figuran como versión 1. Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos historiales que mantener en paralelo.
 
+## [2026-12-26] — Actualización manual con aviso y visor del historial de cambios
+
+| Cambio | Detalle |
+|--------|---------|
+| `version.json` | Nuevo fichero generado por `scripts/bump-version.mjs` con `{ version, buildTime }`; no se precachea y el SW lo pide siempre a la red |
+| `js/update.js` | Registro del SW, `fetchRemoteVersion()`, `isNewBuild()`, `checkForUpdate()`, `downloadUpdate()`, `onServiceWorkerRegistered()`, aviso global `#updateBanner` y estado de Config; mueve aquí `getCurrentSwVersion()` y `showAppVersion()` |
+| `js/changelog.js` | `parseChangelog()`, `parseInlineMarkdown()`, `changesForVersion()`, render seguro con `escapeHtml()` y modal `#changelogModal` con foco atrapado, Escape y retorno de foco |
+| `sw.js` | `install` ya no hace `skipWaiting()`; atiende `SKIP_WAITING` desde la página; sirve `version.json` network-first; `CHANGELOG.md` entra en `ASSETS` |
+| `index.html` | Aviso de versión nueva, tarjeta de actualización con «Buscar actualizaciones», «Descargar la nueva versión», detalles de cambios de la versión y botón al historial; modal del changelog; carga `js/update.js` y `js/changelog.js` |
+| `css/styles.css` | Estilos del aviso, acciones de actualización, tarjeta de cambios y modal/tablas del changelog |
+| `scripts/sync-sw-assets.mjs`, `scripts/bump-version.mjs` | `CHANGELOG.md` como asset extra; `bump` escribe `version.json` |
+| `docs/test/full_test.mjs` | Tests de `version.json`, modo prompt del SW, entrada del changelog, tarjeta de actualización, búsqueda de actualizaciones y modal del historial |
+| `README.md`, `docs/dev/build-assets.md`, `docs/dev/storage-db.md`, `docs/test/TEST_PLAN.md` | Flujo de actualización y visor del changelog documentados y contadores actualizados |
+| `sw.js`, `manifest.json` | `APP_VERSION` 95 → 96, `BUILD_TIME` y `?v=96` en los iconos |
+
+### Añadido
+
+- Aviso global «Nueva versión disponible» con botón **Descargar la nueva versión** cuando el Service Worker detecta una compilación nueva.
+- En Config → Actualización de la app: versión instalada con fecha, **Buscar actualizaciones**, **Descargar la nueva versión** y desplegable con los cambios de la versión actual.
+- Botón **📜 Ver historial de cambios** que abre un modal con todo el `CHANGELOG.md` parseado (fechas, versiones, tablas, secciones y listas), seguro frente a HTML y accesible con Escape, foco atrapado y retorno al botón.
+- `version.json` generado en cada release para comparar la compilación publicada con la instalada.
+
+### Cambiado
+
+- La app ya no se recarga sola al salir una versión nueva: el Service Worker nuevo queda esperando hasta que el usuario pulsa «Descargar la nueva versión» (flujo tipo `prompt`), y entonces se activa y recarga.
+- La comprobación manual usa `version.json` + `reg.update()` en vez de leer `sw.js` con expresiones regulares; el aviso de estado ya no usa `innerHTML`.
+
+### Por qué hacía falta
+
+- Cualquier release se aplicaba y recargaba la pestaña sin avisar, perdiendo el contexto; además no había forma de ver dentro de la app qué cambiaba en cada versión.
+- El botón «Buscar actualizaciones» dependía de leer el texto de `sw.js` y de un timeout de 12 s, y el estado se pintaba con HTML generado.
+
+### Qué se hizo
+
+- `install` ya no llama a `skipWaiting()`; el SW escucha `SKIP_WAITING` y solo entonces se activa. `js/update.js` gestiona `controllerchange` (sin recargar en la primera instalación), el aviso y la descarga. `bump-version.mjs` mantiene `version.json` sincronizado con `APP_VERSION`/`BUILD_TIME`.
+- `js/changelog.js` porta el parser de Consumo Luz adaptado a la versión entera (`Versión **N**`) y pinta todo con `escapeHtml()`; `CHANGELOG.md` se precachea para que el historial funcione también sin conexión.
+- Verificación: `node check-syntax.mjs`, `node scripts/sync-sw-assets.mjs --check`, `node scripts/bump-version.mjs` (`APP_VERSION` 95 → 96), suite completa y `node scripts/check-docs.mjs`.
+
+- Versión **96**.
+
 ## [2026-12-26] — El mapa encuadra todas las estaciones de la provincia
 
 | Cambio | Detalle |

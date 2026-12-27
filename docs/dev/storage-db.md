@@ -81,7 +81,7 @@ resto en `.config-card-body`. Arrancan plegadas (`sin .open`) y
    - **Claves API**: contraseña + carga de claves cifradas
    - **Pestañas**: checkbox por proveedor (`#aiProviderVisibility`)
    - **Prompts**: prompts rápidos (`#aiPromptsConfig`)
-7. Actualización de la app
+7. Actualización de la app: versión instalada (`#appCurrentVersion`), **Buscar actualizaciones**, **Descargar la nueva versión**, desplegable con los cambios de la versión (`#currentChanges`) y botón al historial completo (`#showChangelogBtn` → modal `#changelogModal`)
 
 Las tabs del grupo IA usan `.config-ia-tabs` / `.config-ia-tab` (`data-iacfg`) y
 los paneles `.config-ia-panel` (`data-iacfgpanel`), cambiados por

@@ -385,8 +385,59 @@ body.col-reordering .table-wrap th { cursor: grabbing; }
 .config-card .config-ia-tab.active { background: #fff; color: #1a73e8; font-weight: 600; border-bottom: 2px solid #1a73e8; }
 .config-card .config-ia-tab:not(.active):hover { background: #eee; }
 
-.update-status { font-size:0.82rem; margin-bottom:0.4rem; padding:0.3rem 0; }
-.update-status .reload-btn { margin-left:0.4rem; }
+.update-status { font-size:0.72rem; margin:0.4rem 0; padding:0; color:#666; line-height:1.45; }
+.update-actions { display:flex; flex-wrap:wrap; gap:0.35rem; align-items:center; }
+.config-card .update-actions button.btn-secondary { background:#eef1f5; color:#1a73e8; border:1px solid #d5dde6; }
+.config-card .update-actions button[hidden] { display:none; }
+.update-banner {
+  display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem;
+  padding:0.45rem 0.75rem; background:#fff8e1; border-bottom:1px solid #f0c36d;
+  font-size:0.75rem; color:#5d4300;
+}
+.update-banner[hidden] { display:none; }
+.update-banner span { flex:1; min-width:160px; }
+.update-banner button {
+  background:#1a73e8; color:#fff; border:none; border-radius:5px;
+  padding:0.25rem 0.55rem; cursor:pointer; font-size:0.7rem;
+}
+.update-banner #updateBannerDismiss { background:#eef1f5; color:#555; }
+.changelog-current { margin-top:0.5rem; border:1px solid #e3e7ec; border-radius:8px; padding:0.45rem 0.6rem; }
+.changelog-current[hidden] { display:none; }
+.changelog-current summary { cursor:pointer; font-size:0.72rem; font-weight:600; color:#444; }
+.changelog-current .changelog-body { margin-top:0.5rem; }
+.changelog-overlay {
+  display:none; position:fixed; inset:0; z-index:20000; background:rgba(0,0,0,0.35);
+}
+.changelog-overlay.show { display:block; }
+.changelog-modal {
+  display:none; position:fixed; z-index:20001; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:min(680px, calc(100vw - 1.5rem)); max-height:86vh; overflow:hidden;
+  background:#fff; border-radius:12px; box-shadow:0 8px 30px rgba(0,0,0,0.25);
+  flex-direction:column;
+}
+.changelog-modal.show { display:flex; }
+.changelog-head { display:flex; align-items:center; gap:0.5rem; padding:0.8rem 0.9rem 0.4rem; }
+.changelog-head h3 { flex:1; font-size:0.9rem; color:#333; }
+.changelog-close { background:none; border:none; cursor:pointer; font-size:1rem; color:#888; padding:0.1rem 0.3rem; }
+.changelog-subtitle { padding:0 0.9rem 0.5rem; font-size:0.68rem; color:#888; border-bottom:1px solid #eee; }
+.changelog-list { padding:0.7rem 0.9rem 1rem; overflow-y:auto; flex:1; }
+.changelog-entry { border-bottom:1px solid #eee; padding-bottom:0.8rem; margin-bottom:0.8rem; }
+.changelog-entry:last-child { border-bottom:none; margin-bottom:0; }
+.changelog-entry-head { display:flex; flex-wrap:wrap; align-items:center; gap:0.4rem; margin-bottom:0.4rem; }
+.changelog-badge { background:#e8f0fe; color:#1a73e8; border-radius:10px; padding:0.05rem 0.45rem; font-size:0.65rem; font-weight:600; }
+.changelog-date { font-size:0.7rem; font-weight:600; color:#444; }
+.changelog-note { font-size:0.68rem; color:#777; }
+.changelog-group { margin-top:0.45rem; }
+.changelog-group h4 { font-size:0.7rem; color:#555; margin-bottom:0.2rem; }
+.changelog-group ul, .changelog-body ul { margin:0.15rem 0 0.25rem 1rem; font-size:0.7rem; line-height:1.45; color:#444; }
+.changelog-group p, .changelog-body p { font-size:0.7rem; line-height:1.45; color:#444; margin:0.2rem 0; }
+.changelog-table-wrap { overflow-x:auto; margin:0.25rem 0 0.35rem; }
+.changelog-table { width:100%; border-collapse:collapse; font-size:0.66rem; line-height:1.4; }
+.changelog-table th, .changelog-table td { border:1px solid #e5e9ef; padding:0.25rem 0.35rem; text-align:left; vertical-align:top; }
+.changelog-table th { background:#f5f7fa; color:#555; font-weight:600; }
+.changelog-table code, .changelog-group code, .changelog-body code { background:#f2f4f7; border-radius:3px; padding:0 0.15rem; font-size:0.92em; }
+.changelog-group a, .changelog-body a { color:#1a73e8; }
+.changelog-empty { font-size:0.72rem; color:#888; }
 .discount-row { display: flex; align-items: center; gap: 0.3rem; margin-bottom: 0.3rem; }
 .discount-row input[type="text"] { flex: 1; padding: 0.2rem 0.3rem; border: 1px solid #ddd; border-radius: 4px; font-size: 0.72rem; }
 .discountRemove { background: transparent; border: none; color: #c62828; cursor: pointer; font-size: 1.05rem; padding: 0 0.2rem; }

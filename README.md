@@ -98,11 +98,11 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 
 ### 📱 Progressive Web App (PWA)
 - Service Worker con caché de assets para funcionamiento offline parcial
-- **Precaché generado**: la lista `ASSETS` de `sw.js` no se escribe a mano, se genera con `node scripts/sync-sw-assets.mjs` a partir de lo que referencian `index.html` y `manifest.json` (así un script o icono nuevo nunca se queda fuera)
+- **Precaché generado**: la lista `ASSETS` de `sw.js` no se escribe a mano, se genera con `node scripts/sync-sw-assets.mjs` a partir de lo que referencian `index.html` y `manifest.json`, más `CHANGELOG.md` y todos los logos de `icons/brands/` (así un script o icono nuevo nunca se queda fuera)
 - Instalable en el dispositivo (manifest.json con iconos SVG + PNG con `?v=APP_VERSION` para forzar su re-descarga, los cuatro precacheados); con `orientation: any` la app instalada gira a apaisado
 - Página offline (`offline.html`)
-- Botón "Comprobar actualizaciones" que detecta cambios en `sw.js` (`APP_VERSION` + `BUILD_TIME`)
-- Al detectar un `sw.js` nuevo la pestaña **se recarga sola** al activarse, para no quedarse con el CSS/JS viejos en memoria; el `manifest.json` se sirve **network-first** para que Android relea la configuración al reinstalar
+- **Actualización manual con aviso**: cada release publica `version.json` (`version` + `buildTime`); al detectar una compilación nueva el Service Worker queda esperando y aparece un aviso con botón **Descargar la nueva versión**. Nada se recarga hasta que el usuario lo decide. El `manifest.json` y `version.json` se sirven **network-first**
+- En Config → Actualización de la app se muestra la versión instalada con su fecha, **Buscar actualizaciones**, **Descargar la nueva versión** y los cambios de la versión actual; **📜 Ver historial de cambios** abre el `CHANGELOG.md` completo parseado en un modal (también sin conexión)
 
 ### 🤖 Chat IA integrado
 - **8 pestañas**: General (misma pregunta a todos los proveedores visibles, en paralelo) + Groq, Mistral, OpenRouter, LLM7.io, NVIDIA, Google Gemini y Chrome Built-in AI
@@ -133,6 +133,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
   - **Claves API**: campo de contraseña para cargar claves cifradas, con opción "Volver a cargar"
   - **Pestañas**: checkbox por proveedor para quitar del chat los que no uses
   - **Prompts**: hasta 5 prompts rápidos que aparecen como botones en la pestaña General
+- **Actualización de la app**: versión instalada, buscador de actualizaciones, descarga manual de la versión nueva y visor del historial de cambios
 
 ---
 
@@ -141,9 +142,9 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 ```powershell
 npm install                # playwright (dev)
 
-npm test                   # 310 tests (303 HTTP + 7 file://) - suite completa
+npm test                   # 316 tests (309 HTTP + 7 file://) - suite completa
 node check-syntax.mjs      # sintaxis de todo el JS (incluye el <script> inline del HTML)
-npm run bump               # regenera ASSETS de sw.js + incrementa APP_VERSION y BUILD_TIME
+npm run bump               # regenera ASSETS de sw.js + version.json + incrementa APP_VERSION y BUILD_TIME
 npm run sync-assets        # solo regenera la lista ASSETS de sw.js
 npm run check-assets       # verifica ASSETS sin escribir (sale con 1 si no cuadra)
 npm run check-docs         # valida que AGENTS.md y docs/dev/*.md no se han desincronizado del código
@@ -201,7 +202,7 @@ La CI (`.github/workflows/ci.yml`) ejecuta `check-syntax.mjs`, `sync-sw-assets.m
 | Notificaciones | Web Push API + Periodic Background Sync |
 | Service Worker | Cache-first + Network-first híbrido, precaché generado por script |
 | Chat IA | Pestaña **General** (misma pregunta a todos los proveedores visibles, en paralelo) + 7 proveedores (Groq, Mistral, OpenRouter, LLM7.io, NVIDIA vía Worker, Google Gemini, Chrome Built-in AI) |
-| Tests | Playwright (310 tests, servidor HTTP inline) |
+| Tests | Playwright (316 tests, servidor HTTP inline) |
 | Desarrollo | [OpenCode](https://opencode.ai) con modelos DeepSeek (libres) |
 
 ---

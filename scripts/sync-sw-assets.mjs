@@ -13,7 +13,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync } from 'fs';
 const START = '// assets:start';
 const END = '// assets:end';
 const IGNORED = new Set(['/', '#']);
-const EXTRA = ['index.html', 'offline.html', 'manifest.json'];
+const EXTRA = ['index.html', 'offline.html', 'manifest.json', 'CHANGELOG.md'];
 // Los logos de marca no se referencian en index.html: los elige js/brand-logos.js
 // en tiempo de ejecución (según el rótulo de cada estación), así que se añaden
 // todos los ficheros de icons/brands/ menos las notas (.md).

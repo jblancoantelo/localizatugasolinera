@@ -148,6 +148,28 @@ async function testHTTP(browser, server) {
   const fuelGroups = await page.locator('#fuelFilter optgroup').count();
   log('Filtros', `Combustible: ${fuelOpts - 1} opciones en ${fuelGroups} grupos`, fuelOpts > 1 && fuelGroups >= 2);
 
+  // Regresión: fitBounds sobre un mapa de 0×0 (mapa oculto o aún sin tamaño)
+  // dejaba el zoom a 14 en un punto y el resto de marcadores fuera de la vista.
+  const mapFitsAll = await page.evaluate(() => {
+    const s = STATE;
+    const bounds = s.map.getBounds();
+    const rect = document.getElementById('map').getBoundingClientRect();
+    let fueraBounds = 0, fueraVista = 0;
+    s.markers.forEach(m => {
+      const ll = m.getLatLng();
+      if (!bounds.contains(ll)) fueraBounds++;
+      const p = s.map.latLngToContainerPoint(ll);
+      if (p.x < 0 || p.y < 0 || p.x > rect.width || p.y > rect.height) fueraVista++;
+    });
+    const size = s.map.getSize();
+    return { markers: s.markers.length, total: s.filtered.length, fueraBounds, fueraVista, size, pendiente: !!s._pendingFitBounds };
+  });
+  log('Mapa', 'Al cargar la provincia todas las estaciones quedan dentro del encuadre',
+    mapFitsAll.markers > 0 && mapFitsAll.markers === mapFitsAll.total &&
+    mapFitsAll.fueraBounds === 0 && mapFitsAll.fueraVista === 0 &&
+    mapFitsAll.size.x > 0 && !mapFitsAll.pendiente,
+    JSON.stringify(mapFitsAll));
+
   // --- Cross-check: Tab CSS class + panel visibility ---
   const TAB_DEFS = [
     { id: 'tab-map',    cls: 'tab-map',    panel: '#map',             showFn: () => document.getElementById('map') && getComputedStyle(document.getElementById('map')).display !== 'none' },
@@ -413,6 +435,68 @@ async function testHTTP(browser, server) {
     cacheTtlOk.visible && cacheTtlOk.afterLive && cacheTtlOk.beforeHist && /por provincia/.test(cacheTtlOk.label) && /no afecta al resto/.test(cacheTtlOk.label),
     cacheTtlOk.label);
 
+  // --- Actualización manual y changelog en Config ---
+  const updateUi = await page.evaluate(async () => {
+    await new Promise(r => setTimeout(r, 400));
+    const cur = document.getElementById('currentChanges');
+    const summary = document.getElementById('currentChangesSummary');
+    const banner = document.getElementById('updateBanner');
+    const first = document.querySelector('#currentChangesBody .changelog-group li, #currentChangesBody .changelog-table tbody tr');
+    return {
+      barra: !!document.getElementById('checkUpdateBtn') && !!document.getElementById('downloadUpdateBtn') && !!document.getElementById('showChangelogBtn'),
+      bannerOculto: !!banner && banner.hidden,
+      cambiosVisibles: !!cur && !cur.hidden,
+      resumen: summary ? summary.textContent : '',
+      contenido: !!first
+    };
+  });
+  log('Config', 'La tarjeta de actualización muestra versión, botones y cambios de la versión actual',
+    updateUi.barra && updateUi.bannerOculto && updateUi.cambiosVisibles && /Cambios de la versión \d+/.test(updateUi.resumen) && updateUi.contenido,
+    updateUi.resumen);
+
+  const checkRes = await page.evaluate(async () => {
+    const btn = document.getElementById('checkUpdateBtn');
+    btn.click();
+    const status = document.getElementById('updateStatus');
+    const deadline = Date.now() + 12000;
+    while (Date.now() < deadline && /Buscando/.test(status.textContent)) {
+      await new Promise(r => setTimeout(r, 100));
+    }
+    return { status: status.textContent, disabled: btn.disabled };
+  });
+  log('Config', 'Buscar actualizaciones informa de que ya se tiene la última versión',
+    /Tienes la última versión/.test(checkRes.status) && !checkRes.disabled, checkRes.status);
+
+  const changelogRes = await page.evaluate(async () => {
+    const btn = document.getElementById('showChangelogBtn');
+    btn.focus();
+    btn.click();
+    const modal = document.getElementById('changelogModal');
+    const overlay = document.getElementById('changelogOverlay');
+    const deadline = Date.now() + 5000;
+    while (Date.now() < deadline && document.querySelectorAll('#changelogList .changelog-entry').length === 0) {
+      await new Promise(r => setTimeout(r, 100));
+    }
+    const entries = document.querySelectorAll('#changelogList .changelog-entry');
+    const firstBadge = document.querySelector('#changelogList .changelog-badge');
+    const firstTable = document.querySelector('#changelogList .changelog-table');
+    const open = modal.classList.contains('show') && overlay.classList.contains('show');
+    const focusedClose = document.activeElement && document.activeElement.id === 'changelogClose';
+    modal.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await new Promise(r => setTimeout(r, 50));
+    return {
+      open, focusedClose,
+      entries: entries.length,
+      firstBadge: firstBadge ? firstBadge.textContent : '',
+      hasTable: !!firstTable,
+      closed: !modal.classList.contains('show') && !overlay.classList.contains('show'),
+      focusReturned: document.activeElement === btn
+    };
+  });
+  log('Config', 'El historial de cambios se abre desde Config con todas las entradas, tablas y Escape lo cierra',
+    changelogRes.open && changelogRes.focusedClose && changelogRes.entries >= 50 && /^v\d+$/.test(changelogRes.firstBadge) && changelogRes.hasTable && changelogRes.closed && changelogRes.focusReturned,
+    `entradas:${changelogRes.entries} primera:${changelogRes.firstBadge}`);
+
   // --- Tab: Mapa ---
   await page.locator('.bottom-tab[data-tab="tab-map"]').click();
   await sleep(2500);
@@ -421,28 +505,6 @@ async function testHTTP(browser, server) {
     try { return STATE.map ? STATE.map.getZoom() : -1; } catch(e) { return -1; }
   });
   log('Mapa', `Mapa activo (zoom: ${mapZoom})`, mapZoom > 0);
-
-  // Regresión: fitBounds sobre un mapa de 0×0 (mapa oculto o aún sin tamaño)
-  // dejaba el zoom a 14 en un punto y el resto de marcadores fuera de la vista.
-  const mapFitsAll = await page.evaluate(() => {
-    const s = STATE;
-    const bounds = s.map.getBounds();
-    const rect = document.getElementById('map').getBoundingClientRect();
-    let fueraBounds = 0, fueraVista = 0;
-    s.markers.forEach(m => {
-      const ll = m.getLatLng();
-      if (!bounds.contains(ll)) fueraBounds++;
-      const p = s.map.latLngToContainerPoint(ll);
-      if (p.x < 0 || p.y < 0 || p.x > rect.width || p.y > rect.height) fueraVista++;
-    });
-    const size = s.map.getSize();
-    return { markers: s.markers.length, total: s.filtered.length, fueraBounds, fueraVista, size, pendiente: !!s._pendingFitBounds };
-  });
-  log('Mapa', 'Al cargar la provincia todas las estaciones quedan dentro del encuadre',
-    mapFitsAll.markers > 0 && mapFitsAll.markers === mapFitsAll.total &&
-    mapFitsAll.fueraBounds === 0 && mapFitsAll.fueraVista === 0 &&
-    mapFitsAll.size.x > 0 && !mapFitsAll.pendiente,
-    JSON.stringify(mapFitsAll));
 
   // Map style
   const styleSel = page.locator('#mapStyle');
@@ -4435,6 +4497,20 @@ function testBuild() {
   log('Build', 'Los iconos del manifest llevan la ?v= de APP_VERSION (fuerza la re-descarga)',
     manifest.icons.length > 0 && sinVersion.length === 0,
     sinVersion.length ? 'sin versionar: ' + sinVersion.map(i => i.src).join(', ') : '?v=' + version);
+
+  const versionJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
+  log('Build', 'version.json coincide con APP_VERSION y BUILD_TIME de sw.js',
+    Number(versionJson.version) === version && versionJson.buildTime === buildTime,
+    `version.json: v${versionJson.version} (${versionJson.buildTime})`);
+
+  const changelogMd = fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8');
+  log('Build', 'El CHANGELOG.md tiene la entrada de la versión actual y está precacheado en ASSETS',
+    changelogMd.includes('- Versión **' + version + '**.') && assets.includes('CHANGELOG.md'),
+    assets.includes('CHANGELOG.md') ? 'en ASSETS' : 'falta en ASSETS');
+
+  const installBlock = sw.slice(sw.indexOf("self.addEventListener('install'"), sw.indexOf("self.addEventListener('activate'"));
+  log('Build', 'El SW espera confirmación para activarse (sin skipWaiting en install, atiende SKIP_WAITING)',
+    !/skipWaiting\(\)/.test(installBlock) && /event\.data\.type === 'SKIP_WAITING'/.test(sw) && /version\.json/.test(sw));
 
   // La documentación está partida en AGENTS.md + docs/dev/*.md. Este test impide
   // que un refactor la deje citando funciones o cifras que ya no existen.

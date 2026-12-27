@@ -34,6 +34,11 @@ if (timeMatch) {
 writeFileSync('sw.js', result);
 console.log(`APP_VERSION: ${current} → ${next}, BUILD_TIME: ${buildTime}`);
 
+// version.json es lo que consulta js/update.js para saber si hay una
+// compilación más nueva. No se precachea: el SW lo pide siempre a la red.
+writeFileSync('version.json', JSON.stringify({ version: next, buildTime }, null, 2) + '\n');
+console.log(`version.json → v${next} (${buildTime})`);
+
 // Chrome (sobre todo en Android) reutiliza el bitmap del icono cacheado por
 // URL: si el manifest cambia el contenido pero las URLs de los iconos son las
 // mismas, el lanzador se queda con la imagen antigua. Se les añade la versión

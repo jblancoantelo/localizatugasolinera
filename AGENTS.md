@@ -10,7 +10,7 @@ que saber **siempre**; el detalle de cada área vive en `docs/dev/` y se lee
    ```powershell
    node scripts/bump-version.mjs
    ```
-   Regenera `ASSETS` de `sw.js` desde `index.html`/`manifest.json` (y todos los ficheros de `icons/brands/`), sube `APP_VERSION` + `BUILD_TIME` y añade `?v=` a los iconos del manifest. Sin esto el SW no detecta el cambio, los usuarios se quedan con los assets viejos y Android con el icono cacheado por URL. Solo assets: `node scripts/sync-sw-assets.mjs` (`--check` verifica sin escribir y sale con 1 si no cuadra). El test "Build > ASSETS de sw.js cubre…" falla si se desincroniza.
+   Regenera `ASSETS` de `sw.js` desde `index.html`/`manifest.json` (más `CHANGELOG.md` y todos los ficheros de `icons/brands/`), sube `APP_VERSION` + `BUILD_TIME`, actualiza `version.json` y añade `?v=` a los iconos del manifest. Sin esto el SW no detecta el cambio, los usuarios se quedan con los assets viejos y Android con el icono cacheado por URL. Solo assets: `node scripts/sync-sw-assets.mjs` (`--check` verifica sin escribir y sale con 1 si no cuadra). El test "Build > ASSETS de sw.js cubre…" falla si se desincroniza.
 
 2. **Comprobar sintaxis** de todo el JS (rápido, sin navegador):
    ```powershell
@@ -155,8 +155,11 @@ node -e "const h=require('http'),fs=require('fs');h.createServer((q,r)=>{let p=q
 | `js/main.js` | Event listeners, restauración de estado, push notifications |
 | `js/push-notifications.js` | Gestión suscripción Web Push (subscribe/unsubscribe) + `PUSH_LOG_RING` + logPushEvent |
 | `js/compare.js` | Comparador de precios por litros: modal de favoritas, resolución de datos por provincia y cálculo de totales |
+| `js/update.js` | Registro del SW, aviso de versión nueva, `checkForUpdate()`, `downloadUpdate()`, `version.json` y recarga tras aceptar |
+| `js/changelog.js` | Parser del `CHANGELOG.md`, cambios de la versión actual y modal del historial completo |
+| `version.json` | Versión y fecha de compilación publicadas (generado por `scripts/bump-version.mjs`, nunca precacheado) |
 | `sw.js` | Service Worker (caché, periodicsync, checkPrices, notificationclick) + sendPushLog() + `APP_VERSION`/`ASSETS` |
-| `scripts/bump-version.mjs` | Regenera `ASSETS` e incrementa `APP_VERSION` + `BUILD_TIME` |
+| `scripts/bump-version.mjs` | Regenera `ASSETS`, incrementa `APP_VERSION` + `BUILD_TIME`, escribe `version.json` y versiona los iconos del manifest |
 | `scripts/sync-sw-assets.mjs` | Genera el bloque `ASSETS` de `sw.js` desde `index.html` + `manifest.json` |
 | `check-syntax.mjs` | Comprueba la sintaxis de todo el JS del repo y del `<script>` inline del HTML |
 | `scripts/check-docs.mjs` | Detecta deriva doc↔código: símbolos, rutas, enlaces, comandos y cifras |
