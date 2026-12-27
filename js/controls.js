@@ -111,7 +111,7 @@ function render(fitBounds) {
     updateMarkers(fitBounds, (id) => {
       render(false);
       const m2 = STATE.markerMap[id];
-      if (m2) m2.openPopup();
+      if (m2) openMarkerPopup(m2);
       const row = document.querySelector(`tr[data-id="${id}"]`);
       if (row) row.scrollIntoView({ block: 'center' });
     });
@@ -225,7 +225,7 @@ function setActiveTab(tabId) {
         // oculto); ahora que hay tamaño se abre con su layout correcto.
         const popupOpen = s.map._popup && s.map._popup.isOpen();
         if (s.selectedId && s.markerMap[s.selectedId] && !popupOpen) {
-          s.markerMap[s.selectedId].openPopup();
+          openMarkerPopup(s.markerMap[s.selectedId]);
         }
       }, 100);
     }

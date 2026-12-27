@@ -45,6 +45,7 @@ técnico está enlazado; aquí va lo que hay que recordar **antes** de tocar esa
 - Nunca abrir un popup con el mapa oculto (`display:none` en `tab-table`): Leaflet lo mide a 0 y el fondo blanco recorta el texto.
 - La gráfica del popup solo se dibuja con layout visible; `redrawPopupCharts()` la repinta al volver al tab.
 - Para saber si hay popup abierto, `map._popup.isOpen()`, no `map._popup` (Leaflet no lo pone a `null` al cerrar).
+- No llamar a `m.openPopup()` si el popup ya está abierto: Leaflet ejecuta `_prepareOpen()` → `update()` → `_updateContent()`, reemplaza el HTML desde `_content` y no dispara `popupopen`, por lo que el histórico se queda en «Cargando...». Usar `openMarkerPopup(m)` (`js/map.js`).
 - Detalle: [`arquitectura.md`](./arquitectura.md).
 
 ## `main.js`

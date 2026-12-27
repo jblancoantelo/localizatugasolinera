@@ -287,6 +287,21 @@ function flushPendingMapFit() {
   fitMapToBounds(bounds);
 }
 
+// Abre el popup de un marcador sin recrear su contenido si ya está abierto.
+// Leaflet.openPopup() sobre un popup abierto llama a _prepareOpen() → update()
+// → _updateContent(), que reemplaza el innerHTML desde `_content` (el HTML
+// original de popupHtml()) sin disparar `popupopen`: el "Cargando histórico..."
+// quedaba visible para siempre porque nadie volvía a lanzar loadPopupHistory().
+function openMarkerPopup(m) {
+  if (!m) return;
+  if (m.isPopupOpen && m.isPopupOpen()) {
+    const pel = m.getPopup() && m.getPopup().getElement();
+    if (pel) restorePopupState(pel);
+    return;
+  }
+  m.openPopup();
+}
+
 function updateMarkers(fitBounds, onMarkerClick) {
   const s = STATE;
   const previous = s.markerMap || {};
@@ -342,7 +357,7 @@ function updateMarkers(fitBounds, onMarkerClick) {
   s.markerMap = next;
   s.markers = markers;
   if (s.selectedId && s.markerMap[s.selectedId] && mapTabActive()) {
-    s.markerMap[s.selectedId].openPopup();
+    openMarkerPopup(s.markerMap[s.selectedId]);
   }
   if (fitBounds && bounds.length) fitMapToBounds(bounds);
 }

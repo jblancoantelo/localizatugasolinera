@@ -190,7 +190,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const m = STATE.markerMap[id];
     // En la vista Tabla el mapa está oculto: abrir el popup ahí lo dejaría
     // medido a 0 y al cambiar a Mapa saldría recortado. Se abre al cambiar.
-    if (m && mapTabActive()) { m.openPopup(); STATE.map.panTo(m.getLatLng()); }
+    if (m && mapTabActive()) { openMarkerPopup(m); STATE.map.panTo(m.getLatLng()); }
   });
 
   document.addEventListener('keydown', e => {
@@ -204,7 +204,7 @@ document.addEventListener('DOMContentLoaded', () => {
     STATE.selectedId = id;
     if (STATE.activeTab !== 'tab-both') showDetail(id);
     const m = STATE.markerMap[id];
-    if (m && mapTabActive()) { m.openPopup(); STATE.map.panTo(m.getLatLng()); }
+    if (m && mapTabActive()) { openMarkerPopup(m); STATE.map.panTo(m.getLatLng()); }
   });
 
   document.getElementById('historyDays')?.addEventListener('change', e => {

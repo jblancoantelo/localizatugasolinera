@@ -36,6 +36,32 @@ Cada entrada tiene un **título descriptivo** y sigue este formato:
 
 Las secciones `Añadido`/`Cambiado`/`Corregido` son las de siempre (solo las que apliquen) y se mantienen junto a la tabla y a `Por qué hacía falta` y `Qué se hizo`. La versión es el `APP_VERSION` de `sw.js`. Todas las entradas del documento siguen este formato unificado; las anteriores a la numeración `APP_VERSION` (introducida en la versión 2) figuran como versión 1. Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos historiales que mantener en paralelo.
 
+## [2026-12-27] — El popup del mapa ya no se queda en «Cargando histórico…»
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/map.js` | Nuevo `openMarkerPopup(m)`: si el popup ya está abierto no llama a `openPopup()` (evita que Leaflet ejecute `_prepareOpen()` → `update()` → `_updateContent()` y recree el HTML sin disparar `popupopen`) y restaura su estado; `updateMarkers()` lo usa al reabrir el popup seleccionado |
+| `js/controls.js`, `js/main.js` | Las aperturas de popup del callback del marcador, de las filas/teclado y de `setActiveTab()` pasan por `openMarkerPopup()` |
+| `docs/dev/arquitectura.md`, `docs/dev/trampas.md` | Documentado el comportamiento de `openPopup()` sobre un popup abierto y la regla de usar `openMarkerPopup()` |
+| `sw.js`, `manifest.json` | `APP_VERSION` 96 → 97, `BUILD_TIME` y `?v=97` en los iconos |
+
+### Corregido
+
+- Al pulsar un marcador del mapa con la pestaña Histórico recordada, el popup se recreaba con «Cargando histórico...» y la descarga nunca llegaba a lanzarse; el indicador se quedaba visible indefinidamente en lugar de mostrar la gráfica.
+- El mismo efecto podía aparecer al reabrir un popup ya visible desde la tabla, el teclado o `setActiveTab()`.
+
+### Por qué hacía falta
+
+- En Leaflet 1.9.4, `openPopup()` sobre un popup ya abierto llama a `_prepareOpen()` → `update()` → `_updateContent()`, que reemplaza el `innerHTML` desde `_content` **sin** disparar `popupopen`. Como el callback del marcador vuelve a abrir el popup tras `render()`, el DOM recién restaurado se sustituía por otro con la capa de carga visible y sin `loadPopupHistory()`.
+- Solo se notaba con la pestaña Histórico activa (en Información el HTML estático parecía correcto) y no en la ficha de tabla, que no usa el popup de Leaflet.
+
+### Qué se hizo
+
+- Se centraliza la apertura en `openMarkerPopup()`: si `m.isPopupOpen()` es cierto, restaura el estado del popup existente sin recrearlo; si no, lo abre normalmente.
+- Verificación: reproducción con favoritos + A Coruña + 21 días marcando varios marcadores, `node check-syntax.mjs`, `node scripts/bump-version.mjs` (`APP_VERSION` 96 → 97), suite completa y `node scripts/check-docs.mjs`.
+
+- Versión **97**.
+
 ## [2026-12-26] — Actualización manual con aviso y visor del historial de cambios
 
 | Cambio | Detalle |
