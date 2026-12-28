@@ -4229,7 +4229,7 @@ async function testDataPerf(page) {
 
   // --- accesibilidad: etiquetas, foco y teclado (#18) ---
   const a11yLabels = await page.evaluate(() => {
-    const ids = ['favToggleBtn', 'pushNotifBtn', 'geolocBtn', 'maxDistance',
+    const ids = ['favToggleBtn', 'pushNotifBtn', 'geolocBtn', 'liveGpsBtn', 'liveGpsRecenter', 'maxDistance',
       'searchToggleBtn', 'refreshBtn', 'resetFiltersBtn', 'search',
       'fuelFilter', 'provFilter', 'locFilter', 'mapStyle'];
     const missing = ids.filter(id => {
@@ -4271,6 +4271,224 @@ async function testDataPerf(page) {
   log('Accesibilidad', 'El error de geolocalización sale en la barra de información y no usa alert()',
     /No se pudo obtener la ubicación/.test(geoloc.text) && geoloc.alerts === 0,
     JSON.stringify(geoloc));
+
+  // --- seguimiento GPS en tiempo real: función aparte de locateUser() ---
+  const gpsStart = await page.evaluate(async () => {
+    // Las pruebas anteriores («Limpiar caché») dejan la app en la pantalla de
+    // provincia, con el mapa oculto. Para probar el seguimiento lo mostramos
+    // y restauramos la clase al terminar la batería.
+    const ca = document.getElementById('contentArea');
+    const hadNoProvince = ca.classList.contains('no-province');
+    ca.classList.remove('no-province');
+    setActiveTab('tab-map');
+    await new Promise(r => setTimeout(r, 180));
+    const calls = { watch: 0, opts: null, cleared: [] };
+    const prev = Object.getOwnPropertyDescriptor(navigator, 'geolocation');
+    let succ = null, err = null, id = 0;
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: {
+        watchPosition: (ok, bad, o) => { calls.watch++; calls.opts = o; succ = ok; err = bad; return ++id; },
+        clearWatch: wid => calls.cleared.push(wid),
+        getCurrentPosition: () => {}
+      }
+    });
+    window.__gpsMock = {
+      prev, calls, id, hadNoProvince,
+      succ: p => succ && succ(p),
+      err: e => err && err(e),
+      prevUser: { lat: STATE.userLat, lng: STATE.userLng, marker: STATE.userMarker }
+    };
+    const btn = document.getElementById('liveGpsBtn');
+    const before = { pressed: btn.getAttribute('aria-pressed'), label: btn.getAttribute('aria-label') };
+    btn.click();
+    const after = { pressed: btn.getAttribute('aria-pressed'), label: btn.getAttribute('aria-label') };
+    return {
+      before, after, calls,
+      active: STATE.liveGpsActive,
+      following: STATE.liveGpsFollowing,
+      highAccuracy: !!(calls.opts && calls.opts.enableHighAccuracy),
+      oldBtn: !!document.getElementById('geolocBtn')
+    };
+  });
+  log('GPS', 'El botón de seguimiento arranca watchPosition en alta precisión y anuncia su estado',
+    gpsStart.before.pressed === 'false' && gpsStart.after.pressed === 'true' &&
+    gpsStart.before.label !== gpsStart.after.label && gpsStart.active && gpsStart.following &&
+    gpsStart.highAccuracy && gpsStart.calls.watch === 1 && gpsStart.oldBtn,
+    JSON.stringify(gpsStart));
+
+  const gpsFirst = await page.evaluate(() => {
+    const s = window.__gpsMock;
+    let renders = 0;
+    const realRender = window.render;
+    window.render = (...a) => { renders++; return realRender(...a); };
+    let setViews = 0, pans = 0;
+    const rv = STATE.map.setView.bind(STATE.map);
+    const rp = STATE.map.panTo.bind(STATE.map);
+    STATE.map.setView = (...a) => { setViews++; return rv(...a); };
+    STATE.map.panTo = (...a) => { pans++; return rp(...a); };
+    s.succ({ coords: { latitude: 40.4, longitude: -3.7, accuracy: 25, heading: 90 } });
+    window.render = realRender;
+    const marker = STATE.liveGpsMarker, acc = STATE.liveGpsAccuracy;
+    const arrow = marker && marker.getElement().querySelector('.gps-arrow');
+    const out = {
+      hasMarker: !!marker,
+      hasAccuracy: !!acc,
+      radius: acc ? acc.getRadius() : null,
+      lat: marker ? marker.getLatLng().lat : null,
+      lng: marker ? marker.getLatLng().lng : null,
+      markerOnMap: !!(marker && STATE.map.hasLayer(marker)),
+      accuracyOnMap: !!(acc && STATE.map.hasLayer(acc)),
+      ownMarker: !!(marker && marker.getElement().classList.contains('gps-marker')),
+      hasPulse: !!(marker && marker.getElement().querySelector('.gps-pulse')),
+      arrowRot: arrow ? arrow.style.transform : '',
+      renders,
+      setViews,
+      pans,
+      userUntouched: STATE.userLat === s.prevUser.lat && STATE.userLng === s.prevUser.lng && STATE.userMarker === s.prevUser.marker,
+      markerDiffers: marker !== STATE.userMarker
+    };
+    // Dejar los spies puestos para medir la actualización y el recentrado.
+    s.rv = rv; s.rp = rp;
+    s.markerRef = marker; s.accRef = acc;
+    return out;
+  });
+  log('GPS', 'La primera posición pinta punto y círculo de precisión propios y centra sin tocar la ubicación de cercanas',
+    gpsFirst.hasMarker && gpsFirst.hasAccuracy && gpsFirst.radius === 25 &&
+    gpsFirst.lat === 40.4 && gpsFirst.lng === -3.7 &&
+    gpsFirst.markerOnMap && gpsFirst.accuracyOnMap && gpsFirst.ownMarker && gpsFirst.hasPulse &&
+    /rotate\(90deg\)/.test(gpsFirst.arrowRot) &&
+    gpsFirst.renders === 0 && gpsFirst.setViews === 1 &&
+    gpsFirst.userUntouched && gpsFirst.markerDiffers,
+    JSON.stringify(gpsFirst));
+
+  const gpsUpdate = await page.evaluate(() => {
+    const s = window.__gpsMock;
+    const marker = STATE.liveGpsMarker, acc = STATE.liveGpsAccuracy;
+    let pansBefore = 0;
+    const prevPan = STATE.map.panTo;
+    STATE.map.panTo = (...a) => { pansBefore++; return prevPan(...a); };
+    // Segunda posición sin rumbo (heading NaN es lo que da el navegador a pie).
+    s.succ({ coords: { latitude: 40.41, longitude: -3.71, accuracy: 12, heading: NaN } });
+    STATE.map.panTo = prevPan;
+    const arrowGone = !STATE.liveGpsMarker.getElement().querySelector('.gps-arrow');
+    const lat = STATE.liveGpsMarker.getLatLng().lat;
+    const radius = STATE.liveGpsAccuracy.getRadius();
+    // Tercera posición con rumbo 180: la flecha vuelve orientada.
+    s.succ({ coords: { latitude: 40.42, longitude: -3.72, accuracy: 8, heading: 180 } });
+    const arrow = STATE.liveGpsMarker.getElement().querySelector('.gps-arrow');
+    return {
+      reused: STATE.liveGpsMarker === marker && STATE.liveGpsAccuracy === acc,
+      lat, radius, pans: pansBefore, arrowGone,
+      arrowBack: !!(arrow && /rotate\(180deg\)/.test(arrow.style.transform))
+    };
+  });
+  log('GPS', 'Las posiciones siguientes reutilizan las capas, actualizan precisión y rumbo y hacen pan suave',
+    gpsUpdate.reused && gpsUpdate.lat === 40.41 && gpsUpdate.radius === 12 &&
+    gpsUpdate.pans === 1 && gpsUpdate.arrowGone && gpsUpdate.arrowBack,
+    JSON.stringify(gpsUpdate));
+
+  const gpsFollow = await page.evaluate(() => {
+    const s = window.__gpsMock;
+    const btn = document.getElementById('liveGpsBtn');
+    const rc = document.getElementById('liveGpsRecenter');
+    const rcHadLabel = !!(rc && rc.getAttribute('aria-label'));
+    const beforeHidden = rc.hidden;
+    STATE.map.fire('dragstart');
+    const paused = { following: STATE.liveGpsFollowing, hidden: rc.hidden, active: STATE.liveGpsActive };
+    // Al arrastrar el mapa el punto sigue moviéndose pero el mapa ya no centra.
+    let pans = 0, setViews = 0;
+    const prevPan = STATE.map.panTo, prevSet = STATE.map.setView;
+    STATE.map.panTo = (...a) => { pans++; return prevPan(...a); };
+    STATE.map.setView = (...a) => { setViews++; return prevSet(...a); };
+    s.succ({ coords: { latitude: 40.43, longitude: -3.73, accuracy: 10, heading: 180 } });
+    const pausedMove = { pans, setViews };
+    rc.click();
+    const resumed = { following: STATE.liveGpsFollowing, hidden: rc.hidden, setViews };
+    STATE.map.panTo = prevPan;
+    STATE.map.setView = prevSet;
+    btn.click();
+    return {
+      rcHadLabel, beforeHidden, paused, pausedMove, resumed,
+      stopped: {
+        active: STATE.liveGpsActive, following: STATE.liveGpsFollowing,
+        marker: STATE.liveGpsMarker, accuracy: STATE.liveGpsAccuracy,
+        layersOnMap: !!(s.markerRef && STATE.map.hasLayer(s.markerRef)) || !!(s.accRef && STATE.map.hasLayer(s.accRef)),
+        cleared: s.calls.cleared.slice(),
+        pressed: btn.getAttribute('aria-pressed')
+      },
+      userUntouched: STATE.userLat === s.prevUser.lat && STATE.userLng === s.prevUser.lng && STATE.userMarker === s.prevUser.marker
+    };
+  });
+  log('GPS', 'Arrastrar el mapa pausa el centrado, 🎯 lo reanuda y pulsar el botón detiene y retira las capas',
+    gpsFollow.rcHadLabel && gpsFollow.beforeHidden === true &&
+    gpsFollow.paused.following === false && gpsFollow.paused.hidden === false && gpsFollow.paused.active === true &&
+    gpsFollow.pausedMove.pans === 0 && gpsFollow.pausedMove.setViews === 0 &&
+    gpsFollow.resumed.following === true && gpsFollow.resumed.hidden === true && gpsFollow.resumed.setViews === 1 &&
+    gpsFollow.stopped.active === false && gpsFollow.stopped.following === false &&
+    gpsFollow.stopped.marker === null && gpsFollow.stopped.accuracy === null &&
+    gpsFollow.stopped.layersOnMap === false && gpsFollow.stopped.cleared.includes(1) &&
+    gpsFollow.stopped.pressed === 'false' && gpsFollow.userUntouched,
+    JSON.stringify(gpsFollow));
+
+  const gpsErrors = await page.evaluate(() => {
+    const prev = Object.getOwnPropertyDescriptor(navigator, 'geolocation');
+    const prevDesc = Object.getOwnPropertyDescriptor(navigator, 'geolocation');
+    const realAlert = window.alert;
+    let alerts = 0;
+    window.alert = () => { alerts++; };
+    const info = document.getElementById('infoText');
+    let cleared = 0, watches = 0, onError = null;
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: {
+        watchPosition: (ok, bad) => { watches++; onError = bad; return 7; },
+        clearWatch: () => { cleared++; },
+        getCurrentPosition: () => {}
+      }
+    });
+    const btn = document.getElementById('liveGpsBtn');
+    btn.click();
+    onError({ code: 1, message: 'permiso denegado' });
+    const denied = {
+      active: STATE.liveGpsActive,
+      pressed: btn.getAttribute('aria-pressed'),
+      text: info.textContent,
+      isError: info.classList.contains('error'),
+      cleared
+    };
+    // Reactivar y simular que la pestaña pasa a segundo plano y vuelve.
+    btn.click();
+    const watchesActive = watches;
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    const afterHide = { watches, cleared, active: STATE.liveGpsActive };
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+    document.dispatchEvent(new Event('visibilitychange'));
+    const afterShow = { watches, cleared, active: STATE.liveGpsActive };
+    btn.click();
+    delete document.hidden;
+    // Navegador sin geolocalización: aviso por la barra, sin excepción.
+    const prevGeo = navigator.geolocation;
+    Object.defineProperty(navigator, 'geolocation', { configurable: true, value: undefined });
+    document.getElementById('liveGpsBtn').click();
+    const unsupported = { text: info.textContent, active: STATE.liveGpsActive, isError: info.classList.contains('error') };
+    if (prev) Object.defineProperty(navigator, 'geolocation', prev);
+    else delete navigator.geolocation;
+    window.alert = realAlert;
+    if (window.__gpsMock && window.__gpsMock.hadNoProvince) {
+      document.getElementById('contentArea').classList.add('no-province');
+    }
+    delete window.__gpsMock;
+    return { denied, watchesActive, afterHide, afterShow, unsupported, alerts, prevDesc: !!prevDesc };
+  });
+  log('GPS', 'El seguimiento GPS avisa de permiso denegado o navegador sin soporte sin alert() y pausa el watch al ocultar la pestaña',
+    gpsErrors.denied.active === false && gpsErrors.denied.pressed === 'false' &&
+    /No se pudo seguir tu posición/.test(gpsErrors.denied.text) && gpsErrors.denied.isError && gpsErrors.denied.cleared >= 1 &&
+    gpsErrors.watchesActive === 2 && gpsErrors.afterHide.active === true && gpsErrors.afterShow.watches === gpsErrors.afterHide.watches + 1 &&
+    /no soportado/.test(gpsErrors.unsupported.text) && gpsErrors.unsupported.active === false && gpsErrors.unsupported.isError &&
+    gpsErrors.alerts === 0,
+    JSON.stringify(gpsErrors));
 
   // --- el error de carga de la barra de estado se pinta en rojo ---
   const infoError = await page.evaluate(() => {

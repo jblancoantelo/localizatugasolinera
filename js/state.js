@@ -10,6 +10,8 @@ const STATE = {
   columnOrder: [...TABLE_COLUMNS], columnWidths: {},
   selectedFuel: '', selectedProv: '', selectedLoc: '', selectedBrands: [],
   userLat: null, userLng: null, map: null, markers: [], userMarker: null,
+  liveGpsActive: false, liveGpsFollowing: false, liveGpsMarker: null, liveGpsAccuracy: null,
+  _pendingLiveGpsCenter: false, _lastLiveGps: null,
   markerMap: {}, tileLayer: null, tileOverlay: null,
   selectedId: null, activeTab: 'tab-both', selectedTile: 'satellite',
   discounts: {}, page: 1, pageSize: 30, maxDistance: '',

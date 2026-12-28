@@ -32,6 +32,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 - Enlace **🧭 Cómo llegar** en el popup (y en la ficha de la tabla): abre Google Maps con la ruta en coche desde tu posición actual, sin pedir permiso de geolocalización
 - Posicionamiento manual (clic derecho) y geolocalización automática
 - Filtro de distancia radial desde tu ubicación
+- **Seguimiento GPS en tiempo real (🛰️)**: función aparte del 📍 de cercanas; pinta tu posición en el mapa con punto pulsante, rumbo y círculo de precisión, centra el mapa mientras te desplazas (deja de centrar si arrastras el mapa y se reanuda con 🎯 o tocando el punto) y corta el seguimiento al ocultar la pestaña; no modifica tu ubicación de filtrado ni dispara el repintado de estaciones
 
 ### 📋 Vista Tabla
 - Columnas: Marca, Precio, Distancia, Localidad, Calle, Horario
@@ -142,7 +143,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 ```powershell
 npm install                # playwright (dev)
 
-npm test                   # 316 tests (309 HTTP + 7 file://) - suite completa
+npm test                   # 321 tests (314 HTTP + 7 file://) - suite completa
 node check-syntax.mjs      # sintaxis de todo el JS (incluye el <script> inline del HTML)
 npm run bump               # regenera ASSETS de sw.js + version.json + incrementa APP_VERSION y BUILD_TIME
 npm run sync-assets        # solo regenera la lista ASSETS de sw.js
@@ -202,7 +203,7 @@ La CI (`.github/workflows/ci.yml`) ejecuta `check-syntax.mjs`, `sync-sw-assets.m
 | Notificaciones | Web Push API + Periodic Background Sync |
 | Service Worker | Cache-first + Network-first híbrido, precaché generado por script |
 | Chat IA | Pestaña **General** (misma pregunta a todos los proveedores visibles, en paralelo) + 7 proveedores (Groq, Mistral, OpenRouter, LLM7.io, NVIDIA vía Worker, Google Gemini, Chrome Built-in AI) |
-| Tests | Playwright (316 tests, servidor HTTP inline) |
+| Tests | Playwright (321 tests, servidor HTTP inline) |
 | Desarrollo | [OpenCode](https://opencode.ai) con modelos DeepSeek (libres) |
 
 ---

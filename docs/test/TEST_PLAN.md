@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 316 tests: 309 contra HTTP + 7 contra `file://`
+- Ejecuta 321 tests: 314 contra HTTP + 7 contra `file://`
 - Empieza por la sección 18 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -244,9 +244,19 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | 25.3 | Render con una estación con logo y otra sin logo | ✅ | — | El logo aparece en `#tableBody`, `popupHtml()`, `#detailBrand` y `stationIcon()`; la estación sin logo usa el surtidor (`svg.fuel-pump`) |
 | 25.4 | Abrir Config y leer `.config-legal` | ✅ | — | El aviso dice que los logos son marcas registradas, que no hay afiliación y que la AGPLv3 no cubre los logos; enlaza a `icons/brands/SOURCES.md` y a la vía de retirada |
 
+### 26. Seguimiento GPS en tiempo real
+
+| # | Acción | HTTP | file:// | Resultado esperado |
+|---|--------|------|---------|-------------------|
+| 26.1 | Pulsar `#liveGpsBtn` con `watchPosition` simulado | ✅ | — | Arranca un solo `watchPosition` con `enableHighAccuracy`, cambia `aria-pressed`/`aria-label` y `STATE.liveGpsActive`/`liveGpsFollowing`; el botón 📍 sigue existiendo |
+| 26.2 | Entregar la primera posición (con rumbo) | ✅ | — | Crea `STATE.liveGpsMarker` (`.gps-marker` con pulso y `.gps-arrow` a `rotate(90deg)`) y `STATE.liveGpsAccuracy` (radio 25 m), ambos en el mapa; centra con `setView` y no llama a `render()`, ni toca `STATE.userLat`/`STATE.userLng`/`STATE.userMarker` |
+| 26.3 | Entregar más posiciones (sin rumbo y con rumbo 180) | ✅ | — | Reutiliza el mismo marcador y círculo, actualiza latitud/precisión, quita y vuelve a poner la flecha orientada y hace `panTo` una vez |
+| 26.4 | Disparar `dragstart` en el mapa, pulsar `#liveGpsRecenter` y luego `#liveGpsBtn` | ✅ | — | Arrastrar pausa el centrado y muestra 🎯 (con `aria-label`); las posiciones ya no mueven el mapa; 🎯 reanuda con `setView`; el botón detiene el seguimiento, llama a `clearWatch`, retira las capas y deja `aria-pressed="false"` sin tocar la ubicación de cercanas |
+| 26.5 | Simular permiso denegado, ocultar/mostrar la pestaña y navegador sin geolocalización | ✅ | — | Permiso denegado detiene el watch y avisa en `#infoText` en rojo; al ocultar se llama a `clearWatch` y al volver se reanuda `watchPosition`; sin soporte avisa «no soportado»; sin `alert()` |
+
 ## Resultados actuales
 
-**316 tests — 316 ✅ 0 ❌**
+**321 tests — 321 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -280,11 +290,12 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | IndexedDB y progreso (#19) | 3 ✅ | — |
 | Renderer único y estilos (#20) | 2 ✅ | — |
 | Accesibilidad y teclado (#18) | 6 ✅ | — |
+| Seguimiento GPS (sección 26) | 5 ✅ | — |
 | Build (sección 18) | 10 ✅ | — |
 | Comparador de litros (sección 19) | 8 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 16 ✅ | — |
 | Logos de marca (sección 25) | 4 ✅ | — |
-| **Total** | **309 ✅** | **7 ✅** |
+| **Total** | **314 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 

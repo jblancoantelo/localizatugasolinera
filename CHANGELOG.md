@@ -36,6 +36,36 @@ Cada entrada tiene un **título descriptivo** y sigue este formato:
 
 Las secciones `Añadido`/`Cambiado`/`Corregido` son las de siempre (solo las que apliquen) y se mantienen junto a la tabla y a `Por qué hacía falta` y `Qué se hizo`. La versión es el `APP_VERSION` de `sw.js`. Todas las entradas del documento siguen este formato unificado; las anteriores a la numeración `APP_VERSION` (introducida en la versión 2) figuran como versión 1. Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos historiales que mantener en paralelo.
 
+## [2026-12-28] — Seguimiento GPS en tiempo real en el mapa
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/live-gps.js` | Nuevo módulo: `toggleLiveGps()`, `liveGpsStart()`, `liveGpsStop()` y `liveGpsOnPosition()` con `navigator.geolocation.watchPosition()` en alta precisión; marcador propio (punto azul con pulso y flecha de rumbo si el dispositivo lo da), círculo de precisión y botón flotante `#liveGpsRecenter` (🎯) |
+| `index.html`, `js/state.js`, `js/main.js` | Botón `#liveGpsBtn` (🛰️) en el grupo de acciones de la toolbar, junto a 📍 pero independiente; campos `liveGpsActive`, `liveGpsFollowing`, `liveGpsMarker` y `liveGpsAccuracy` en `STATE`; `initLiveGps()` al arrancar |
+| `js/controls.js` | `liveGpsOnTabChange()` al volver a una pestaña con mapa visible para reencuadrar si el seguimiento está activo y centrando |
+| `css/styles.css` | Estilos `.gps-marker`, `.gps-dot`, `.gps-pulse`, `.gps-arrow` y `.gps-recenter-btn`; el pulso respeta `prefers-reduced-motion` como el resto de animaciones |
+| `docs/test/full_test.mjs` | 5 tests nuevos de GPS (sección 26 del plan) más `#liveGpsBtn` y `#liveGpsRecenter` en la comprobación de `aria-label` |
+| `sw.js`, `manifest.json` | `APP_VERSION` 97 → 98, `BUILD_TIME` y `?v=98` en los iconos; `js/live-gps.js` entra en `ASSETS` |
+
+### Añadido
+
+- Botón 🛰️ para **posicionarse en el mapa y seguir la posición en tiempo real** con GPS: muestra un punto azul pulsante, una flecha orientada con el rumbo del dispositivo (cuando lo da) y un círculo con el radio de precisión.
+- Al activarlo el mapa centra la posición; si el usuario arrastra el mapa deja de centrar (el punto sigue actualizándose) y aparece el botón flotante 🎯 (o se pulsa el propio punto) para reanudar el seguimiento. Pulsar de nuevo 🛰️ lo detiene y retira las capas.
+- El watch se corta al ocultar la pestaña y se reanuda al volver; no se persiste en localStorage. Sin geolocalización o con permiso denegado avisa en `#infoText` sin `alert()`.
+
+### Por qué hacía falta
+
+- La ubicación existente (`locateUser()` con `getCurrentPosition()`) es puntual y está ligada a filtrar/ordenar gasolineras cercanas por distancia; no permitía verse ni seguirse en tiempo real en el mapa.
+- Se quería una función aparte que no toque `STATE.userLat`/`STATE.userLng`, el marcador de «Tu ubicación» ni el render de estaciones.
+
+### Qué se hizo
+
+- `js/live-gps.js` mantiene su propio estado y capas (`STATE.liveGpsMarker`, `STATE.liveGpsAccuracy`), reutiliza el marcador y el círculo con `setLatLng()`/`setRadius()` en cada posición y no llama a `render()`. Así el filtro de cercanas y el marcador de `locateUser()` quedan intactos y pueden convivir con el seguimiento.
+- Seguimiento «centrar hasta que arrastre»: `dragstart` en el mapa pausa el centrado; `liveGpsRecenter()` lo reanuda. `liveGpsCenter()` no mueve el mapa si está oculto (guarda `_pendingLiveGpsCenter` y `liveGpsOnTabChange()` lo aplica al mostrar `tab-map`/`tab-both`).
+- Verificación: `node check-syntax.mjs`, `node scripts/bump-version.mjs` (`APP_VERSION` 97 → 98), suite completa (321 tests) y `node scripts/check-docs.mjs`.
+
+- Versión **98**.
+
 ## [2026-12-27] — El popup del mapa ya no se queda en «Cargando histórico…»
 
 | Cambio | Detalle |

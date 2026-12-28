@@ -41,6 +41,43 @@ En ambas vistas el botón va en la misma línea que el nombre, alineado a la
 derecha. Si la estación no tiene coordenadas válidas devuelve `null` y el
 enlace se oculta.
 
+### Seguimiento GPS en tiempo real (🛰️)
+
+Función **independiente** del 📍 de `locateUser()` (`js/api.js`): mientras aquel
+hace un `getCurrentPosition()` puntual y guarda `STATE.userLat`/`STATE.userLng`
+(usados por el filtro/orden de distancia y por `updateUserMarker()`), el
+seguimiento vive en `js/live-gps.js` y **no toca ni esas variables, ni
+`STATE.userMarker`, ni llama a `render()`**. Los dos pueden estar activos a la
+vez y pintan capas distintas.
+
+- **Botón `#liveGpsBtn`** (🛰️) en el grupo de acciones de la toolbar, junto a
+  `#geolocBtn`, con `aria-pressed` y `aria-label` sincronizados desde
+  `liveGpsSyncUi()`. Toggle: `toggleLiveGps()` → `liveGpsStart()` /
+  `liveGpsStop()`. `initLiveGps()` se llama en `js/main.js` tras `initMap()`.
+- **Watch**: `navigator.geolocation.watchPosition()` en alta precisión
+  (`LIVE_GPS_OPTIONS`: `enableHighAccuracy`, `maximumAge` 1 s, `timeout` 15 s).
+  `clearWatch()` al parar y también al ocultar la pestaña
+  (`visibilitychange`); al volver a ser visible se reanuda si sigue activo. No
+  se persiste en localStorage.
+- **Capas propias**: `STATE.liveGpsMarker` (`L.divIcon` `.gps-marker` con
+  `.gps-pulse`, `.gps-dot` y `.gps-arrow` orientada con `coords.heading` cuando
+  el navegador lo da; si no, sin flecha) y `STATE.liveGpsAccuracy` (`L.circle`
+  con el radio de `coords.accuracy`). `liveGpsOnPosition()` las reutiliza con
+  `setLatLng()`/`setRadius()` y solo regenera el icono si cambia el rumbo.
+- **Seguimiento «centrar hasta que arrastre»**: `STATE.liveGpsFollowing`
+  arranca a `true` y centra con `setView` en la primera posición; en las
+  siguientes hace `panTo` suave. `dragstart` del mapa (solo interacción del
+  usuario; los movimientos programáticos no lo disparan) lo pasa a `false` y
+  muestra el botón flotante `#liveGpsRecenter` (🎯, dentro del contenedor del
+  mapa), que llama a `liveGpsRecenter()` junto con un clic en el propio punto.
+  Si el mapa está oculto (otra pestaña) el centrado se guarda en
+  `_pendingLiveGpsCenter` y `liveGpsOnTabChange()` lo aplica desde el
+  `setTimeout` de `setActiveTab()` cuando el mapa ya tiene tamaño real.
+- **Errores**: permiso denegado (código 1) detiene el watch y avisa en
+  `#infoText` con `setInfoText(..., true)`; el resto de errores avisa pero
+  mantiene el seguimiento. Navegador sin geolocalización: aviso «no soportado»
+  y no activa. Nunca `alert()`.
+
 ### Gráficas (canvas) — `js/chart-core.js` compartido
 
 Hay **dos** gráficas (panel de detalle y popup del mapa) y las dos usan las mismas primitivas de `js/chart-core.js`, cargado **antes** que `chart-engine.js` en `index.html`:
@@ -96,7 +133,7 @@ Los mensajes de la barra inferior se pintan siempre con `setInfoText(text, isErr
 
 Orden actual de grupos:
 
-1. Acciones (favoritos ☆, notificaciones 🔔, comparador 🧮, geolocalización 📍 y km)
+1. Acciones (favoritos ☆, notificaciones 🔔, comparador 🧮, geolocalización 📍, seguimiento GPS 🛰️ y km)
 2. Combustible
 3. Provincia
 4. Localidad
@@ -110,7 +147,7 @@ fila en pantallas estrechas y el toolbar ganaba una línea de más.
 
 Los emoji de los grupos van en `<span class="filter-ico">` y el texto en `<span class="label-text">`: en escritorio los iconos se ven a 1.1 rem y los botones de solo icono del toolbar a 1.05 rem; en móvil el texto se oculta (`.filter-group-label .label-text { display: none }`) y los iconos suben a 1.2 rem (botones a 1.1 rem) sin afectar al texto de escritorio. Los iconos de la barra de navegación inferior van a 1.2 rem en escritorio y 1.05 rem en móvil; el resto de controles de solo icono (cerrar ficha/modal, paginación, refrescar IA/caché, borrar descuento) también usan tamaños algo mayores.
 
-**Accesibilidad**: los botones de solo icono (favoritos, notificaciones, comparador, geolocalización, buscar, refrescar, limpiar) llevan `aria-label`, igual que los `select` de filtros y `#maxDistance`. `#favToggleBtn` mantiene `aria-pressed` y `#searchToggleBtn` `aria-expanded` sincronizados con el estado desde `controls.render()` y `main.js`.
+**Accesibilidad**: los botones de solo icono (favoritos, notificaciones, comparador, geolocalización, seguimiento GPS, buscar, refrescar, limpiar) llevan `aria-label`, igual que los `select` de filtros y `#maxDistance`. `#favToggleBtn` mantiene `aria-pressed` y `#searchToggleBtn` `aria-expanded` sincronizados con el estado desde `controls.render()` y `main.js`.
 
 El filtro `#fuelFilter` es **jerárquico**. `populateFuelFilter()` (`js/api.js`)
 pinta un `<optgroup>` por cada entrada de `FUEL_GROUPS` (Gasolina, Gasóleo) con
