@@ -41,7 +41,7 @@ En ambas vistas el botón va en la misma línea que el nombre, alineado a la
 derecha. Si la estación no tiene coordenadas válidas devuelve `null` y el
 enlace se oculta.
 
-### Seguimiento GPS en tiempo real (botón con triángulo de rumbo)
+### Seguimiento GPS en tiempo real (botón con punto azul)
 
 Función **independiente** del 📍 de `locateUser()` (`js/api.js`): mientras aquel
 hace un `getCurrentPosition()` puntual y guarda `STATE.userLat`/`STATE.userLng`
@@ -50,23 +50,28 @@ seguimiento vive en `js/live-gps.js` y **no toca ni esas variables, ni
 `STATE.userMarker`, ni llama a `render()`**. Los dos pueden estar activos a la
 vez y pintan capas distintas.
 
-- **Botón `#liveGpsBtn`** con un triángulo de navegación SVG (`.gps-btn-arrow`)
-  en el grupo de acciones de la toolbar, junto a `#geolocBtn`, con
-  `aria-pressed` y `aria-label` sincronizados desde `liveGpsSyncUi()`.
-  `liveGpsSyncBtnHeading()` gira el triángulo con el rumbo GPS (sin rumbo
-  apunta arriba) y lo devuelve a su orientación inicial al detener. Toggle:
-  `toggleLiveGps()` → `liveGpsStart()` / `liveGpsStop()`. `initLiveGps()` se
-  llama en `js/main.js` tras `initMap()`.
+- **Botón `#liveGpsBtn`** con el punto azul (`.gps-btn-dot`, que late mientras
+  el seguimiento está activo) en el grupo de acciones de la toolbar, junto a
+  `#geolocBtn`, con `aria-pressed` y `aria-label` sincronizados desde
+  `liveGpsSyncUi()`. El grupo Provincia usa 🏞️ para no repetir el 📍 de
+  geolocalización. Toggle: `toggleLiveGps()` → `liveGpsStart()` /
+  `liveGpsStop()`. `initLiveGps()` se llama en `js/main.js` tras `initMap()`.
 - **Watch**: `navigator.geolocation.watchPosition()` en alta precisión
   (`LIVE_GPS_OPTIONS`: `enableHighAccuracy`, `maximumAge` 1 s, `timeout` 15 s).
   `clearWatch()` al parar y también al ocultar la pestaña
   (`visibilitychange`); al volver a ser visible se reanuda si sigue activo. No
   se persiste en localStorage.
 - **Capas propias**: `STATE.liveGpsMarker` (`L.divIcon` `.gps-marker` con
-  `.gps-pulse`, `.gps-dot` y `.gps-arrow` orientada con `coords.heading` cuando
-  el navegador lo da; si no, sin flecha) y `STATE.liveGpsAccuracy` (`L.circle`
-  con el radio de `coords.accuracy`). `liveGpsOnPosition()` las reutiliza con
-  `setLatLng()`/`setRadius()` y solo regenera el icono si cambia el rumbo.
+  `.gps-pulse`, `.gps-dot` y `.gps-arrow`, una flecha triangular que gira
+  indicando la dirección) y `STATE.liveGpsAccuracy` (`L.circle` con el radio de
+  `coords.accuracy`). El rumbo sale de `coords.heading` (brújula del
+  dispositivo) o, si el navegador no lo da (`null`/`NaN`), se deduce con
+  `liveGpsBearingDeg()`/`liveGpsDistanceM()` a partir del desplazamiento desde
+  la posición anterior cuando es de al menos 2 m; en parado se conserva el
+  último rumbo. `liveGpsOnPosition()` reutiliza las capas con
+  `setLatLng()`/`setRadius()` y gira la flecha cambiando el `transform` del
+  `.gps-arrow` en el DOM (así no se recrea el marcador y se mantiene la
+  transición CSS de 0,25 s).
 - **Seguimiento «centrar hasta que arrastre»**: `STATE.liveGpsFollowing`
   arranca a `true` y centra con `setView` en la primera posición; en las
   siguientes hace `panTo` suave. `dragstart` del mapa (solo interacción del
@@ -136,11 +141,11 @@ Los mensajes de la barra inferior se pintan siempre con `setInfoText(text, isErr
 
 Orden actual de grupos:
 
-1. Acciones (favoritos ☆, notificaciones 🔔, comparador 🧮, geolocalización 📍, seguimiento GPS 🛰️ y km)
-2. Combustible
-3. Provincia
-4. Localidad
-5. Marca
+1. Acciones (favoritos ☆, notificaciones 🔔, comparador 🧮, geolocalización 📍, caja de km `#maxDistance` y seguimiento GPS con punto azul)
+2. Marca (justo a la derecha del grupo de acciones, tras el GPS)
+3. Combustible
+4. Provincia
+5. Localidad
 6. Mapa (tipo de mapa + separador + 🔍 buscar + 🔄 refrescar + ✕ limpiar filtros)
 7. (actions-group con leyenda de precios)
 
@@ -148,7 +153,7 @@ Las tres acciones del grupo Mapa van juntas a propósito: con el ✕ en un
 `filter-group` propio se reservaba su `min-width`, empujaba la leyenda a otra
 fila en pantallas estrechas y el toolbar ganaba una línea de más.
 
-Los emoji de los grupos van en `<span class="filter-ico">` y el texto en `<span class="label-text">`: en escritorio los iconos se ven a 1.1 rem y los botones de solo icono del toolbar a 1.05 rem (el de seguimiento GPS `#liveGpsBtn` va algo más grande, 1.25 rem, para distinguirse del 📍); en móvil el texto se oculta (`.filter-group-label .label-text { display: none }`) y los iconos suben a 1.2 rem (botones a 1.1 rem y `#liveGpsBtn` a 1.35 rem) sin afectar al texto de escritorio. La caja de km `#maxDistance` va justo al lado de `#liveGpsBtn`. Los iconos de la barra de navegación inferior van a 1.2 rem en escritorio y 1.05 rem en móvil; el resto de controles de solo icono (cerrar ficha/modal, paginación, refrescar IA/caché, borrar descuento) también usan tamaños algo mayores.
+Los emoji de los grupos van en `<span class="filter-ico">` y el texto en `<span class="label-text">`: en escritorio los iconos se ven a 1.1 rem y los botones de solo icono del toolbar a 1.05 rem (el de seguimiento GPS `#liveGpsBtn` va algo más grande, 1.25 rem, para distinguirse del 📍); en móvil el texto se oculta (`.filter-group-label .label-text { display: none }`) y los iconos suben a 1.2 rem (botones a 1.1 rem y `#liveGpsBtn` a 1.35 rem) sin afectar al texto de escritorio. La caja de km `#maxDistance` va justo a la derecha del 📍 (`#geolocBtn`) para indicar la distancia máxima desde tu ubicación, y `#liveGpsBtn` queda a la derecha de la caja. Los iconos de la barra de navegación inferior van a 1.2 rem en escritorio y 1.05 rem en móvil; el resto de controles de solo icono (cerrar ficha/modal, paginación, refrescar IA/caché, borrar descuento) también usan tamaños algo mayores.
 
 **Accesibilidad**: los botones de solo icono (favoritos, notificaciones, comparador, geolocalización, seguimiento GPS, buscar, refrescar, limpiar) llevan `aria-label`, igual que los `select` de filtros y `#maxDistance`. `#favToggleBtn` mantiene `aria-pressed` y `#searchToggleBtn` `aria-expanded` sincronizados con el estado desde `controls.render()` y `main.js`.
 

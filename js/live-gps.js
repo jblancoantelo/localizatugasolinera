@@ -4,27 +4,37 @@
 // Seguimiento GPS en tiempo real. Es independiente de locateUser()
 // (js/api.js) y de STATE.userLat/userLng: NO filtra ni ordena estaciones ni
 // dispara render(); solo pinta en el mapa un marcador propio con la posición,
-// el rumbo (si el dispositivo lo da) y un círculo con la precisión.
+// una flecha con el rumbo (el del dispositivo o, si no lo da, deducido del
+// desplazamiento entre posiciones) y un círculo con la precisión.
 // Ojo: no confundir con el marcador de «Tu ubicación» (STATE.userMarker).
 
 const LIVE_GPS_OPTIONS = { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 };
 
 let _liveGpsWatchId = null;
 let _liveGpsLastPos = null;
-let _liveGpsHeadingKey = null;
-let _liveGpsLastHeading = null;
+let _liveGpsLastBearing = null; // último rumbo conocido en grados (0 = norte)
 let _liveGpsResumed = false;
 
-// Triángulo de navegación del botón: apunta hacia arriba (norte) y gira con
-// el rumbo que da el GPS; sin rumbo se queda apuntando arriba.
-const LIVE_GPS_BTN_ICON = '<svg class="gps-btn-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5 21 21l-9-4.2L3 21z"/></svg>';
+// En el botón de los filtros va el punto azul del seguimiento (no la flecha).
+const LIVE_GPS_BTN_ICON = '<span class="gps-btn-dot" aria-hidden="true"></span>';
 
-function liveGpsSyncBtnHeading() {
-  const btn = liveGpsBtn();
-  if (!btn) return;
-  const arrow = btn.querySelector('.gps-btn-arrow');
-  if (!arrow) return;
-  arrow.style.transform = _liveGpsLastHeading === null ? '' : `rotate(${Math.round(_liveGpsLastHeading)}deg)`;
+// Rumbo (grados, 0 = norte) y distancia en metros entre dos coordenadas.
+function liveGpsBearingDeg(lat1, lng1, lat2, lng2) {
+  const rad = Math.PI / 180;
+  const y = Math.sin((lng2 - lng1) * rad) * Math.cos(lat2 * rad);
+  const x = Math.cos(lat1 * rad) * Math.sin(lat2 * rad)
+    - Math.sin(lat1 * rad) * Math.cos(lat2 * rad) * Math.cos((lng2 - lng1) * rad);
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+
+function liveGpsDistanceM(lat1, lng1, lat2, lng2) {
+  const R = 6371000;
+  const rad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * rad;
+  const dLng = (lng2 - lng1) * rad;
+  const a = Math.sin(dLat / 2) ** 2
+    + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
 }
 
 function liveGpsSupported() {
@@ -40,28 +50,25 @@ function liveGpsSyncUi() {
   const btn = liveGpsBtn();
   const active = !!STATE.liveGpsActive;
   if (btn) {
-    if (!btn.querySelector('.gps-btn-arrow')) btn.innerHTML = LIVE_GPS_BTN_ICON;
+    if (!btn.querySelector('.gps-btn-dot')) btn.innerHTML = LIVE_GPS_BTN_ICON;
     btn.classList.toggle('active', active);
     btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     btn.setAttribute('aria-label', active ? 'Dejar de seguir mi posición' : 'Seguir mi posición en tiempo real');
     btn.title = active ? 'Dejar de seguir mi posición' : 'Seguir mi posición en tiempo real (GPS)';
   }
-  liveGpsSyncBtnHeading();
   const recenter = document.getElementById('liveGpsRecenter');
   if (recenter) recenter.hidden = !(active && !STATE.liveGpsFollowing);
 }
 
-// Icono del punto de seguimiento: punto azul con pulso y, si hay rumbo, una
-// flecha orientada. El ángulo es un valor dinámico del dispositivo, por eso va
-// como transform en línea y no como clase.
-function liveGpsIcon(heading) {
-  const hasHeading = typeof heading === 'number' && isFinite(heading);
-  const arrow = hasHeading
-    ? `<span class="gps-arrow" style="transform:rotate(${Math.round(heading)}deg)"></span>`
-    : '';
+// Icono del seguimiento: punto azul con pulso y una flecha (triángulo) que
+// indica la dirección de avance. El ángulo es un valor dinámico, por eso va
+// como transform en línea y no como clase; sin rumbo conocido apunta arriba.
+function liveGpsIcon(bearing) {
+  const hasBearing = typeof bearing === 'number' && isFinite(bearing);
+  const rot = hasBearing ? ` style="transform:rotate(${Math.round(bearing)}deg)"` : '';
   return L.divIcon({
-    className: 'gps-marker' + (hasHeading ? ' has-heading' : ''),
-    html: `<span class="gps-pulse"></span><span class="gps-dot"></span>${arrow}`,
+    className: 'gps-marker' + (hasBearing ? ' has-bearing' : ''),
+    html: `<span class="gps-pulse"></span><span class="gps-dot"></span><span class="gps-arrow"${rot}></span>`,
     iconSize: [26, 26],
     iconAnchor: [13, 13]
   });
@@ -98,16 +105,26 @@ function liveGpsOnPosition(pos) {
   const lat = c.latitude;
   const lng = c.longitude;
   const accuracy = isFinite(c.accuracy) ? Math.max(1, c.accuracy) : 1;
-  const heading = (typeof c.heading === 'number' && isFinite(c.heading)) ? c.heading : null;
-  const headingKey = heading === null ? null : Math.round(heading);
+
+  // Rumbo: primero el que da el dispositivo (brújula); si no lo da (heading
+  // NaN o null), se deduce del desplazamiento desde la posición anterior
+  // siempre que se haya movido lo suficiente (≥ 2 m) para no bailar en parado.
+  const prev = _liveGpsLastPos;
+  let bearing = (typeof c.heading === 'number' && isFinite(c.heading)) ? c.heading : null;
+  if (bearing === null && prev) {
+    if (liveGpsDistanceM(prev.lat, prev.lng, lat, lng) >= 2) {
+      bearing = liveGpsBearingDeg(prev.lat, prev.lng, lat, lng);
+    }
+  }
+  if (bearing !== null) _liveGpsLastBearing = ((bearing % 360) + 360) % 360;
+  const shownBearing = _liveGpsLastBearing;
   _liveGpsLastPos = { lat, lng };
-  _liveGpsLastHeading = heading;
 
   const s = STATE;
   const first = !s.liveGpsMarker;
   if (first) {
     s.liveGpsMarker = L.marker([lat, lng], {
-      icon: liveGpsIcon(heading),
+      icon: liveGpsIcon(shownBearing),
       keyboard: false,
       zIndexOffset: 1000,
       title: 'Mi posición'
@@ -124,16 +141,15 @@ function liveGpsOnPosition(pos) {
       fillOpacity: 0.12,
       interactive: false
     }).addTo(s.map);
-    _liveGpsHeadingKey = headingKey;
   } else {
     s.liveGpsMarker.setLatLng([lat, lng]);
     s.liveGpsAccuracy.setLatLng([lat, lng]).setRadius(accuracy);
-    if (headingKey !== _liveGpsHeadingKey) {
-      s.liveGpsMarker.setIcon(liveGpsIcon(heading));
-      _liveGpsHeadingKey = headingKey;
-    }
+    // Se gira la flecha directamente en el DOM para conservar la transición
+    // CSS y no recrear el marcador (setIcon) en cada cambio de rumbo.
+    const el = s.liveGpsMarker.getElement();
+    const arrow = el && el.querySelector('.gps-arrow');
+    if (arrow) arrow.style.transform = shownBearing === null ? '' : `rotate(${Math.round(shownBearing)}deg)`;
   }
-  liveGpsSyncBtnHeading();
 
   if (first && typeof setInfoText === 'function') {
     setInfoText(`🛰️ Siguiendo tu posición (precisión ±${Math.round(accuracy)} m)`);
@@ -185,8 +201,7 @@ function liveGpsStop(silent) {
     _liveGpsWatchId = null;
   }
   _liveGpsLastPos = null;
-  _liveGpsHeadingKey = null;
-  _liveGpsLastHeading = null;
+  _liveGpsLastBearing = null;
   _liveGpsResumed = false;
   STATE.liveGpsActive = false;
   STATE.liveGpsFollowing = false;

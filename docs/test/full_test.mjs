@@ -4322,14 +4322,19 @@ async function testDataPerf(page) {
     const geo = document.getElementById('geolocBtn');
     const km = document.getElementById('maxDistance');
     const fs = el => parseFloat(getComputedStyle(el).fontSize);
+    const brandGroup = document.getElementById('brandFilterBtn').closest('.filter-group');
+    const gpsGroup = btn.closest('.filter-group');
     return {
       big: fs(btn) > fs(geo),
-      next: btn.nextElementSibling === km,
+      kmAfterPin: geo.nextElementSibling === km,
+      gpsAfterKm: km.nextElementSibling === btn,
+      brandAfterGps: brandGroup.previousElementSibling === gpsGroup,
       btnFs: fs(btn), geoFs: fs(geo)
     };
   });
-  log('GPS', 'El icono de seguimiento es más grande que el resto y la caja de km va justo a su lado',
-    gpsLayout.big && gpsLayout.next, JSON.stringify(gpsLayout));
+  log('GPS', 'El icono de seguimiento es más grande, la caja de km va tras 📍, el GPS a su derecha y Marca justo después',
+    gpsLayout.big && gpsLayout.kmAfterPin && gpsLayout.gpsAfterKm && gpsLayout.brandAfterGps,
+    JSON.stringify(gpsLayout));
 
   const gpsFirst = await page.evaluate(() => {
     const s = window.__gpsMock;
@@ -4356,8 +4361,7 @@ async function testDataPerf(page) {
       ownMarker: !!(marker && marker.getElement().classList.contains('gps-marker')),
       hasPulse: !!(marker && marker.getElement().querySelector('.gps-pulse')),
       arrowRot: arrow ? arrow.style.transform : '',
-      triangle: !!document.querySelector('#liveGpsBtn .gps-btn-arrow'),
-      btnRot: document.querySelector('#liveGpsBtn .gps-btn-arrow').style.transform,
+      btnDot: !!document.querySelector('#liveGpsBtn .gps-btn-dot'),
       renders,
       setViews,
       pans,
@@ -4373,8 +4377,7 @@ async function testDataPerf(page) {
     gpsFirst.hasMarker && gpsFirst.hasAccuracy && gpsFirst.radius === 25 &&
     gpsFirst.lat === 40.4 && gpsFirst.lng === -3.7 &&
     gpsFirst.markerOnMap && gpsFirst.accuracyOnMap && gpsFirst.ownMarker && gpsFirst.hasPulse &&
-    /rotate\(90deg\)/.test(gpsFirst.arrowRot) &&
-    gpsFirst.triangle && /rotate\(90deg\)/.test(gpsFirst.btnRot) &&
+    /rotate\(90deg\)/.test(gpsFirst.arrowRot) && gpsFirst.btnDot &&
     gpsFirst.renders === 0 && gpsFirst.setViews === 1 &&
     gpsFirst.userUntouched && gpsFirst.markerDiffers,
     JSON.stringify(gpsFirst));
@@ -4385,28 +4388,35 @@ async function testDataPerf(page) {
     let pansBefore = 0;
     const prevPan = STATE.map.panTo;
     STATE.map.panTo = (...a) => { pansBefore++; return prevPan(...a); };
-    // Segunda posición sin rumbo (heading NaN es lo que da el navegador a pie).
+    const arrowBefore = STATE.liveGpsMarker.getElement().querySelector('.gps-arrow');
+    // Segunda posición sin rumbo de brújula (heading NaN es lo que da el
+    // navegador a pie): la flecha deduce la dirección del desplazamiento
+    // (hacia el noroeste, ~323°) sin desaparecer.
     s.succ({ coords: { latitude: 40.41, longitude: -3.71, accuracy: 12, heading: NaN } });
     STATE.map.panTo = prevPan;
-    const arrowGone = !STATE.liveGpsMarker.getElement().querySelector('.gps-arrow');
+    const arrowDeduced = STATE.liveGpsMarker.getElement().querySelector('.gps-arrow');
+    const deducedMatch = /rotate\((\d+)deg\)/.exec(arrowDeduced ? arrowDeduced.style.transform : '');
+    const deducedDeg = deducedMatch ? Number(deducedMatch[1]) : null;
     const lat = STATE.liveGpsMarker.getLatLng().lat;
     const radius = STATE.liveGpsAccuracy.getRadius();
-    const btnArrow = document.querySelector('#liveGpsBtn .gps-btn-arrow');
-    const btnNoRot = btnArrow.style.transform === '';
-    // Tercera posición con rumbo 180: la flecha vuelve orientada.
+    // Tercera posición con rumbo 180: la flecha gira al rumbo de la brújula,
+    // reutilizando el mismo nodo (la transición CSS no se reinicia).
     s.succ({ coords: { latitude: 40.42, longitude: -3.72, accuracy: 8, heading: 180 } });
     const arrow = STATE.liveGpsMarker.getElement().querySelector('.gps-arrow');
     return {
       reused: STATE.liveGpsMarker === marker && STATE.liveGpsAccuracy === acc,
-      lat, radius, pans: pansBefore, arrowGone, btnNoRot,
-      arrowBack: !!(arrow && /rotate\(180deg\)/.test(arrow.style.transform)),
-      btnRot180: /rotate\(180deg\)/.test(btnArrow.style.transform)
+      lat, radius, pans: pansBefore,
+      arrowKept: !!arrowDeduced && arrowDeduced === arrowBefore,
+      deducedDeg,
+      sameArrow: arrow === arrowBefore,
+      arrowBack: !!(arrow && /rotate\(180deg\)/.test(arrow.style.transform))
     };
   });
   log('GPS', 'Las posiciones siguientes reutilizan las capas, actualizan precisión y rumbo y hacen pan suave',
     gpsUpdate.reused && gpsUpdate.lat === 40.41 && gpsUpdate.radius === 12 &&
-    gpsUpdate.pans === 1 && gpsUpdate.arrowGone && gpsUpdate.btnNoRot &&
-    gpsUpdate.arrowBack && gpsUpdate.btnRot180,
+    gpsUpdate.pans === 1 && gpsUpdate.arrowKept &&
+    gpsUpdate.deducedDeg >= 320 && gpsUpdate.deducedDeg <= 326 &&
+    gpsUpdate.sameArrow && gpsUpdate.arrowBack,
     JSON.stringify(gpsUpdate));
 
   const gpsFollow = await page.evaluate(() => {
@@ -4437,7 +4447,8 @@ async function testDataPerf(page) {
         layersOnMap: !!(s.markerRef && STATE.map.hasLayer(s.markerRef)) || !!(s.accRef && STATE.map.hasLayer(s.accRef)),
         cleared: s.calls.cleared.slice(),
         pressed: btn.getAttribute('aria-pressed'),
-        btnRotReset: document.querySelector('#liveGpsBtn .gps-btn-arrow').style.transform === ''
+        btnDot: !!document.querySelector('#liveGpsBtn .gps-btn-dot'),
+        activeClassOff: !btn.classList.contains('active')
       },
       userUntouched: STATE.userLat === s.prevUser.lat && STATE.userLng === s.prevUser.lng && STATE.userMarker === s.prevUser.marker
     };
@@ -4450,7 +4461,8 @@ async function testDataPerf(page) {
     gpsFollow.stopped.active === false && gpsFollow.stopped.following === false &&
     gpsFollow.stopped.marker === null && gpsFollow.stopped.accuracy === null &&
     gpsFollow.stopped.layersOnMap === false && gpsFollow.stopped.cleared.includes(1) &&
-    gpsFollow.stopped.pressed === 'false' && gpsFollow.stopped.btnRotReset && gpsFollow.userUntouched,
+    gpsFollow.stopped.pressed === 'false' && gpsFollow.stopped.btnDot &&
+    gpsFollow.stopped.activeClassOff && gpsFollow.userUntouched,
     JSON.stringify(gpsFollow));
 
   const gpsErrors = await page.evaluate(() => {

@@ -58,11 +58,17 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
    que mantengan la misma proporción. */
 #favToggleBtn, #pushNotifBtn, #compareBtn, #geolocBtn, #liveGpsBtn,
 #searchToggleBtn, #refreshBtn, #resetFiltersBtn { font-size: 1.05rem; }
-/* El botón de seguimiento GPS lleva un triángulo de navegación algo más
-   grande para que se distinga de un vistazo del 📍 de gasolineras cercanas y
-   gire con el rumbo GPS. La caja de km va justo a su lado en la toolbar. */
+/* El botón de seguimiento GPS lleva el mismo punto azul del mapa, algo más
+   grande para distinguirse del 📍 de gasolineras cercanas. En la toolbar la
+   caja de km va justo después del 📍 y el GPS a la derecha de la caja. */
 #liveGpsBtn { font-size: 1.25rem; padding: 0.15rem 0.35rem; }
-.gps-btn-arrow { display: block; width: 1.15em; height: 1.15em; fill: currentColor; transform-origin: 50% 50%; transition: transform .25s linear; }
+.gps-btn-dot { display: block; box-sizing: border-box; width: 1.05em; height: 1.05em; border-radius: 50%; background: #1a73e8; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #1a73e8, 0 0 0 4px rgba(26,115,232,.22); }
+/* Mientras el seguimiento está activo el punto del botón late como el del mapa. */
+.filter-group .btn.active .gps-btn-dot { animation: gps-btn-pulse 1.8s ease-out infinite; }
+@keyframes gps-btn-pulse {
+  0% { box-shadow: 0 0 0 1.5px #1a73e8, 0 0 0 4px rgba(26,115,232,.30); }
+  100% { box-shadow: 0 0 0 1.5px #1a73e8, 0 0 0 11px rgba(26,115,232,0); }
+}
 
 .search-row {
   padding: 0.2rem 0.5rem 0.3rem;
@@ -739,7 +745,7 @@ body.col-reordering .table-wrap th { cursor: grabbing; }
 .gps-marker { background: transparent; border: 0; }
 .gps-dot { position: absolute; inset: 0; box-sizing: border-box; border-radius: 50%; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(26,115,232,.55), 0 2px 6px rgba(0,0,0,.35); }
 .gps-pulse { position: absolute; inset: 0; border-radius: 50%; background: rgba(26,115,232,.35); animation: gps-pulse 1.8s ease-out infinite; }
-.gps-arrow { position: absolute; left: 50%; top: 50%; width: 0; height: 0; margin: -18px 0 0 -7px; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 12px solid #1a73e8; transform-origin: 7px 18px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+.gps-arrow { position: absolute; left: 50%; top: 50%; width: 0; height: 0; margin: -18px 0 0 -7px; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 12px solid #1a73e8; transform-origin: 7px 18px; transition: transform .25s linear; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
 @keyframes gps-pulse {
   0% { transform: scale(1); opacity: .9; }
   100% { transform: scale(2.6); opacity: 0; }

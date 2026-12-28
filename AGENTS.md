@@ -143,7 +143,7 @@ node -e "const h=require('http'),fs=require('fs');h.createServer((q,r)=>{let p=q
 | `js/brand-logos.js` | Logos locales de marca: `BRAND_LOGOS`, `BRAND_ALIASES`, `brandLogoSlug()`, `brandBadgeDims()`, `brandBadgeHtml()`, `detailBrandHtml()` |
 | `js/api.js` | Fetch datos, `apiFetch()` con log y aviso de API caída, `fetchProvinceData({force,keepFilters,fitBounds})`, `refreshCurrentData()` (🔄), borrados de caché, `tryAutoRestoreProvince()` |
 | `js/map.js` | Inicialización mapa Leaflet, marcadores, popups, chart popup con tooltip |
-| `js/live-gps.js` | Seguimiento GPS en tiempo real (botón con triángulo de rumbo): `watchPosition()`, marcador propio con rumbo y precisión, capas `STATE.liveGps*`; separado de `locateUser()`/`STATE.userLat` |
+| `js/live-gps.js` | Seguimiento GPS en tiempo real (botón con punto azul): `watchPosition()`, marcador propio con flecha de rumbo (brújula o deducido del desplazamiento) y precisión, capas `STATE.liveGps*`; separado de `locateUser()`/`STATE.userLat` |
 | `js/controls.js` | `render()`, `setActiveTab()`, filtros, `toggleFavorite()` |
 | `js/table.js` | `doSort()`, `showDetail()`, `loadHistory()`, helpers combustibles |
 | `js/chart-core.js` | Primitivas de gráfica compartidas por las dos vistas (canvas, escala, ejes, tooltip) |
