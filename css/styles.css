@@ -56,8 +56,12 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
    comparador, geolocalización, lupa, refrescar y limpiar) comparten tamaño y
    se ven algo más grandes que el texto del resto de botones. Van juntos para
    que mantengan la misma proporción. */
-#favToggleBtn, #pushNotifBtn, #compareBtn, #geolocBtn,
+#favToggleBtn, #pushNotifBtn, #compareBtn, #geolocBtn, #liveGpsBtn,
 #searchToggleBtn, #refreshBtn, #resetFiltersBtn { font-size: 1.05rem; }
+/* El botón de seguimiento GPS lleva un icono algo más grande para que se
+   distinga de un vistazo del 📍 de gasolineras cercanas. La caja de km va
+   justo a su lado en la toolbar. */
+#liveGpsBtn { font-size: 1.25rem; }
 
 .search-row {
   padding: 0.2rem 0.5rem 0.3rem;
@@ -777,7 +781,8 @@ body.col-reordering .table-wrap th { cursor: grabbing; }
   /* Iconos del toolbar más grandes también en móvil: los emoji se leen mejor
      y no afectan a los botones con texto (marca, limpiar) porque se apuntan
      por id. */
-  #favToggleBtn, #pushNotifBtn, #compareBtn, #geolocBtn, #searchToggleBtn, #refreshBtn, #resetFiltersBtn { font-size: 1.1rem; }
+  #favToggleBtn, #pushNotifBtn, #compareBtn, #geolocBtn, #liveGpsBtn, #searchToggleBtn, #refreshBtn, #resetFiltersBtn { font-size: 1.1rem; }
+  #liveGpsBtn { font-size: 1.35rem; }
   .filter-group-label { font-size: 0.8rem; }
   .filter-ico { font-size: 1.2rem; }
   .search-row { padding: 0.1rem 0.3rem 0.2rem; }

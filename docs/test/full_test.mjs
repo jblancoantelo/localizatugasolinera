@@ -4317,6 +4317,20 @@ async function testDataPerf(page) {
     gpsStart.highAccuracy && gpsStart.calls.watch === 1 && gpsStart.oldBtn,
     JSON.stringify(gpsStart));
 
+  const gpsLayout = await page.evaluate(() => {
+    const btn = document.getElementById('liveGpsBtn');
+    const geo = document.getElementById('geolocBtn');
+    const km = document.getElementById('maxDistance');
+    const fs = el => parseFloat(getComputedStyle(el).fontSize);
+    return {
+      big: fs(btn) > fs(geo),
+      next: btn.nextElementSibling === km,
+      btnFs: fs(btn), geoFs: fs(geo)
+    };
+  });
+  log('GPS', 'El icono de seguimiento es más grande que el resto y la caja de km va justo a su lado',
+    gpsLayout.big && gpsLayout.next, JSON.stringify(gpsLayout));
+
   const gpsFirst = await page.evaluate(() => {
     const s = window.__gpsMock;
     let renders = 0;

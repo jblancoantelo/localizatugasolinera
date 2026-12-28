@@ -19,7 +19,7 @@ node docs/test/full_test.mjs
 ### Qué hace el script:
 - Inicia servidor HTTP en :8080 sirviendo desde la raíz del proyecto
 - Lanza Chromium headless
-- Ejecuta 321 tests: 314 contra HTTP + 7 contra `file://`
+- Ejecuta 322 tests: 315 contra HTTP + 7 contra `file://`
 - Empieza por la sección 18 (build), que lee ficheros del disco sin abrir el navegador
 - Cierra servidor y navegador automáticamente
 - Exit code 0 = todo OK, 1 = algún fallo
@@ -253,10 +253,11 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | 26.3 | Entregar más posiciones (sin rumbo y con rumbo 180) | ✅ | — | Reutiliza el mismo marcador y círculo, actualiza latitud/precisión, quita y vuelve a poner la flecha orientada y hace `panTo` una vez |
 | 26.4 | Disparar `dragstart` en el mapa, pulsar `#liveGpsRecenter` y luego `#liveGpsBtn` | ✅ | — | Arrastrar pausa el centrado y muestra 🎯 (con `aria-label`); las posiciones ya no mueven el mapa; 🎯 reanuda con `setView`; el botón detiene el seguimiento, llama a `clearWatch`, retira las capas y deja `aria-pressed="false"` sin tocar la ubicación de cercanas |
 | 26.5 | Simular permiso denegado, ocultar/mostrar la pestaña y navegador sin geolocalización | ✅ | — | Permiso denegado detiene el watch y avisa en `#infoText` en rojo; al ocultar se llama a `clearWatch` y al volver se reanuda `watchPosition`; sin soporte avisa «no soportado»; sin `alert()` |
+| 26.6 | Medir el `font-size` de `#liveGpsBtn` frente a `#geolocBtn` y el hermano siguiente | ✅ | — | El icono 🛰️ es más grande que el 📍 y `#maxDistance` va justo al lado en la toolbar |
 
 ## Resultados actuales
 
-**321 tests — 321 ✅ 0 ❌**
+**322 tests — 322 ✅ 0 ❌**
 
 | Grupo | HTTP | file:// |
 |-------|------|---------|
@@ -290,12 +291,12 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | IndexedDB y progreso (#19) | 3 ✅ | — |
 | Renderer único y estilos (#20) | 2 ✅ | — |
 | Accesibilidad y teclado (#18) | 6 ✅ | — |
-| Seguimiento GPS (sección 26) | 5 ✅ | — |
+| Seguimiento GPS (sección 26) | 6 ✅ | — |
 | Build (sección 18) | 10 ✅ | — |
 | Comparador de litros (sección 19) | 8 ✅ | — |
 | Histórico inmutable, purga y ficha de caché (sección 19) | 16 ✅ | — |
 | Logos de marca (sección 25) | 4 ✅ | — |
-| **Total** | **314 ✅** | **7 ✅** |
+| **Total** | **315 ✅** | **7 ✅** |
 
 ## 15. Chat IA (automatizado)
 

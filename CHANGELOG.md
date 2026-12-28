@@ -43,9 +43,9 @@ Las secciones `Añadido`/`Cambiado`/`Corregido` son las de siempre (solo las que
 | `js/live-gps.js` | Nuevo módulo: `toggleLiveGps()`, `liveGpsStart()`, `liveGpsStop()` y `liveGpsOnPosition()` con `navigator.geolocation.watchPosition()` en alta precisión; marcador propio (punto azul con pulso y flecha de rumbo si el dispositivo lo da), círculo de precisión y botón flotante `#liveGpsRecenter` (🎯) |
 | `index.html`, `js/state.js`, `js/main.js` | Botón `#liveGpsBtn` (🛰️) en el grupo de acciones de la toolbar, junto a 📍 pero independiente; campos `liveGpsActive`, `liveGpsFollowing`, `liveGpsMarker` y `liveGpsAccuracy` en `STATE`; `initLiveGps()` al arrancar |
 | `js/controls.js` | `liveGpsOnTabChange()` al volver a una pestaña con mapa visible para reencuadrar si el seguimiento está activo y centrando |
-| `css/styles.css` | Estilos `.gps-marker`, `.gps-dot`, `.gps-pulse`, `.gps-arrow` y `.gps-recenter-btn`; el pulso respeta `prefers-reduced-motion` como el resto de animaciones |
+| `css/styles.css` | Estilos `.gps-marker`, `.gps-dot`, `.gps-pulse`, `.gps-arrow` y `.gps-recenter-btn`; el pulso respeta `prefers-reduced-motion` como el resto de animaciones; `#liveGpsBtn` más grande que el resto de iconos (1.25 rem en escritorio, 1.35 rem en móvil) y la caja de km `#maxDistance` a su lado |
 | `docs/test/full_test.mjs` | 5 tests nuevos de GPS (sección 26 del plan) más `#liveGpsBtn` y `#liveGpsRecenter` en la comprobación de `aria-label` |
-| `sw.js`, `manifest.json` | `APP_VERSION` 97 → 98, `BUILD_TIME` y `?v=98` en los iconos; `js/live-gps.js` entra en `ASSETS` |
+| `sw.js`, `manifest.json` | `APP_VERSION` 97 → 99, `BUILD_TIME` y `?v=99` en los iconos; `js/live-gps.js` entra en `ASSETS` |
 
 ### Añadido
 
@@ -62,9 +62,10 @@ Las secciones `Añadido`/`Cambiado`/`Corregido` son las de siempre (solo las que
 
 - `js/live-gps.js` mantiene su propio estado y capas (`STATE.liveGpsMarker`, `STATE.liveGpsAccuracy`), reutiliza el marcador y el círculo con `setLatLng()`/`setRadius()` en cada posición y no llama a `render()`. Así el filtro de cercanas y el marcador de `locateUser()` quedan intactos y pueden convivir con el seguimiento.
 - Seguimiento «centrar hasta que arrastre»: `dragstart` en el mapa pausa el centrado; `liveGpsRecenter()` lo reanuda. `liveGpsCenter()` no mueve el mapa si está oculto (guarda `_pendingLiveGpsCenter` y `liveGpsOnTabChange()` lo aplica al mostrar `tab-map`/`tab-both`).
-- Verificación: `node check-syntax.mjs`, `node scripts/bump-version.mjs` (`APP_VERSION` 97 → 98), suite completa (321 tests) y `node scripts/check-docs.mjs`.
+- El botón 🛰️ se agranda (1.25 rem en escritorio, 1.35 rem en móvil) y la caja de km queda inmediatamente a su lado en la toolbar.
+- Verificación: `node check-syntax.mjs`, `node scripts/bump-version.mjs` (`APP_VERSION` 97 → 99), suite completa (322 tests) y `node scripts/check-docs.mjs`.
 
-- Versión **98**.
+- Versión **99**.
 
 ## [2026-12-27] — El popup del mapa ya no se queda en «Cargando histórico…»
 
