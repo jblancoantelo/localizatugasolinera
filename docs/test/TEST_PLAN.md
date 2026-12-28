@@ -253,7 +253,7 @@ Si la API del Ministerio falla (5xx, red o un `200` con `ListaEESSPrecio` vacía
 | 26.3 | Entregar más posiciones (sin rumbo y con rumbo 180) | ✅ | — | Reutiliza el mismo marcador y círculo, actualiza latitud/precisión, quita y vuelve a poner la flecha orientada y hace `panTo` una vez |
 | 26.4 | Disparar `dragstart` en el mapa, pulsar `#liveGpsRecenter` y luego `#liveGpsBtn` | ✅ | — | Arrastrar pausa el centrado y muestra 🎯 (con `aria-label`); las posiciones ya no mueven el mapa; 🎯 reanuda con `setView`; el botón detiene el seguimiento, llama a `clearWatch`, retira las capas y deja `aria-pressed="false"` sin tocar la ubicación de cercanas |
 | 26.5 | Simular permiso denegado, ocultar/mostrar la pestaña y navegador sin geolocalización | ✅ | — | Permiso denegado detiene el watch y avisa en `#infoText` en rojo; al ocultar se llama a `clearWatch` y al volver se reanuda `watchPosition`; sin soporte avisa «no soportado»; sin `alert()` |
-| 26.6 | Medir el `font-size` de `#liveGpsBtn` frente a `#geolocBtn` y el hermano siguiente | ✅ | — | El icono 🛰️ es más grande que el 📍 y `#maxDistance` va justo al lado en la toolbar |
+| 26.6 | Medir el `font-size` de `#liveGpsBtn` frente a `#geolocBtn` y el hermano siguiente | ✅ | — | El triángulo del botón es más grande que el 📍 y `#maxDistance` va justo al lado en la toolbar; los tests 26.2–26.4 comprueban que `.gps-btn-arrow` gira con el rumbo (`90deg`, se resetea sin rumbo, `180deg`) y vuelve a 0 al detener |
 
 ## Resultados actuales
 

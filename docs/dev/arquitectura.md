@@ -41,7 +41,7 @@ En ambas vistas el botón va en la misma línea que el nombre, alineado a la
 derecha. Si la estación no tiene coordenadas válidas devuelve `null` y el
 enlace se oculta.
 
-### Seguimiento GPS en tiempo real (🛰️)
+### Seguimiento GPS en tiempo real (botón con triángulo de rumbo)
 
 Función **independiente** del 📍 de `locateUser()` (`js/api.js`): mientras aquel
 hace un `getCurrentPosition()` puntual y guarda `STATE.userLat`/`STATE.userLng`
@@ -50,10 +50,13 @@ seguimiento vive en `js/live-gps.js` y **no toca ni esas variables, ni
 `STATE.userMarker`, ni llama a `render()`**. Los dos pueden estar activos a la
 vez y pintan capas distintas.
 
-- **Botón `#liveGpsBtn`** (🛰️) en el grupo de acciones de la toolbar, junto a
-  `#geolocBtn`, con `aria-pressed` y `aria-label` sincronizados desde
-  `liveGpsSyncUi()`. Toggle: `toggleLiveGps()` → `liveGpsStart()` /
-  `liveGpsStop()`. `initLiveGps()` se llama en `js/main.js` tras `initMap()`.
+- **Botón `#liveGpsBtn`** con un triángulo de navegación SVG (`.gps-btn-arrow`)
+  en el grupo de acciones de la toolbar, junto a `#geolocBtn`, con
+  `aria-pressed` y `aria-label` sincronizados desde `liveGpsSyncUi()`.
+  `liveGpsSyncBtnHeading()` gira el triángulo con el rumbo GPS (sin rumbo
+  apunta arriba) y lo devuelve a su orientación inicial al detener. Toggle:
+  `toggleLiveGps()` → `liveGpsStart()` / `liveGpsStop()`. `initLiveGps()` se
+  llama en `js/main.js` tras `initMap()`.
 - **Watch**: `navigator.geolocation.watchPosition()` en alta precisión
   (`LIVE_GPS_OPTIONS`: `enableHighAccuracy`, `maximumAge` 1 s, `timeout` 15 s).
   `clearWatch()` al parar y también al ocultar la pestaña

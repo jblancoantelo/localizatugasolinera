@@ -58,10 +58,11 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
    que mantengan la misma proporción. */
 #favToggleBtn, #pushNotifBtn, #compareBtn, #geolocBtn, #liveGpsBtn,
 #searchToggleBtn, #refreshBtn, #resetFiltersBtn { font-size: 1.05rem; }
-/* El botón de seguimiento GPS lleva un icono algo más grande para que se
-   distinga de un vistazo del 📍 de gasolineras cercanas. La caja de km va
-   justo a su lado en la toolbar. */
-#liveGpsBtn { font-size: 1.25rem; }
+/* El botón de seguimiento GPS lleva un triángulo de navegación algo más
+   grande para que se distinga de un vistazo del 📍 de gasolineras cercanas y
+   gire con el rumbo GPS. La caja de km va justo a su lado en la toolbar. */
+#liveGpsBtn { font-size: 1.25rem; padding: 0.15rem 0.35rem; }
+.gps-btn-arrow { display: block; width: 1.15em; height: 1.15em; fill: currentColor; transform-origin: 50% 50%; transition: transform .25s linear; }
 
 .search-row {
   padding: 0.2rem 0.5rem 0.3rem;

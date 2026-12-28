@@ -4356,6 +4356,8 @@ async function testDataPerf(page) {
       ownMarker: !!(marker && marker.getElement().classList.contains('gps-marker')),
       hasPulse: !!(marker && marker.getElement().querySelector('.gps-pulse')),
       arrowRot: arrow ? arrow.style.transform : '',
+      triangle: !!document.querySelector('#liveGpsBtn .gps-btn-arrow'),
+      btnRot: document.querySelector('#liveGpsBtn .gps-btn-arrow').style.transform,
       renders,
       setViews,
       pans,
@@ -4372,6 +4374,7 @@ async function testDataPerf(page) {
     gpsFirst.lat === 40.4 && gpsFirst.lng === -3.7 &&
     gpsFirst.markerOnMap && gpsFirst.accuracyOnMap && gpsFirst.ownMarker && gpsFirst.hasPulse &&
     /rotate\(90deg\)/.test(gpsFirst.arrowRot) &&
+    gpsFirst.triangle && /rotate\(90deg\)/.test(gpsFirst.btnRot) &&
     gpsFirst.renders === 0 && gpsFirst.setViews === 1 &&
     gpsFirst.userUntouched && gpsFirst.markerDiffers,
     JSON.stringify(gpsFirst));
@@ -4388,18 +4391,22 @@ async function testDataPerf(page) {
     const arrowGone = !STATE.liveGpsMarker.getElement().querySelector('.gps-arrow');
     const lat = STATE.liveGpsMarker.getLatLng().lat;
     const radius = STATE.liveGpsAccuracy.getRadius();
+    const btnArrow = document.querySelector('#liveGpsBtn .gps-btn-arrow');
+    const btnNoRot = btnArrow.style.transform === '';
     // Tercera posición con rumbo 180: la flecha vuelve orientada.
     s.succ({ coords: { latitude: 40.42, longitude: -3.72, accuracy: 8, heading: 180 } });
     const arrow = STATE.liveGpsMarker.getElement().querySelector('.gps-arrow');
     return {
       reused: STATE.liveGpsMarker === marker && STATE.liveGpsAccuracy === acc,
-      lat, radius, pans: pansBefore, arrowGone,
-      arrowBack: !!(arrow && /rotate\(180deg\)/.test(arrow.style.transform))
+      lat, radius, pans: pansBefore, arrowGone, btnNoRot,
+      arrowBack: !!(arrow && /rotate\(180deg\)/.test(arrow.style.transform)),
+      btnRot180: /rotate\(180deg\)/.test(btnArrow.style.transform)
     };
   });
   log('GPS', 'Las posiciones siguientes reutilizan las capas, actualizan precisión y rumbo y hacen pan suave',
     gpsUpdate.reused && gpsUpdate.lat === 40.41 && gpsUpdate.radius === 12 &&
-    gpsUpdate.pans === 1 && gpsUpdate.arrowGone && gpsUpdate.arrowBack,
+    gpsUpdate.pans === 1 && gpsUpdate.arrowGone && gpsUpdate.btnNoRot &&
+    gpsUpdate.arrowBack && gpsUpdate.btnRot180,
     JSON.stringify(gpsUpdate));
 
   const gpsFollow = await page.evaluate(() => {
@@ -4429,7 +4436,8 @@ async function testDataPerf(page) {
         marker: STATE.liveGpsMarker, accuracy: STATE.liveGpsAccuracy,
         layersOnMap: !!(s.markerRef && STATE.map.hasLayer(s.markerRef)) || !!(s.accRef && STATE.map.hasLayer(s.accRef)),
         cleared: s.calls.cleared.slice(),
-        pressed: btn.getAttribute('aria-pressed')
+        pressed: btn.getAttribute('aria-pressed'),
+        btnRotReset: document.querySelector('#liveGpsBtn .gps-btn-arrow').style.transform === ''
       },
       userUntouched: STATE.userLat === s.prevUser.lat && STATE.userLng === s.prevUser.lng && STATE.userMarker === s.prevUser.marker
     };
@@ -4442,7 +4450,7 @@ async function testDataPerf(page) {
     gpsFollow.stopped.active === false && gpsFollow.stopped.following === false &&
     gpsFollow.stopped.marker === null && gpsFollow.stopped.accuracy === null &&
     gpsFollow.stopped.layersOnMap === false && gpsFollow.stopped.cleared.includes(1) &&
-    gpsFollow.stopped.pressed === 'false' && gpsFollow.userUntouched,
+    gpsFollow.stopped.pressed === 'false' && gpsFollow.stopped.btnRotReset && gpsFollow.userUntouched,
     JSON.stringify(gpsFollow));
 
   const gpsErrors = await page.evaluate(() => {

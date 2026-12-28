@@ -12,7 +12,20 @@ const LIVE_GPS_OPTIONS = { enableHighAccuracy: true, maximumAge: 1000, timeout: 
 let _liveGpsWatchId = null;
 let _liveGpsLastPos = null;
 let _liveGpsHeadingKey = null;
+let _liveGpsLastHeading = null;
 let _liveGpsResumed = false;
+
+// Triángulo de navegación del botón: apunta hacia arriba (norte) y gira con
+// el rumbo que da el GPS; sin rumbo se queda apuntando arriba.
+const LIVE_GPS_BTN_ICON = '<svg class="gps-btn-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5 21 21l-9-4.2L3 21z"/></svg>';
+
+function liveGpsSyncBtnHeading() {
+  const btn = liveGpsBtn();
+  if (!btn) return;
+  const arrow = btn.querySelector('.gps-btn-arrow');
+  if (!arrow) return;
+  arrow.style.transform = _liveGpsLastHeading === null ? '' : `rotate(${Math.round(_liveGpsLastHeading)}deg)`;
+}
 
 function liveGpsSupported() {
   return !!(typeof navigator !== 'undefined' && navigator.geolocation
@@ -27,12 +40,13 @@ function liveGpsSyncUi() {
   const btn = liveGpsBtn();
   const active = !!STATE.liveGpsActive;
   if (btn) {
-    btn.textContent = '🛰️';
+    if (!btn.querySelector('.gps-btn-arrow')) btn.innerHTML = LIVE_GPS_BTN_ICON;
     btn.classList.toggle('active', active);
     btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     btn.setAttribute('aria-label', active ? 'Dejar de seguir mi posición' : 'Seguir mi posición en tiempo real');
     btn.title = active ? 'Dejar de seguir mi posición' : 'Seguir mi posición en tiempo real (GPS)';
   }
+  liveGpsSyncBtnHeading();
   const recenter = document.getElementById('liveGpsRecenter');
   if (recenter) recenter.hidden = !(active && !STATE.liveGpsFollowing);
 }
@@ -87,6 +101,7 @@ function liveGpsOnPosition(pos) {
   const heading = (typeof c.heading === 'number' && isFinite(c.heading)) ? c.heading : null;
   const headingKey = heading === null ? null : Math.round(heading);
   _liveGpsLastPos = { lat, lng };
+  _liveGpsLastHeading = heading;
 
   const s = STATE;
   const first = !s.liveGpsMarker;
@@ -118,6 +133,7 @@ function liveGpsOnPosition(pos) {
       _liveGpsHeadingKey = headingKey;
     }
   }
+  liveGpsSyncBtnHeading();
 
   if (first && typeof setInfoText === 'function') {
     setInfoText(`🛰️ Siguiendo tu posición (precisión ±${Math.round(accuracy)} m)`);
@@ -170,6 +186,7 @@ function liveGpsStop(silent) {
   }
   _liveGpsLastPos = null;
   _liveGpsHeadingKey = null;
+  _liveGpsLastHeading = null;
   _liveGpsResumed = false;
   STATE.liveGpsActive = false;
   STATE.liveGpsFollowing = false;
