@@ -32,7 +32,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 - Enlace **🧭 Cómo llegar** en el popup (y en la ficha de la tabla): abre Google Maps con la ruta en coche desde tu posición actual, sin pedir permiso de geolocalización
 - Posicionamiento manual (clic derecho) y geolocalización automática
 - Filtro de distancia radial desde tu ubicación
-- **Seguimiento GPS en tiempo real (botón con punto azul)**: función aparte del 📍 de cercanas; en el mapa se pinta tu posición con punto azul pulsante, una flecha que gira indicando la dirección de avance (rumbo del dispositivo o deducido del desplazamiento) y círculo de precisión; centra el mapa mientras te desplazas (deja de centrar si arrastras el mapa y se reanuda con 🎯 o tocando el punto) y corta el seguimiento al ocultar la pestaña; no modifica tu ubicación de filtrado ni dispara el repintado de estaciones
+- **Seguimiento GPS en tiempo real (botón con punto azul)**: función aparte del 📍 de cercanas; en el mapa se pinta una flecha que gira indicando la dirección de avance (rumbo del dispositivo o deducido del desplazamiento) y un círculo con el radio de precisión; centra el mapa mientras te desplazas (deja de centrar si arrastras el mapa y se reanuda con 🎯 o tocando la flecha) y corta el seguimiento al ocultar la pestaña; no modifica tu ubicación de filtrado ni dispara el repintado de estaciones
 
 ### 📋 Vista Tabla
 - Columnas: Marca, Precio, Distancia, Localidad, Calle, Horario

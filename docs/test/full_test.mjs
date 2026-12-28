@@ -4329,11 +4329,13 @@ async function testDataPerf(page) {
       kmAfterPin: geo.nextElementSibling === km,
       gpsAfterKm: km.nextElementSibling === btn,
       brandAfterGps: brandGroup.previousElementSibling === gpsGroup,
+      dotStatic: getComputedStyle(document.querySelector('#liveGpsBtn .gps-btn-dot')).animationName === 'none',
       btnFs: fs(btn), geoFs: fs(geo)
     };
   });
-  log('GPS', 'El icono de seguimiento es más grande, la caja de km va tras 📍, el GPS a su derecha y Marca justo después',
-    gpsLayout.big && gpsLayout.kmAfterPin && gpsLayout.gpsAfterKm && gpsLayout.brandAfterGps,
+  log('GPS', 'El punto del botón es más grande y estático, la caja de km va tras 📍, el GPS a su derecha y Marca justo después',
+    gpsLayout.big && gpsLayout.kmAfterPin && gpsLayout.gpsAfterKm &&
+    gpsLayout.brandAfterGps && gpsLayout.dotStatic,
     JSON.stringify(gpsLayout));
 
   const gpsFirst = await page.evaluate(() => {
@@ -4359,7 +4361,8 @@ async function testDataPerf(page) {
       markerOnMap: !!(marker && STATE.map.hasLayer(marker)),
       accuracyOnMap: !!(acc && STATE.map.hasLayer(acc)),
       ownMarker: !!(marker && marker.getElement().classList.contains('gps-marker')),
-      hasPulse: !!(marker && marker.getElement().querySelector('.gps-pulse')),
+      onlyArrow: !!(marker && marker.getElement().querySelector('.gps-arrow'))
+        && !marker.getElement().querySelector('.gps-dot, .gps-pulse'),
       arrowRot: arrow ? arrow.style.transform : '',
       btnDot: !!document.querySelector('#liveGpsBtn .gps-btn-dot'),
       renders,
@@ -4373,10 +4376,10 @@ async function testDataPerf(page) {
     s.markerRef = marker; s.accRef = acc;
     return out;
   });
-  log('GPS', 'La primera posición pinta punto y círculo de precisión propios y centra sin tocar la ubicación de cercanas',
+  log('GPS', 'La primera posición pinta solo la flecha y el círculo de precisión y centra sin tocar la ubicación de cercanas',
     gpsFirst.hasMarker && gpsFirst.hasAccuracy && gpsFirst.radius === 25 &&
     gpsFirst.lat === 40.4 && gpsFirst.lng === -3.7 &&
-    gpsFirst.markerOnMap && gpsFirst.accuracyOnMap && gpsFirst.ownMarker && gpsFirst.hasPulse &&
+    gpsFirst.markerOnMap && gpsFirst.accuracyOnMap && gpsFirst.ownMarker && gpsFirst.onlyArrow &&
     /rotate\(90deg\)/.test(gpsFirst.arrowRot) && gpsFirst.btnDot &&
     gpsFirst.renders === 0 && gpsFirst.setViews === 1 &&
     gpsFirst.userUntouched && gpsFirst.markerDiffers,

@@ -60,15 +60,15 @@ function liveGpsSyncUi() {
   if (recenter) recenter.hidden = !(active && !STATE.liveGpsFollowing);
 }
 
-// Icono del seguimiento: punto azul con pulso y una flecha (triángulo) que
-// indica la dirección de avance. El ángulo es un valor dinámico, por eso va
-// como transform en línea y no como clase; sin rumbo conocido apunta arriba.
+// Icono del seguimiento: solo una flecha (triángulo) que indica la dirección
+// de avance, sin punto ni círculo debajo. El ángulo es un valor dinámico, por
+// eso va como transform en línea y no como clase; sin rumbo apunta arriba.
 function liveGpsIcon(bearing) {
   const hasBearing = typeof bearing === 'number' && isFinite(bearing);
-  const rot = hasBearing ? ` style="transform:rotate(${Math.round(bearing)}deg)"` : '';
+  const rot = ` style="transform:rotate(${hasBearing ? Math.round(bearing) : 0}deg)"`;
   return L.divIcon({
     className: 'gps-marker' + (hasBearing ? ' has-bearing' : ''),
-    html: `<span class="gps-pulse"></span><span class="gps-dot"></span><span class="gps-arrow"${rot}></span>`,
+    html: `<span class="gps-arrow"${rot}></span>`,
     iconSize: [26, 26],
     iconAnchor: [13, 13]
   });
