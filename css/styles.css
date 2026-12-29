@@ -62,7 +62,7 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
    grande para distinguirse del 📍 de gasolineras cercanas. En la toolbar la
    caja de km va justo después del 📍 y el GPS a la derecha de la caja. */
 #liveGpsBtn { font-size: 1.25rem; padding: 0.15rem 0.35rem; }
-.gps-btn-dot { display: block; box-sizing: border-box; width: 1.05em; height: 1.05em; border-radius: 50%; background: #1a73e8; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #1a73e8, 0 0 0 4px rgba(26,115,232,.22); }
+.gps-btn-dot { display: block; box-sizing: border-box; width: 0.85em; height: 0.85em; border-radius: 50%; background: #1a73e8; border: 2px solid #fff; box-shadow: 0 0 0 1.25px #1a73e8, 0 0 0 3px rgba(26,115,232,.22); }
 
 .search-row {
   padding: 0.2rem 0.5rem 0.3rem;
@@ -735,10 +735,15 @@ body.col-reordering .table-wrap th { cursor: grabbing; }
 .is-hidden { display: none; }
 
 /* Seguimiento GPS en tiempo real (js/live-gps.js): capa propia, independiente
-   del marcador de «Tu ubicación» de locateUser(). El marcador es solo la
-   flecha de rumbo (sin punto ni círculo debajo). */
+   del marcador de «Tu ubicación» de locateUser(). El marcador es una flecha
+   de rumbo grande con un halo azul pulsante detrás (centrado en el icono). */
 .gps-marker { background: transparent; border: 0; }
-.gps-arrow { position: absolute; left: 50%; top: 50%; width: 0; height: 0; margin: -18px 0 0 -7px; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 12px solid #1a73e8; transform-origin: 7px 18px; transition: transform .25s linear; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+.gps-pulse { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: rgba(26,115,232,.35); animation: gps-pulse 1.8s ease-out infinite; pointer-events: none; }
+.gps-arrow { position: absolute; left: 50%; top: 50%; width: 0; height: 0; margin: -36px 0 0 -14px; border-left: 14px solid transparent; border-right: 14px solid transparent; border-bottom: 24px solid #1a73e8; transform-origin: 14px 36px; transition: transform .25s linear; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+@keyframes gps-pulse {
+  0% { transform: scale(1); opacity: .9; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
 .gps-recenter-btn { position: absolute; top: 12px; right: 12px; z-index: 500; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border: 1px solid #cfd8dc; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25); font-size: 1.05rem; line-height: 1; cursor: pointer; }
 .gps-recenter-btn[hidden] { display: none; }
 .gps-recenter-btn:hover { background: #f5f5f5; }

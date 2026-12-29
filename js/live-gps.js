@@ -60,17 +60,19 @@ function liveGpsSyncUi() {
   if (recenter) recenter.hidden = !(active && !STATE.liveGpsFollowing);
 }
 
-// Icono del seguimiento: solo una flecha (triángulo) que indica la dirección
-// de avance, sin punto ni círculo debajo. El ángulo es un valor dinámico, por
-// eso va como transform en línea y no como clase; sin rumbo apunta arriba.
+// Icono del seguimiento: una flecha (triángulo) grande que indica la dirección
+// de avance, con un halo azul pulsante detrás (sin punto sólido debajo). El
+// ángulo es un valor dinámico, por eso va como transform en línea y no como
+// clase; sin rumbo apunta arriba. La caja de 72×72 contiene la flecha al girar
+// (radio 36 px) y el ancla queda en el centro de giro.
 function liveGpsIcon(bearing) {
   const hasBearing = typeof bearing === 'number' && isFinite(bearing);
   const rot = ` style="transform:rotate(${hasBearing ? Math.round(bearing) : 0}deg)"`;
   return L.divIcon({
     className: 'gps-marker' + (hasBearing ? ' has-bearing' : ''),
-    html: `<span class="gps-arrow"${rot}></span>`,
-    iconSize: [26, 26],
-    iconAnchor: [13, 13]
+    html: `<span class="gps-pulse" aria-hidden="true"></span><span class="gps-arrow"${rot}></span>`,
+    iconSize: [72, 72],
+    iconAnchor: [36, 36]
   });
 }
 

@@ -50,8 +50,8 @@ seguimiento vive en `js/live-gps.js` y **no toca ni esas variables, ni
 `STATE.userMarker`, ni llama a `render()`**. Los dos pueden estar activos a la
 vez y pintan capas distintas.
 
-- **Botón `#liveGpsBtn`** con el punto azul estático (`.gps-btn-dot`, sin
-  animación) en el grupo de acciones de la toolbar, junto a
+- **Botón `#liveGpsBtn`** con el punto azul estático (`.gps-btn-dot` con doble
+  círculo, algo más pequeño y sin animación) en el grupo de acciones de la toolbar, junto a
   `#geolocBtn`, con `aria-pressed` y `aria-label` sincronizados desde
   `liveGpsSyncUi()`. El grupo Provincia usa 🏞️ para no repetir el 📍 de
   geolocalización. Toggle: `toggleLiveGps()` → `liveGpsStart()` /
@@ -61,9 +61,10 @@ vez y pintan capas distintas.
   `clearWatch()` al parar y también al ocultar la pestaña
   (`visibilitychange`); al volver a ser visible se reanuda si sigue activo. No
   se persiste en localStorage.
-- **Capas propias**: `STATE.liveGpsMarker` (`L.divIcon` `.gps-marker` que
-  contiene solo `.gps-arrow`, una flecha triangular que gira indicando la
-  dirección; no lleva punto ni pulso debajo) y `STATE.liveGpsAccuracy`
+- **Capas propias**: `STATE.liveGpsMarker` (`L.divIcon` `.gps-marker` con
+  `.gps-pulse`, un halo azul pulsante detrás, y `.gps-arrow`, una flecha
+  triangular grande —24 px de alto, caja 72×72— que gira indicando la
+  dirección; sin punto sólido debajo) y `STATE.liveGpsAccuracy`
   (`L.circle` con el radio de `coords.accuracy`). El rumbo sale de `coords.heading` (brújula del
   dispositivo) o, si el navegador no lo da (`null`/`NaN`), se deduce con
   `liveGpsBearingDeg()`/`liveGpsDistanceM()` a partir del desplazamiento desde

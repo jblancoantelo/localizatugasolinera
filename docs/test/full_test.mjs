@@ -4352,6 +4352,7 @@ async function testDataPerf(page) {
     window.render = realRender;
     const marker = STATE.liveGpsMarker, acc = STATE.liveGpsAccuracy;
     const arrow = marker && marker.getElement().querySelector('.gps-arrow');
+    const halo = marker && marker.getElement().querySelector('.gps-pulse');
     const out = {
       hasMarker: !!marker,
       hasAccuracy: !!acc,
@@ -4361,8 +4362,11 @@ async function testDataPerf(page) {
       markerOnMap: !!(marker && STATE.map.hasLayer(marker)),
       accuracyOnMap: !!(acc && STATE.map.hasLayer(acc)),
       ownMarker: !!(marker && marker.getElement().classList.contains('gps-marker')),
-      onlyArrow: !!(marker && marker.getElement().querySelector('.gps-arrow'))
-        && !marker.getElement().querySelector('.gps-dot, .gps-pulse'),
+      arrowHalo: !!(marker && arrow && halo)
+        && !marker.getElement().querySelector('.gps-dot'),
+      haloPulse: !!(halo && getComputedStyle(halo).animationName === 'gps-pulse'),
+      arrowSize: arrow ? getComputedStyle(arrow).borderBottomWidth : null,
+      iconSize: marker ? marker.options.icon.options.iconSize : null,
       arrowRot: arrow ? arrow.style.transform : '',
       btnDot: !!document.querySelector('#liveGpsBtn .gps-btn-dot'),
       renders,
@@ -4376,10 +4380,12 @@ async function testDataPerf(page) {
     s.markerRef = marker; s.accRef = acc;
     return out;
   });
-  log('GPS', 'La primera posición pinta solo la flecha y el círculo de precisión y centra sin tocar la ubicación de cercanas',
+  log('GPS', 'La primera posición pinta flecha grande con halo pulsante y círculo de precisión y centra sin tocar cercanas',
     gpsFirst.hasMarker && gpsFirst.hasAccuracy && gpsFirst.radius === 25 &&
     gpsFirst.lat === 40.4 && gpsFirst.lng === -3.7 &&
-    gpsFirst.markerOnMap && gpsFirst.accuracyOnMap && gpsFirst.ownMarker && gpsFirst.onlyArrow &&
+    gpsFirst.markerOnMap && gpsFirst.accuracyOnMap && gpsFirst.ownMarker && gpsFirst.arrowHalo &&
+    gpsFirst.haloPulse && gpsFirst.arrowSize === '24px' &&
+    Array.isArray(gpsFirst.iconSize) && gpsFirst.iconSize[0] === 72 && gpsFirst.iconSize[1] === 72 &&
     /rotate\(90deg\)/.test(gpsFirst.arrowRot) && gpsFirst.btnDot &&
     gpsFirst.renders === 0 && gpsFirst.setViews === 1 &&
     gpsFirst.userUntouched && gpsFirst.markerDiffers,

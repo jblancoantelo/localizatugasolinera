@@ -40,16 +40,16 @@ Las secciones `Añadido`/`Cambiado`/`Corregido` son las de siempre (solo las que
 
 | Cambio | Detalle |
 |--------|---------|
-| `js/live-gps.js` | Nuevo módulo: `toggleLiveGps()`, `liveGpsStart()`, `liveGpsStop()` y `liveGpsOnPosition()` con `navigator.geolocation.watchPosition()` en alta precisión; marcador propio (solo una flecha de rumbo, sin punto ni pulso debajo), círculo de precisión y botón flotante `#liveGpsRecenter` (🎯); `liveGpsBearingDeg()`/`liveGpsDistanceM()` deducen el rumbo del desplazamiento (≥ 2 m) cuando el dispositivo no da `heading`, y el giro de la flecha se aplica en el DOM para conservar la transición CSS |
-| `index.html`, `js/state.js`, `js/main.js` | Botón `#liveGpsBtn` con el punto azul (`.gps-btn-dot`) en el grupo de acciones de la toolbar, junto a 📍 pero independiente; campos `liveGpsActive`, `liveGpsFollowing`, `liveGpsMarker` y `liveGpsAccuracy` en `STATE`; `initLiveGps()` al arrancar; el grupo Provincia pasa de 📍 a 🏞️ para no repetir el icono de geolocalización; el grupo Marca se mueve justo a la derecha del grupo de acciones (tras el GPS) |
+| `js/live-gps.js` | Nuevo módulo: `toggleLiveGps()`, `liveGpsStart()`, `liveGpsStop()` y `liveGpsOnPosition()` con `navigator.geolocation.watchPosition()` en alta precisión; marcador propio (flecha de rumbo el doble de grande con halo azul pulsante detrás, sin punto sólido), círculo de precisión y botón flotante `#liveGpsRecenter` (🎯); `liveGpsBearingDeg()`/`liveGpsDistanceM()` deducen el rumbo del desplazamiento (≥ 2 m) cuando el dispositivo no da `heading`, y el giro de la flecha se aplica en el DOM para conservar la transición CSS |
+| `index.html`, `js/state.js`, `js/main.js` | Botón `#liveGpsBtn` con el punto azul (`.gps-btn-dot`, doble círculo estático y algo más pequeño) en el grupo de acciones de la toolbar, junto a 📍 pero independiente; campos `liveGpsActive`, `liveGpsFollowing`, `liveGpsMarker` y `liveGpsAccuracy` en `STATE`; `initLiveGps()` al arrancar; el grupo Provincia pasa de 📍 a 🏞️ para no repetir el icono de geolocalización; el grupo Marca se mueve justo a la derecha del grupo de acciones (tras el GPS) |
 | `js/controls.js` | `liveGpsOnTabChange()` al volver a una pestaña con mapa visible para reencuadrar si el seguimiento está activo y centrando |
-| `css/styles.css` | Estilos `.gps-marker`, `.gps-arrow`, `.gps-btn-dot` y `.gps-recenter-btn`; `.gps-arrow` lleva `transition: transform .25s linear` (respeta `prefers-reduced-motion`); `.gps-btn-dot` es un punto azul estático; `#liveGpsBtn` más grande que el resto de iconos (1.25 rem en escritorio, 1.35 rem en móvil); la caja de km `#maxDistance` se coloca justo a la derecha del 📍 y el GPS a la derecha de la caja |
+| `css/styles.css` | Estilos `.gps-marker`, `.gps-pulse`, `.gps-arrow`, `.gps-btn-dot` y `.gps-recenter-btn`; `.gps-arrow` es el doble de grande (24 px de alto, caja 72×72) y lleva `transition: transform .25s linear` (respeta `prefers-reduced-motion`); `.gps-pulse` es un halo azul pulsante detrás de la flecha; `.gps-btn-dot` es un punto azul estático con doble círculo, más pequeño (0.85 em); `#liveGpsBtn` más grande que el resto de iconos (1.25 rem en escritorio, 1.35 rem en móvil); la caja de km `#maxDistance` se coloca justo a la derecha del 📍 y el GPS a la derecha de la caja |
 | `docs/test/full_test.mjs` | 6 tests nuevos de GPS (sección 26 del plan) más `#liveGpsBtn` y `#liveGpsRecenter` en la comprobación de `aria-label` |
-| `sw.js`, `manifest.json` | `APP_VERSION` 97 → 103, `BUILD_TIME` y `?v=103` en los iconos; `js/live-gps.js` entra en `ASSETS` |
+| `sw.js`, `manifest.json` | `APP_VERSION` 97 → 104, `BUILD_TIME` y `?v=104` en los iconos; `js/live-gps.js` entra en `ASSETS` |
 
 ### Añadido
 
-- Botón con el **punto azul** (estático) para **posicionarse en el mapa y seguir la posición en tiempo real** con GPS: en el mapa se muestra una flecha (triángulo) que gira indicando la dirección de avance —con el rumbo del dispositivo o, si no lo da, deducido del desplazamiento entre posiciones— y un círculo con el radio de precisión. El marcador no lleva punto ni pulso debajo de la flecha.
+- Botón con el **punto azul** (estático, doble círculo y algo más pequeño) para **posicionarse en el mapa y seguir la posición en tiempo real** con GPS: en el mapa se muestra una flecha (triángulo) grande, el doble que antes, con un halo azul pulsante detrás que gira indicando la dirección de avance —con el rumbo del dispositivo o, si no lo da, deducido del desplazamiento entre posiciones— y un círculo con el radio de precisión. El marcador no lleva punto sólido debajo de la flecha.
 - Al activarlo el mapa centra la posición; si el usuario arrastra el mapa deja de centrar (el punto sigue actualizándose) y aparece el botón flotante 🎯 (o se pulsa el propio punto) para reanudar el seguimiento. Pulsar de nuevo el botón lo detiene y retira las capas.
 - El grupo **Provincia** de la toolbar deja de usar 📍 (que se confundía con el botón de geolocalización) y pasa a 🏞️. El filtro **Marca** se coloca justo a la derecha del grupo de acciones (a la derecha del GPS).
 - El watch se corta al ocultar la pestaña y se reanuda al volver; no se persiste en localStorage. Sin geolocalización o con permiso denegado avisa en `#infoText` sin `alert()`.
@@ -63,10 +63,10 @@ Las secciones `Añadido`/`Cambiado`/`Corregido` son las de siempre (solo las que
 
 - `js/live-gps.js` mantiene su propio estado y capas (`STATE.liveGpsMarker`, `STATE.liveGpsAccuracy`), reutiliza el marcador y el círculo con `setLatLng()`/`setRadius()` en cada posición y no llama a `render()`. Así el filtro de cercanas y el marcador de `locateUser()` quedan intactos y pueden convivir con el seguimiento.
 - Seguimiento «centrar hasta que arrastre»: `dragstart` en el mapa pausa el centrado; `liveGpsRecenter()` lo reanuda. `liveGpsCenter()` no mueve el mapa si está oculto (guarda `_pendingLiveGpsCenter` y `liveGpsOnTabChange()` lo aplica al mostrar `tab-map`/`tab-both`).
-- El botón se agranda (1.25 rem en escritorio, 1.35 rem en móvil), muestra el punto azul y la toolbar queda ordenada como 📍, caja de km y GPS, con la caja de km justo al lado del 📍 desde el que se mide la distancia máxima; el grupo Marca pasa a ir inmediatamente después del grupo del GPS.
-- Verificación: `node check-syntax.mjs`, `node scripts/bump-version.mjs` (`APP_VERSION` 97 → 103), suite completa (322 tests) y `node scripts/check-docs.mjs`.
+- El botón se agranda (1.25 rem en escritorio, 1.35 rem en móvil), muestra el punto azul pequeño con doble círculo y la toolbar queda ordenada como 📍, caja de km y GPS, con la caja de km justo al lado del 📍 desde el que se mide la distancia máxima; el grupo Marca pasa a ir inmediatamente después del grupo del GPS.
+- Verificación: `node check-syntax.mjs`, `node scripts/bump-version.mjs` (`APP_VERSION` 97 → 104), suite completa (322 tests) y `node scripts/check-docs.mjs`.
 
-- Versión **103**.
+- Versión **104**.
 
 ## [2026-12-27] — El popup del mapa ya no se queda en «Cargando histórico…»
 
