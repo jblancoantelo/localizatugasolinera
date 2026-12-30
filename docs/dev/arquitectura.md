@@ -63,8 +63,8 @@ vez y pintan capas distintas.
   se persiste en localStorage.
 - **Capas propias**: `STATE.liveGpsMarker` (`L.divIcon` `.gps-marker` con
   `.gps-pulse`, un halo azul pulsante detrás, y `.gps-arrow`, una flecha
-  triangular grande —24 px de alto, caja 72×72— que gira indicando la
-  dirección; sin punto sólido debajo) y `STATE.liveGpsAccuracy`
+  triangular grande —24 px de alto, caja 72×72, centrada en el halo— que gira
+  indicando la dirección; sin punto sólido debajo) y `STATE.liveGpsAccuracy`
   (`L.circle` con el radio de `coords.accuracy`). El rumbo sale de `coords.heading` (brújula del
   dispositivo) o, si el navegador no lo da (`null`/`NaN`), se deduce con
   `liveGpsBearingDeg()`/`liveGpsDistanceM()` a partir del desplazamiento desde

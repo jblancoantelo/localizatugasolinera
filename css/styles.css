@@ -739,7 +739,7 @@ body.col-reordering .table-wrap th { cursor: grabbing; }
    de rumbo grande con un halo azul pulsante detrás (centrado en el icono). */
 .gps-marker { background: transparent; border: 0; }
 .gps-pulse { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: rgba(26,115,232,.35); animation: gps-pulse 1.8s ease-out infinite; pointer-events: none; }
-.gps-arrow { position: absolute; left: 50%; top: 50%; width: 0; height: 0; margin: -36px 0 0 -14px; border-left: 14px solid transparent; border-right: 14px solid transparent; border-bottom: 24px solid #1a73e8; transform-origin: 14px 36px; transition: transform .25s linear; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+.gps-arrow { position: absolute; left: 50%; top: 50%; width: 0; height: 0; margin: -12px 0 0 -14px; border-left: 14px solid transparent; border-right: 14px solid transparent; border-bottom: 24px solid #1a73e8; transform-origin: 14px 12px; transition: transform .25s linear; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
 @keyframes gps-pulse {
   0% { transform: scale(1); opacity: .9; }
   100% { transform: scale(2.6); opacity: 0; }
