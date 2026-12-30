@@ -36,6 +36,28 @@ Cada entrada tiene un **título descriptivo** y sigue este formato:
 
 Las secciones `Añadido`/`Cambiado`/`Corregido` son las de siempre (solo las que apliquen) y se mantienen junto a la tabla y a `Por qué hacía falta` y `Qué se hizo`. La versión es el `APP_VERSION` de `sw.js`. Todas las entradas del documento siguen este formato unificado; las anteriores a la numeración `APP_VERSION` (introducida en la versión 2) figuran como versión 1. Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos historiales que mantener en paralelo.
 
+## [2026-12-31] — Aprovecha todo el ancho de la fila de filtros en móvil
+
+| Cambio | Detalle |
+|--------|---------|
+| `css/styles.css` | En ≤480 px el tope de ancho de `#fuelFilter`, `#provFilter` y `#locFilter` sube de 110 a 130 px para que `calc((100vw - 120px) / 3)` no deje hueco tras los desplegables en pantallas de 480 px |
+| `sw.js`, `manifest.json`, `version.json` | `APP_VERSION` 108 → 109, `BUILD_TIME` y `?v=109` en los iconos |
+| `docs/dev/arquitectura.md` | Tope de 130 px documentado |
+
+### Cambiado
+
+- Los desplegables de combustible, provincia y localidad ocupan todo el hueco de su grupo en móvil, también a 480 px, donde antes el tope de 110 px dejaba espacio visible a la derecha de cada uno.
+
+### Por qué hacía falta
+
+- El espacio extra no era ningún separador: `.filter-sep` solo existe en el grupo Mapa y se oculta en móvil; era el tope de 110 px el que dejaba el desplegable más corto que su grupo.
+
+### Qué se hizo
+
+- Se sube el tope a 130 px manteniendo la fórmula `calc((100vw - 120px) / 3)`, así el desplegable rellena su grupo sin cambiar la fila en 360–480 px.
+
+- Versión **109**.
+
 ## [2026-12-31] — Más ancho para los filtros en móvil sin romper la fila
 
 | Cambio | Detalle |

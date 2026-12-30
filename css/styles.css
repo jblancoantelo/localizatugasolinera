@@ -814,7 +814,7 @@ body.col-reordering .table-wrap th { cursor: grabbing; }
      el cálculo descuenta iconos, huecos, paddings y bordes (~120 px) para
      que no salten de fila desde 360 px (donde ya caben junto a los botones). */
   #fuelFilter, #provFilter, #locFilter {
-    max-width: 110px;
+    max-width: 130px;
     width: calc((100vw - 120px) / 3);
   }
   /* El combo de vistas del mapa necesita ancho para el nombre de la vista, pero

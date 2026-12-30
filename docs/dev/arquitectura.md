@@ -176,7 +176,7 @@ auto`): así la leyenda entra a su derecha en la misma fila. El combo `#mapStyle
 se recorta a 100 px en ≤480 px y a 90 px en ≤360 px para mantener 3 filas incluso
 en móviles muy estrechos. Los filtros `#fuelFilter`, `#provFilter` y `#locFilter`
 llevan sus anchos solo por CSS (110/80/80 px en escritorio, 85 px en ≤768 px y
-`calc((100vw - 120px) / 3)` con tope de 110 px en ≤480 px, unos 90 px en 390 px)
+`calc((100vw - 120px) / 3)` con tope de 130 px en ≤480 px, unos 90 px en 390 px)
 para que quepan los tres en la misma fila en móvil, aprovechen el ancho
 disponible y el grupo Mapa baje a la siguiente sin añadir una fila extra.
 
