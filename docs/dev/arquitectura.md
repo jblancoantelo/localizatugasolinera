@@ -62,7 +62,8 @@ vez y pintan capas distintas.
   (`visibilitychange`); al volver a ser visible se reanuda si sigue activo. No
   se persiste en localStorage.
 - **Capas propias**: `STATE.liveGpsMarker` (`L.divIcon` `.gps-marker` con
-  `.gps-pulse`, un halo azul pulsante detrás, y `.gps-arrow`, una flecha
+  `.gps-pulse`, un halo azul pulsante detrás (mantiene el pulso con
+  `prefers-reduced-motion`, habitual en móvil), y `.gps-arrow`, una flecha
   triangular grande —24 px de alto, caja 72×72, centrada en el halo— que gira
   indicando la dirección; sin punto sólido debajo) y `STATE.liveGpsAccuracy`
   (`L.circle` con el radio de `coords.accuracy`). El rumbo sale de `coords.heading` (brújula del

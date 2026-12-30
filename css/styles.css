@@ -756,6 +756,11 @@ body.col-reordering .table-wrap th { cursor: grabbing; }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  /* El halo del seguimiento GPS es un indicador funcional de posición: mantiene su pulso aunque el sistema pida menos movimiento (en móvil es habitual). */
+  .gps-marker .gps-pulse {
+    animation-duration: 1.8s !important;
+    animation-iteration-count: infinite !important;
+  }
 }
 
 /* === Responsive === */

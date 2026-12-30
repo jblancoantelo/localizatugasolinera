@@ -4380,16 +4380,25 @@ async function testDataPerf(page) {
     s.markerRef = marker; s.accRef = acc;
     return out;
   });
-  log('GPS', 'La primera posición pinta flecha grande con halo pulsante y círculo de precisión y centra sin tocar cercanas',
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const reducedPulse = await page.evaluate(() => {
+    const el = STATE.liveGpsMarker && STATE.liveGpsMarker.getElement().querySelector('.gps-pulse');
+    if (!el) return null;
+    const cs = getComputedStyle(el);
+    return { name: cs.animationName, dur: cs.animationDuration, iter: cs.animationIterationCount };
+  });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  log('GPS', 'La primera posición pinta flecha grande con halo pulsante (también con movimiento reducido) y círculo de precisión y centra sin tocar cercanas',
     gpsFirst.hasMarker && gpsFirst.hasAccuracy && gpsFirst.radius === 25 &&
     gpsFirst.lat === 40.4 && gpsFirst.lng === -3.7 &&
     gpsFirst.markerOnMap && gpsFirst.accuracyOnMap && gpsFirst.ownMarker && gpsFirst.arrowHalo &&
     gpsFirst.haloPulse && gpsFirst.arrowSize === '24px' &&
     Array.isArray(gpsFirst.iconSize) && gpsFirst.iconSize[0] === 72 && gpsFirst.iconSize[1] === 72 &&
+    reducedPulse && reducedPulse.name === 'gps-pulse' && reducedPulse.dur === '1.8s' && reducedPulse.iter === 'infinite' &&
     /rotate\(90deg\)/.test(gpsFirst.arrowRot) && gpsFirst.btnDot &&
     gpsFirst.renders === 0 && gpsFirst.setViews === 1 &&
     gpsFirst.userUntouched && gpsFirst.markerDiffers,
-    JSON.stringify(gpsFirst));
+    JSON.stringify({ ...gpsFirst, reducedPulse }));
 
   const gpsUpdate = await page.evaluate(() => {
     const s = window.__gpsMock;
