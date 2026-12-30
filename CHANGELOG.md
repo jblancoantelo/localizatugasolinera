@@ -36,6 +36,28 @@ Cada entrada tiene un **título descriptivo** y sigue este formato:
 
 Las secciones `Añadido`/`Cambiado`/`Corregido` son las de siempre (solo las que apliquen) y se mantienen junto a la tabla y a `Por qué hacía falta` y `Qué se hizo`. La versión es el `APP_VERSION` de `sw.js`. Todas las entradas del documento siguen este formato unificado; las anteriores a la numeración `APP_VERSION` (introducida en la versión 2) figuran como versión 1. Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos historiales que mantener en paralelo.
 
+## [2026-12-31] — Más ancho para los filtros en móvil sin romper la fila
+
+| Cambio | Detalle |
+|--------|---------|
+| `css/styles.css` | En ≤480 px los tres filtros usan `width: calc((100vw - 120px) / 3)` con tope de 110 px en lugar de 65 px fijos; en ≤768 px se mantiene el máximo de 85 px |
+| `sw.js`, `manifest.json`, `version.json` | `APP_VERSION` 107 → 108, `BUILD_TIME` y `?v=108` en los iconos |
+| `docs/dev/arquitectura.md` | Documentada la fórmula de ancho de los filtros en móvil |
+
+### Cambiado
+
+- Los filtros de **combustible, provincia y localidad** se ven más anchos en móvil (unos 90 px en un móvil de 390 px en vez de 65 px) y reparten el espacio disponible de la fila sin saltar de línea.
+
+### Por qué hacía falta
+
+- El ancho fijo de 65 px en ≤480 px dejaba los desplegables demasiado recortados aunque sobraba sitio en la fila.
+
+### Qué se hizo
+
+- El ancho se calcula con `calc((100vw - 120px) / 3)`, descontando iconos, huecos, paddings y bordes, con tope de 110 px; se comprobó con Playwright de 360 a 768 px con nombres largos que los tres siguen en la misma fila.
+
+- Versión **108**.
+
 ## [2026-12-31] — Los filtros de combustible, provincia y localidad caben en una fila
 
 | Cambio | Detalle |

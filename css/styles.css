@@ -810,7 +810,13 @@ body.col-reordering .table-wrap th { cursor: grabbing; }
 @media (max-width: 480px) {
   .filter-group { min-width: 40px; padding: 0.05rem 0.1rem; }
   .filter-group select, .filter-group input { max-width: 65px; }
-  #fuelFilter, #provFilter, #locFilter { max-width: 65px; }
+  /* En móvil los tres filtros se reparten el ancho disponible de la fila:
+     el cálculo descuenta iconos, huecos, paddings y bordes (~120 px) para
+     que no salten de fila desde 360 px (donde ya caben junto a los botones). */
+  #fuelFilter, #provFilter, #locFilter {
+    max-width: 110px;
+    width: calc((100vw - 120px) / 3);
+  }
   /* El combo de vistas del mapa necesita ancho para el nombre de la vista, pero
      más de 100 px empuja la leyenda de precios a una fila propia. */
   #mapStyle { max-width: 100px; }
