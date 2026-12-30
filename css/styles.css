@@ -37,6 +37,10 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
   padding: 0.2rem 0.35rem; border: 1px solid #d0d0d0; border-radius: 4px;
   font-size: 0.72rem; background: #fff; max-width: 115px;
 }
+/* Los tres filtros de combustible, provincia y localidad van más estrechos
+   para que quepan juntos en una misma fila y no empujen el mapa a otra. */
+#fuelFilter { max-width: 110px; }
+#provFilter, #locFilter { max-width: 80px; }
 /* El combo de vistas del mapa tiene más opciones y nombres más largos */
 #mapStyle { max-width: 145px; }
 .filter-group input:focus, .filter-group select:focus {
@@ -56,8 +60,13 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
    comparador, geolocalización, lupa, refrescar y limpiar) comparten tamaño y
    se ven algo más grandes que el texto del resto de botones. Van juntos para
    que mantengan la misma proporción. */
-#favToggleBtn, #pushNotifBtn, #compareBtn, #geolocBtn,
+#favToggleBtn, #pushNotifBtn, #compareBtn, #geolocBtn, #liveGpsBtn,
 #searchToggleBtn, #refreshBtn, #resetFiltersBtn { font-size: 1.05rem; }
+/* El botón de seguimiento GPS lleva el mismo punto azul del mapa, algo más
+   grande para distinguirse del 📍 de gasolineras cercanas. En la toolbar la
+   caja de km va justo después del 📍 y el GPS a la derecha de la caja. */
+#liveGpsBtn { font-size: 1.25rem; padding: 0.15rem 0.35rem; }
+.gps-btn-dot { display: block; box-sizing: border-box; width: 0.85em; height: 0.85em; border-radius: 50%; background: #1a73e8; border: 2px solid #fff; box-shadow: 0 0 0 1.25px #1a73e8, 0 0 0 3px rgba(26,115,232,.22); }
 
 .search-row {
   padding: 0.2rem 0.5rem 0.3rem;
@@ -729,6 +738,20 @@ body.col-reordering .table-wrap th { cursor: grabbing; }
 /* Oculto de arranque; el JS lo muestra con style.display. */
 .is-hidden { display: none; }
 
+/* Seguimiento GPS en tiempo real (js/live-gps.js): capa propia, independiente
+   del marcador de «Tu ubicación» de locateUser(). El marcador es una flecha
+   de rumbo grande con un halo azul pulsante detrás (centrado en el icono). */
+.gps-marker { background: transparent; border: 0; }
+.gps-pulse { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: rgba(26,115,232,.35); animation: gps-pulse 1.8s ease-out infinite; pointer-events: none; }
+.gps-arrow { position: absolute; left: 50%; top: 50%; width: 0; height: 0; margin: -12px 0 0 -14px; border-left: 14px solid transparent; border-right: 14px solid transparent; border-bottom: 24px solid #1a73e8; transform-origin: 14px 12px; transition: transform .25s linear; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+@keyframes gps-pulse {
+  0% { transform: scale(1); opacity: .9; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+.gps-recenter-btn { position: absolute; top: 12px; right: 12px; z-index: 500; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border: 1px solid #cfd8dc; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25); font-size: 1.05rem; line-height: 1; cursor: pointer; }
+.gps-recenter-btn[hidden] { display: none; }
+.gps-recenter-btn:hover { background: #f5f5f5; }
+
 /* Respeta a quien pide menos movimiento (mareos, vértigo, sistema lento). */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -736,6 +759,11 @@ body.col-reordering .table-wrap th { cursor: grabbing; }
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  /* El halo del seguimiento GPS es un indicador funcional de posición: mantiene su pulso aunque el sistema pida menos movimiento (en móvil es habitual). */
+  .gps-marker .gps-pulse {
+    animation-duration: 1.8s !important;
+    animation-iteration-count: infinite !important;
   }
 }
 
@@ -758,12 +786,14 @@ body.col-reordering .table-wrap th { cursor: grabbing; }
   .filter-sep { display: none; }
   .filter-group-label .label-text { display: none; }
   .filter-group input, .filter-group select { font-size: 0.65rem; padding: 0.15rem 0.25rem; max-width: 85px; }
+  #fuelFilter, #provFilter, #locFilter { max-width: 85px; }
   #mapStyle { max-width: 125px; }
   .filter-group .btn { font-size: 0.62rem; padding: 0.15rem 0.3rem; }
   /* Iconos del toolbar más grandes también en móvil: los emoji se leen mejor
      y no afectan a los botones con texto (marca, limpiar) porque se apuntan
      por id. */
-  #favToggleBtn, #pushNotifBtn, #compareBtn, #geolocBtn, #searchToggleBtn, #refreshBtn, #resetFiltersBtn { font-size: 1.1rem; }
+  #favToggleBtn, #pushNotifBtn, #compareBtn, #geolocBtn, #liveGpsBtn, #searchToggleBtn, #refreshBtn, #resetFiltersBtn { font-size: 1.1rem; }
+  #liveGpsBtn { font-size: 1.35rem; }
   .filter-group-label { font-size: 0.8rem; }
   .filter-ico { font-size: 1.2rem; }
   .search-row { padding: 0.1rem 0.3rem 0.2rem; }
@@ -780,6 +810,13 @@ body.col-reordering .table-wrap th { cursor: grabbing; }
 @media (max-width: 480px) {
   .filter-group { min-width: 40px; padding: 0.05rem 0.1rem; }
   .filter-group select, .filter-group input { max-width: 65px; }
+  /* En móvil los tres filtros se reparten el ancho disponible de la fila:
+     el cálculo descuenta iconos, huecos, paddings y bordes (~120 px) para
+     que no salten de fila desde 360 px (donde ya caben junto a los botones). */
+  #fuelFilter, #provFilter, #locFilter {
+    max-width: 130px;
+    width: calc((100vw - 120px) / 3);
+  }
   /* El combo de vistas del mapa necesita ancho para el nombre de la vista, pero
      más de 100 px empuja la leyenda de precios a una fila propia. */
   #mapStyle { max-width: 100px; }

@@ -221,6 +221,9 @@ function setActiveTab(tabId) {
         // La gráfica del popup se pudo pintar con el mapa oculto (tamaño 0):
         // al volver hay que repintarla con el tamaño real o se ve cortada.
         if (typeof redrawPopupCharts === 'function') redrawPopupCharts();
+        // Si el seguimiento GPS está activo y centrando, recupera el encuadre
+        // en cuanto el mapa vuelve a tener tamaño visible.
+        if (typeof liveGpsOnTabChange === 'function') liveGpsOnTabChange();
         // Si se eligió una estación desde la tabla, el popup no se abrió (mapa
         // oculto); ahora que hay tamaño se abre con su layout correcto.
         const popupOpen = s.map._popup && s.map._popup.isOpen();

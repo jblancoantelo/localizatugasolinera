@@ -39,22 +39,23 @@
         <button class="btn" id="compareBtn" title="Comparar precios por litros" aria-label="Comparar precios por litros">🧮</button>
         <button class="btn btn-primary" id="geolocBtn" aria-label="Usar mi ubicación">📍</button>
         <input type="number" id="maxDistance" min="1" placeholder="km" aria-label="Distancia máxima en kilómetros" style="width:50px">
-      </div>
-      <div class="filter-group">
-        <span class="filter-group-label"><span class="filter-ico">⛽</span><span class="label-text"> Combustible</span></span>
-        <select id="fuelFilter" aria-label="Filtrar por combustible" style="max-width:130px"><option value="">Todos</option></select>
-      </div>
-      <div class="filter-group">
-        <span class="filter-group-label"><span class="filter-ico">📍</span><span class="label-text"> Provincia</span></span>
-        <select id="provFilter" aria-label="Filtrar por provincia" style="max-width:90px"><option value="">Todas</option></select>
-      </div>
-      <div class="filter-group">
-        <span class="filter-group-label"><span class="filter-ico">🏘️</span><span class="label-text"> Localidad</span></span>
-        <select id="locFilter" aria-label="Filtrar por localidad" style="max-width:90px"><option value="">Todas</option></select>
+        <button class="btn" id="liveGpsBtn" title="Seguir mi posición en tiempo real (GPS)" aria-label="Seguir mi posición en tiempo real" aria-pressed="false"><span class="gps-btn-dot" aria-hidden="true"></span></button>
       </div>
       <div class="filter-group">
         <span class="filter-group-label"><span class="filter-ico">🏷️</span><span class="label-text"> Marca</span></span>
         <button class="btn" id="brandFilterBtn">Todas</button>
+      </div>
+      <div class="filter-group">
+        <span class="filter-group-label"><span class="filter-ico">⛽</span><span class="label-text"> Combustible</span></span>
+        <select id="fuelFilter" aria-label="Filtrar por combustible"><option value="">Todos</option></select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-group-label"><span class="filter-ico">🏞️</span><span class="label-text"> Provincia</span></span>
+        <select id="provFilter" aria-label="Filtrar por provincia"><option value="">Todas</option></select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-group-label"><span class="filter-ico">🏘️</span><span class="label-text"> Localidad</span></span>
+        <select id="locFilter" aria-label="Filtrar por localidad"><option value="">Todas</option></select>
       </div>
       <div class="filter-group map-group">
         <span class="filter-group-label"><span class="filter-ico">🗺️</span><span class="label-text"> Mapa</span></span>
@@ -510,6 +511,7 @@
 <script src="js/storage.js"></script>
 <script src="js/brand-logos.js"></script>
 <script src="js/map.js"></script>
+<script src="js/live-gps.js"></script>
 <script src="js/table.js"></script>
 <script src="js/controls.js"></script>
 <script src="js/api.js"></script>

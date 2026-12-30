@@ -3,6 +3,7 @@
 
 document.addEventListener('DOMContentLoaded', () => {
   initMap();
+  initLiveGps();
   showProvinceScreen();
   populateHistoryDaysSelect();
 

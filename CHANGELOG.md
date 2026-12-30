@@ -36,6 +36,105 @@ Cada entrada tiene un **título descriptivo** y sigue este formato:
 
 Las secciones `Añadido`/`Cambiado`/`Corregido` son las de siempre (solo las que apliquen) y se mantienen junto a la tabla y a `Por qué hacía falta` y `Qué se hizo`. La versión es el `APP_VERSION` de `sw.js`. Todas las entradas del documento siguen este formato unificado; las anteriores a la numeración `APP_VERSION` (introducida en la versión 2) figuran como versión 1. Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos historiales que mantener en paralelo.
 
+## [2026-12-31] — Aprovecha todo el ancho de la fila de filtros en móvil
+
+| Cambio | Detalle |
+|--------|---------|
+| `css/styles.css` | En ≤480 px el tope de ancho de `#fuelFilter`, `#provFilter` y `#locFilter` sube de 110 a 130 px para que `calc((100vw - 120px) / 3)` no deje hueco tras los desplegables en pantallas de 480 px |
+| `sw.js`, `manifest.json`, `version.json` | `APP_VERSION` 108 → 109, `BUILD_TIME` y `?v=109` en los iconos |
+| `docs/dev/arquitectura.md` | Tope de 130 px documentado |
+
+### Cambiado
+
+- Los desplegables de combustible, provincia y localidad ocupan todo el hueco de su grupo en móvil, también a 480 px, donde antes el tope de 110 px dejaba espacio visible a la derecha de cada uno.
+
+### Por qué hacía falta
+
+- El espacio extra no era ningún separador: `.filter-sep` solo existe en el grupo Mapa y se oculta en móvil; era el tope de 110 px el que dejaba el desplegable más corto que su grupo.
+
+### Qué se hizo
+
+- Se sube el tope a 130 px manteniendo la fórmula `calc((100vw - 120px) / 3)`, así el desplegable rellena su grupo sin cambiar la fila en 360–480 px.
+
+- Versión **109**.
+
+## [2026-12-31] — Más ancho para los filtros en móvil sin romper la fila
+
+| Cambio | Detalle |
+|--------|---------|
+| `css/styles.css` | En ≤480 px los tres filtros usan `width: calc((100vw - 120px) / 3)` con tope de 110 px en lugar de 65 px fijos; en ≤768 px se mantiene el máximo de 85 px |
+| `sw.js`, `manifest.json`, `version.json` | `APP_VERSION` 107 → 108, `BUILD_TIME` y `?v=108` en los iconos |
+| `docs/dev/arquitectura.md` | Documentada la fórmula de ancho de los filtros en móvil |
+
+### Cambiado
+
+- Los filtros de **combustible, provincia y localidad** se ven más anchos en móvil (unos 90 px en un móvil de 390 px en vez de 65 px) y reparten el espacio disponible de la fila sin saltar de línea.
+
+### Por qué hacía falta
+
+- El ancho fijo de 65 px en ≤480 px dejaba los desplegables demasiado recortados aunque sobraba sitio en la fila.
+
+### Qué se hizo
+
+- El ancho se calcula con `calc((100vw - 120px) / 3)`, descontando iconos, huecos, paddings y bordes, con tope de 110 px; se comprobó con Playwright de 360 a 768 px con nombres largos que los tres siguen en la misma fila.
+
+- Versión **108**.
+
+## [2026-12-31] — Los filtros de combustible, provincia y localidad caben en una fila
+
+| Cambio | Detalle |
+|--------|---------|
+| `index.html` | Se quitan los `style="max-width:…"` en línea de `#fuelFilter`, `#provFilter` y `#locFilter`; sus anchos pasan a `css/styles.css` para que las media queries puedan reducirlos |
+| `css/styles.css` | `#fuelFilter` limitado a 110 px y `#provFilter`/`#locFilter` a 80 px en escritorio; en ≤768 px los tres bajan a 85 px y en ≤480 px a 65 px |
+| `sw.js`, `manifest.json`, `version.json` | `APP_VERSION` 106 → 107, `BUILD_TIME` y `?v=107` en los iconos |
+| `docs/dev/arquitectura.md`, `README.md` | Documentado el reparto en una fila de los tres filtros en móvil |
+
+### Cambiado
+
+- En pantallas estrechas (móvil vertical) los filtros de **combustible, provincia y localidad** quedan juntos en una misma fila, y el grupo **Mapa** pasa a la siguiente.
+
+### Por qué hacía falta
+
+- Los `max-width` en línea de esos tres `<select>` pisaban las media queries de móvil, así que no se encogían y el filtro de localidad caía a una tercera fila junto al mapa, desperdiciando espacio vertical.
+
+### Qué se hizo
+
+- Los anchos viven solo en `css/styles.css` con selectores por ID y valores específicos en cada breakpoint (110/80/80 px en escritorio, 85 px en ≤768 y 65 px en ≤480); el resultado se comprobó con Playwright a 360–1440 px con nombres largos de combustible, provincia y localidad.
+
+- Versión **107**.
+
+## [2026-12-28] — Seguimiento GPS en tiempo real en el mapa
+
+| Cambio | Detalle |
+|--------|---------|
+| `js/live-gps.js` | Nuevo módulo: `toggleLiveGps()`, `liveGpsStart()`, `liveGpsStop()` y `liveGpsOnPosition()` con `navigator.geolocation.watchPosition()` en alta precisión; marcador propio (flecha de rumbo el doble de grande con halo azul pulsante detrás, sin punto sólido), círculo de precisión y botón flotante `#liveGpsRecenter` (🎯); `liveGpsBearingDeg()`/`liveGpsDistanceM()` deducen el rumbo del desplazamiento (≥ 2 m) cuando el dispositivo no da `heading`, y el giro de la flecha se aplica en el DOM para conservar la transición CSS |
+| `index.html`, `js/state.js`, `js/main.js` | Botón `#liveGpsBtn` con el punto azul (`.gps-btn-dot`, doble círculo estático y algo más pequeño) en el grupo de acciones de la toolbar, junto a 📍 pero independiente; campos `liveGpsActive`, `liveGpsFollowing`, `liveGpsMarker` y `liveGpsAccuracy` en `STATE`; `initLiveGps()` al arrancar; el grupo Provincia pasa de 📍 a 🏞️ para no repetir el icono de geolocalización; el grupo Marca se mueve justo a la derecha del grupo de acciones (tras el GPS) |
+| `js/controls.js` | `liveGpsOnTabChange()` al volver a una pestaña con mapa visible para reencuadrar si el seguimiento está activo y centrando |
+| `css/styles.css` | Estilos `.gps-marker`, `.gps-pulse`, `.gps-arrow`, `.gps-btn-dot` y `.gps-recenter-btn`; `.gps-arrow` es el doble de grande (24 px de alto, caja 72×72), queda centrada en el halo y lleva `transition: transform .25s linear` (respeta `prefers-reduced-motion`); `.gps-pulse` es un halo azul pulsante detrás de la flecha que mantiene su pulso también con `prefers-reduced-motion` (habitual en móvil); `.gps-btn-dot` es un punto azul estático con doble círculo, más pequeño (0.85 em); `#liveGpsBtn` más grande que el resto de iconos (1.25 rem en escritorio, 1.35 rem en móvil); la caja de km `#maxDistance` se coloca justo a la derecha del 📍 y el GPS a la derecha de la caja |
+| `docs/test/full_test.mjs` | 6 tests nuevos de GPS (sección 26 del plan) más `#liveGpsBtn` y `#liveGpsRecenter` en la comprobación de `aria-label` |
+| `sw.js`, `manifest.json` | `APP_VERSION` 97 → 106, `BUILD_TIME` y `?v=106` en los iconos; `js/live-gps.js` entra en `ASSETS` |
+
+### Añadido
+
+- Botón con el **punto azul** (estático, doble círculo y algo más pequeño) para **posicionarse en el mapa y seguir la posición en tiempo real** con GPS: en el mapa se muestra una flecha (triángulo) grande, el doble que antes, con un halo azul pulsante detrás que gira indicando la dirección de avance —con el rumbo del dispositivo o, si no lo da, deducido del desplazamiento entre posiciones— y un círculo con el radio de precisión. El marcador no lleva punto sólido debajo de la flecha.
+- Al activarlo el mapa centra la posición; si el usuario arrastra el mapa deja de centrar (el punto sigue actualizándose) y aparece el botón flotante 🎯 (o se pulsa el propio punto) para reanudar el seguimiento. Pulsar de nuevo el botón lo detiene y retira las capas.
+- El grupo **Provincia** de la toolbar deja de usar 📍 (que se confundía con el botón de geolocalización) y pasa a 🏞️. El filtro **Marca** se coloca justo a la derecha del grupo de acciones (a la derecha del GPS).
+- El watch se corta al ocultar la pestaña y se reanuda al volver; no se persiste en localStorage. Sin geolocalización o con permiso denegado avisa en `#infoText` sin `alert()`.
+
+### Por qué hacía falta
+
+- La ubicación existente (`locateUser()` con `getCurrentPosition()`) es puntual y está ligada a filtrar/ordenar gasolineras cercanas por distancia; no permitía verse ni seguirse en tiempo real en el mapa.
+- Se quería una función aparte que no toque `STATE.userLat`/`STATE.userLng`, el marcador de «Tu ubicación» ni el render de estaciones.
+
+### Qué se hizo
+
+- `js/live-gps.js` mantiene su propio estado y capas (`STATE.liveGpsMarker`, `STATE.liveGpsAccuracy`), reutiliza el marcador y el círculo con `setLatLng()`/`setRadius()` en cada posición y no llama a `render()`. Así el filtro de cercanas y el marcador de `locateUser()` quedan intactos y pueden convivir con el seguimiento.
+- Seguimiento «centrar hasta que arrastre»: `dragstart` en el mapa pausa el centrado; `liveGpsRecenter()` lo reanuda. `liveGpsCenter()` no mueve el mapa si está oculto (guarda `_pendingLiveGpsCenter` y `liveGpsOnTabChange()` lo aplica al mostrar `tab-map`/`tab-both`).
+- El botón se agranda (1.25 rem en escritorio, 1.35 rem en móvil), muestra el punto azul pequeño con doble círculo y la toolbar queda ordenada como 📍, caja de km y GPS, con la caja de km justo al lado del 📍 desde el que se mide la distancia máxima; el grupo Marca pasa a ir inmediatamente después del grupo del GPS.
+- Verificación: `node check-syntax.mjs`, `node scripts/bump-version.mjs` (`APP_VERSION` 97 → 106), suite completa (322 tests) y `node scripts/check-docs.mjs`.
+
+- Versión **106**.
+
 ## [2026-12-27] — El popup del mapa ya no se queda en «Cargando histórico…»
 
 | Cambio | Detalle |
