@@ -174,7 +174,10 @@ En móvil (`.toolbar-groups` con `flex-wrap: wrap`) los grupos se separan con
 no se parta por dentro. El grupo del mapa (`.map-group`) no crece (`flex: 0 1
 auto`): así la leyenda entra a su derecha en la misma fila. El combo `#mapStyle`
 se recorta a 100 px en ≤480 px y a 90 px en ≤360 px para mantener 3 filas incluso
-en móviles muy estrechos.
+en móviles muy estrechos. Los filtros `#fuelFilter`, `#provFilter` y `#locFilter`
+llevan sus anchos solo por CSS (110/80/80 px en escritorio, 85 px en ≤768 px y
+65 px en ≤480 px) para que quepan los tres en la misma fila en móvil y el grupo
+Mapa baje a la siguiente sin añadir una fila extra.
 
 ### Search toggle (🔍)
 

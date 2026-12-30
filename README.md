@@ -17,7 +17,7 @@ Aplicación web progresiva (PWA) para consultar **precios de carburantes en esta
 
 ### 🔍 Consulta de precios
 - Datos en tiempo real desde la API oficial del Ministerio (actualización cada 30 minutos)
-- Filtros por **provincia**, **localidad**, **combustible** (jerárquico: Gasolina/Gasóleo u 95/98 por separado), **marca** y **distancia máxima**
+- Filtros por **provincia**, **localidad**, **combustible** (jerárquico: Gasolina/Gasóleo u 95/98 por separado), **marca** y **distancia máxima**; en móvil los tres desplegables de combustible, provincia y localidad comparten fila para no gastar una línea extra
 - Búsqueda textual por localidad, dirección o nombre de estación (toggle con 🔍 en toolbar), insensible a tildes y con **debounce de 200 ms** para no repintar en cada tecla
 - Leyenda dinámica de precios (verde < naranja < rojo) según percentiles
 

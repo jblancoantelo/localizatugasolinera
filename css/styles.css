@@ -37,6 +37,10 @@ body { font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; c
   padding: 0.2rem 0.35rem; border: 1px solid #d0d0d0; border-radius: 4px;
   font-size: 0.72rem; background: #fff; max-width: 115px;
 }
+/* Los tres filtros de combustible, provincia y localidad van más estrechos
+   para que quepan juntos en una misma fila y no empujen el mapa a otra. */
+#fuelFilter { max-width: 110px; }
+#provFilter, #locFilter { max-width: 80px; }
 /* El combo de vistas del mapa tiene más opciones y nombres más largos */
 #mapStyle { max-width: 145px; }
 .filter-group input:focus, .filter-group select:focus {
@@ -782,6 +786,7 @@ body.col-reordering .table-wrap th { cursor: grabbing; }
   .filter-sep { display: none; }
   .filter-group-label .label-text { display: none; }
   .filter-group input, .filter-group select { font-size: 0.65rem; padding: 0.15rem 0.25rem; max-width: 85px; }
+  #fuelFilter, #provFilter, #locFilter { max-width: 85px; }
   #mapStyle { max-width: 125px; }
   .filter-group .btn { font-size: 0.62rem; padding: 0.15rem 0.3rem; }
   /* Iconos del toolbar más grandes también en móvil: los emoji se leen mejor
@@ -805,6 +810,7 @@ body.col-reordering .table-wrap th { cursor: grabbing; }
 @media (max-width: 480px) {
   .filter-group { min-width: 40px; padding: 0.05rem 0.1rem; }
   .filter-group select, .filter-group input { max-width: 65px; }
+  #fuelFilter, #provFilter, #locFilter { max-width: 65px; }
   /* El combo de vistas del mapa necesita ancho para el nombre de la vista, pero
      más de 100 px empuja la leyenda de precios a una fila propia. */
   #mapStyle { max-width: 100px; }

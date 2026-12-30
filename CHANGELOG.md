@@ -36,6 +36,29 @@ Cada entrada tiene un **título descriptivo** y sigue este formato:
 
 Las secciones `Añadido`/`Cambiado`/`Corregido` son las de siempre (solo las que apliquen) y se mantienen junto a la tabla y a `Por qué hacía falta` y `Qué se hizo`. La versión es el `APP_VERSION` de `sw.js`. Todas las entradas del documento siguen este formato unificado; las anteriores a la numeración `APP_VERSION` (introducida en la versión 2) figuran como versión 1. Este documento absorbe el antiguo `docs/mejoras-petrol.md`: ya no hay dos historiales que mantener en paralelo.
 
+## [2026-12-31] — Los filtros de combustible, provincia y localidad caben en una fila
+
+| Cambio | Detalle |
+|--------|---------|
+| `index.html` | Se quitan los `style="max-width:…"` en línea de `#fuelFilter`, `#provFilter` y `#locFilter`; sus anchos pasan a `css/styles.css` para que las media queries puedan reducirlos |
+| `css/styles.css` | `#fuelFilter` limitado a 110 px y `#provFilter`/`#locFilter` a 80 px en escritorio; en ≤768 px los tres bajan a 85 px y en ≤480 px a 65 px |
+| `sw.js`, `manifest.json`, `version.json` | `APP_VERSION` 106 → 107, `BUILD_TIME` y `?v=107` en los iconos |
+| `docs/dev/arquitectura.md`, `README.md` | Documentado el reparto en una fila de los tres filtros en móvil |
+
+### Cambiado
+
+- En pantallas estrechas (móvil vertical) los filtros de **combustible, provincia y localidad** quedan juntos en una misma fila, y el grupo **Mapa** pasa a la siguiente.
+
+### Por qué hacía falta
+
+- Los `max-width` en línea de esos tres `<select>` pisaban las media queries de móvil, así que no se encogían y el filtro de localidad caía a una tercera fila junto al mapa, desperdiciando espacio vertical.
+
+### Qué se hizo
+
+- Los anchos viven solo en `css/styles.css` con selectores por ID y valores específicos en cada breakpoint (110/80/80 px en escritorio, 85 px en ≤768 y 65 px en ≤480); el resultado se comprobó con Playwright a 360–1440 px con nombres largos de combustible, provincia y localidad.
+
+- Versión **107**.
+
 ## [2026-12-28] — Seguimiento GPS en tiempo real en el mapa
 
 | Cambio | Detalle |
